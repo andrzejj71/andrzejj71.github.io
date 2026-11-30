@@ -1,4 +1,3 @@
-
 name: Aktualizacja danych NBA (ESPN)
 on:
   schedule:
