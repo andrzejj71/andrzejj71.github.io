@@ -104,7 +104,7 @@ h1{font-size:44px;line-height:1.02}
 .top3 td.tn{font:800 20px "Barlow Condensed",sans-serif;width:48px}
 .tpb{background:transparent;border:0;color:var(--text);text-align:left;cursor:pointer;padding:3px 5px;border-radius:8px;font:600 13px Barlow,sans-serif}
 .tpb:hover,.tpb:focus-visible{background:#ffffff14;outline:none}
-.tpb b{color:var(--hit);margin-right:6px;font-size:14px}
+.tpb b{color:var(--hit);margin-right:6px;font-size:14px}.topinj{color:#ff3038;font-weight:900}
 #p2 .tag.inj{border-color:#ff3038!important;color:#ff3038!important;text-align:center;line-height:1.1;padding:3px 8px}#p2 .tag.inj small{color:#ff3038!important}
 #p2 .tag.inj small{display:block;color:var(--miss);font:600 11px Barlow,sans-serif;margin-top:2px}
 .trend{font-size:12px;line-height:1.45;color:var(--mute);margin:-4px 0 12px}
@@ -281,7 +281,7 @@ body{padding-bottom:76px}}
 </head>
 <body>
 <main class="app">
-<header class="top"><h1 class="ttl">NBA - Stats</h1><span class="sr" id="loadMsg" aria-live="polite"></span></header>
+<header class="top"><h1 class="ttl">NBA - Stats</h1><span class="sr" id="loadMsg" aria-live="polite"></span><div class="sr" aria-hidden="true"><button id="allBtn" type="button"></button><input id="allFile" type="file"><button id="loadBtn" type="button"></button><input id="file" type="file"><button id="teamBtn" type="button"></button><input id="tfile" type="file"></div></header>
 <div class="dash">
 <div class="col">
 <section class="card" id="cardPlayer" aria-label="Karta gracza">
@@ -498,7 +498,7 @@ body{padding-bottom:76px}}
   function setPlayer(p){
     pl=p;
     $('pname').textContent=p.n; var cpl=document.getElementById('cardPlayer'); if(cpl&&window.__p2&&window.__p2.col) cpl.style.setProperty('--acc',window.__p2.col(p.team)); photo($('ini'),p.id?['img/players/'+p.id+'.png','https://a.espncdn.com/i/headshots/nba/players/full/'+p.id+'.png']:null,p.ini);
-    var nx=(window.__p2&&window.__p2.next)?window.__p2.next(p.team):null, oo=p.opp||(nx&&nx.opp), hh=p.opp?p.home:(nx&&nx.home), tt=p.opp?p.time:((nx&&nx.time)||'');
+    var nx=(window.__p2&&window.__p2.next)?window.__p2.next(p.team):null, oo=(nx&&nx.opp)||p.opp, hh=nx?nx.home:p.home, tt=nx?nx.time:(p.time||'');
     $('psub').textContent=fullTeam(p.team)+' · '+positionName(p.pos)+(oo?' · '+(hh?'vs ':'@ ')+fullTeam(oo)+(tt?' · Następny mecz: '+tt:''):'');
     if(p.opp) $('vsLbl').textContent='śr. vs '+p.opp+', ostatni mecz';
     lbls.forEach(function(l,i){l.textContent=p.o[i]||'';l.style.display=p.o[i]?'':'none'});
@@ -510,6 +510,8 @@ body{padding-bottom:76px}}
     setStat(key); renderSug(); if(window.__p2&&!window.__keep) window.__p2.focus(p.team,p.opp);
   }
 
+  var TEAM_NAMES={ATL:'Atlanta Hawks',BOS:'Boston Celtics',BKN:'Brooklyn Nets',CHA:'Charlotte Hornets',CHI:'Chicago Bulls',CLE:'Cleveland Cavaliers',DAL:'Dallas Mavericks',DEN:'Denver Nuggets',DET:'Detroit Pistons',GSW:'Golden State Warriors',HOU:'Houston Rockets',IND:'Indiana Pacers',LAC:'Los Angeles Clippers',LAL:'Los Angeles Lakers',MEM:'Memphis Grizzlies',MIA:'Miami Heat',MIL:'Milwaukee Bucks',MIN:'Minnesota Timberwolves',NOP:'New Orleans Pelicans',NYK:'New York Knicks',OKC:'Oklahoma City Thunder',ORL:'Orlando Magic',PHI:'Philadelphia 76ers',PHX:'Phoenix Suns',POR:'Portland Trail Blazers',SAC:'Sacramento Kings',SAS:'San Antonio Spurs',TOR:'Toronto Raptors',UTA:'Utah Jazz',WAS:'Washington Wizards'};
+  function fullTeam(k){return TEAM_NAMES[k]||k||''}
   var q=$('q'), sug=$('sug');
   function norm(t){return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
   function matches(){var t=norm(q.value.trim());return P.filter(function(p){return !t||norm(p.n).indexOf(t)>-1||norm(p.team).indexOf(t)>-1})}
@@ -555,7 +557,7 @@ body{padding-bottom:76px}}
         html+='<tr'+(i===0?' class="tm"':'')+'><td class="tn">'+(i===0?tm:'')+'</td>';
         cols.forEach(function(col,ci){
           var e=col[i];
-          html+='<td>'+(e?'<button type="button" class="tpb" data-n="'+escH(e.p.n)+'" data-id="'+(e.p.id||'')+'" data-k="'+KS[ci][0]+'"><b>'+e.m.toFixed(1)+'</b>'+escH(e.p.n)+(out.indexOf(nrmN(e.p.n))>-1?' ⚠':'')+'</button>':'–')+'</td>';
+          html+='<td>'+(e?'<button type="button" class="tpb" data-n="'+escH(e.p.n)+'" data-id="'+(e.p.id||'')+'" data-k="'+KS[ci][0]+'"><b>'+e.m.toFixed(1)+'</b>'+escH(e.p.n)+(out.indexOf(nrmN(e.p.n))>-1?' <span class="topinj" title="Kontuzjowany">⚠</span>':'')+'</button>':'–')+'</td>';
         });
         html+='</tr>';
       }
@@ -810,7 +812,7 @@ body{padding-bottom:76px}}
   var c1=Chart($('#c1')), c2=Chart($('#c2'));
 
   function col(k){return (T[k]&&T[k].c)||('hsl('+((k.charCodeAt(0)*47+k.charCodeAt(1)*31+(k.charCodeAt(2)||0)*17)%360)+',45%,40%)')}
-  function pairColor(a,b){var x=col(a),y=col(b),hx=x.match(/^#([0-9a-f]{6})$/i),hy=y.match(/^#([0-9a-f]{6})$/i);if(hx&&hy){var A=hx[1],B=hy[1],d=0;for(var i=0;i<3;i++)d+=Math.pow(parseInt(A.slice(i*2,i*2+2),16)-parseInt(B.slice(i*2,i*2+2),16),2);if(Math.sqrt(d)<105){var h=(parseInt(A,16)%360+175)%360;return {a:x,b:'hsl('+h+',75%,48%)'}}}return {a:x,b:y}}
+  function pairColor(a,b){var x=col(a),y=col(b),hx=x.match(/^#([0-9a-f]{6})$/i),hy=y.match(/^#([0-9a-f]{6})$/i),sx=x.match(/hsl\\(\\s*(\\d+)/i),sy=y.match(/hsl\\(\\s*(\\d+)/i);if(hx&&hy){var A=hx[1],B=hy[1],d=0;for(var i=0;i<3;i++)d+=Math.pow(parseInt(A.slice(i*2,i*2+2),16)-parseInt(B.slice(i*2,i*2+2),16),2);if(Math.sqrt(d)<105){var h=(parseInt(A,16)%360+175)%360;return {a:x,b:'hsl('+h+',75%,48%)'}}}if(sx&&sy){var h1=+sx[1],h2=+sy[1],diff=Math.min(Math.abs(h1-h2),360-Math.abs(h1-h2));if(diff<38)return {a:x,b:'hsl('+((h1+180)%360)+',78%,48%)'}}if(x===y)return {a:x,b:'hsl('+((a.charCodeAt(0)*73+180)%360)+',78%,48%)'}return {a:x,b:y}}
   function badge(k){return '<div class="logo" style="background:'+col(k)+'" aria-hidden="true">'+k+(T[k].id?'<img alt="" referrerpolicy="no-referrer" src="img/teams/'+T[k].id+'.png" data-alt="https://a.espncdn.com/i/teamlogos/nba/500/'+T[k].id+'.png" onerror="__ie(this)">':'')+'</div>'}
   function injOf(name){var I=window.__INJ; return I?(I[nrm(name).replace(/[^a-z ]/g,'')]||null):null}
   function injTag(name,sure){
