@@ -28,7 +28,9 @@ h1{font-size:44px;line-height:1.02}
 .ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--rc,var(--hit)) calc(var(--p,0)*1%),var(--line) 0);transition:--p .9s ease;-webkit-mask:radial-gradient(circle,transparent 29px,#000 31px);mask:radial-gradient(circle,transparent 29px,#000 31px)}
 .ring span{position:relative;font:800 24px "Barlow Condensed",sans-serif}
 .ring small{display:block;font:600 10px Barlow,sans-serif;color:var(--mute)}
-.panel{display:grid;grid-template-columns:110px 1fr;gap:10px}
+.chart { height: 190px; position: relative; }
+.bars { height: 150px; display: flex; align-items: flex-end; gap: 5px; position: relative; }
+.bar i { display: block; width: 100%; border-radius: 6px 6px 0 0; background: var(--hit); }
 .box{background:#ffffff0d;border:1px solid var(--line);border-radius:14px;padding:12px}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .box{background:#ebebeb}}
 .avg{display:grid;place-content:center;text-align:center}
@@ -213,7 +215,7 @@ body{padding-bottom:76px}}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #p2 .sels input{background:#ebebeb}}
 .load2,#loadBtn,#teamBtn,#allBtn,#allFile{display:none!important}
 .load2x{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
-.box.rec{display:none!important}
+.box.rec{display:none}
 .sugh{font:800 22px "Barlow Condensed",sans-serif;color:var(--gold);margin:0 0 2px}
 .sugl{display:grid;gap:8px;margin-top:10px}
 .sugb{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:#ffffff0d;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:600 15px Barlow,sans-serif;cursor:pointer}
@@ -283,7 +285,7 @@ body{padding-bottom:76px}}
 #p2 .tag{border:1.5px solid var(--hit);color:var(--hit);border-radius:8px;padding:1px 8px;font:800 13px "Barlow Condensed",sans-serif;text-align:center}
 #p2 .tag.maybe{border-color:var(--gold);color:var(--gold)}
 #p2 .tag.inj{border-color:var(--miss);color:var(--miss)}
-#lineA, #lineB { min-height: 80px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+#lineA, #lineB { min-height: 80px; display: block; }
 #p2 .pl .inj-dot,.tpb .inj-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--miss);margin-left:4px;vertical-align:middle}
 #p2 .head .rec-block{text-align:center;margin-top:8px}
 #p2 .head .rec-block .rec{font-size:18px;font-weight:800;color:var(--text);display:block}
@@ -580,6 +582,10 @@ body{padding-bottom:76px}}
   function escH(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
   function renderSug(){
     var box=$('topBox'); if(!box) return;
+    if(!sugTeams || !sugTeams[0] || !sugTeams[1]) { 
+        box.innerHTML = '<span class="mute">Brak drużyn do porównania. Wczytaj plik nba_data.json.</span>'; 
+        return; 
+    }
     var a=sugTeams[0], b=sugTeams[1], c=(window.__p2&&window.__p2.ctx)?window.__p2.ctx(a,b):null;
     var KS=[['pts','Punkty'],['reb','Zbiórki'],['ast','Asysty']], html='';
     if(!P.filter(function(p){return p.team===a||p.team===b}).length){box.innerHTML='<span class="mute">Brak graczy tych drużyn w danych. Wczytaj nba_data.json.</span>'; return}
