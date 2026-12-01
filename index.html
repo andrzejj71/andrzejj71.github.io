@@ -697,13 +697,25 @@ body{padding-bottom:76px}}
     $('loadMsg').textContent='Wczytano graczy: '+P.length+'.';
   }
   function applyAllData(d,save){
-    if(!d||typeof d!=='object') throw new Error('invalid data');
-    if(d.teams&&d.teams.length){loadTeams(d.teams);if(save)try{localStorage.setItem('teams',JSON.stringify(d.teams))}catch(e){}}
-    if(d.detail&&d.detail.teams&&window.__p2){window.__p2.setData(d.detail.teams,d.detail.h2h||{});if(save)try{localStorage.setItem('tdetail',JSON.stringify(d.detail))}catch(e){}}
+    if(!d||typeof d!=='object') throw new Error('Nieprawidłowy format nba_data.json');
+    var errors=[];
+    if(d.players&&Array.isArray(d.players)&&d.players.length){
+      try{loadData(d.players);if(save)try{localStorage.setItem('players',JSON.stringify(d.players))}catch(e){}}
+      catch(e){errors.push('players: '+e.message)}
+    }
+    if(d.teams&&Array.isArray(d.teams)&&d.teams.length){
+      try{loadTeams(d.teams);if(save)try{localStorage.setItem('teams',JSON.stringify(d.teams))}catch(e){}}
+      catch(e){errors.push('teams: '+e.message)}
+    }
     DVP=d.dvp||null;window.__INJ=d.injuries||null;
     if(save){try{localStorage.setItem('dvp',JSON.stringify(DVP));localStorage.setItem('inj',JSON.stringify(window.__INJ))}catch(e){}}
-    if(d.players&&d.players.length){loadData(d.players);if(save)try{localStorage.setItem('players',JSON.stringify(d.players))}catch(e){}}
+    if(d.detail&&d.detail.teams&&window.__p2){
+      try{window.__p2.setData(d.detail.teams,d.detail.h2h||{});if(save)try{localStorage.setItem('tdetail',JSON.stringify(d.detail))}catch(e){}}
+      catch(e){errors.push('detail: '+e.message)}
+    }
+    if(errors.length)console.warn('Część danych NBA nie została wyświetlona:',errors);
     $('loadMsg').textContent='';
+    return !!(d.players&&d.players.length);
   }
   $('teamBtn').onclick=function(){$('tfile').click()};
   $('tfile').onchange=function(){
@@ -746,10 +758,27 @@ body{padding-bottom:76px}}
   catch(e){ setPlayer(P[0]); }
   function loadAllFromServer(){
     var ap=document.querySelector('.app');if(ap)ap.classList.add('loading');
-    var url=new URL('nba_data.json',window.location.href);url.searchParams.set('_',Date.now());
-    fetch(url.toString(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(d){applyAllData(d,true)}).catch(function(err){
-      console.warn('Nie udało się automatycznie pobrać nba_data.json:',err);
-      try{var cached={players:JSON.parse(localStorage.getItem('players')||'null'),teams:JSON.parse(localStorage.getItem('teams')||'null'),detail:JSON.parse(localStorage.getItem('tdetail')||'null'),dvp:JSON.parse(localStorage.getItem('dvp')||'null'),injuries:JSON.parse(localStorage.getItem('inj')||'null')};if(cached.players||cached.teams||cached.detail)applyAllData(cached,false)}catch(e){}
+    var urls=[new URL('/nba_data.json',window.location.origin),new URL('nba_data.json',window.location.href)];
+    function tryUrl(i){
+      if(i>=urls.length) return Promise.reject(new Error('Nie znaleziono nba_data.json'));
+      urls[i].searchParams.set('_',Date.now());
+      return fetch(urls[i].toString(),{cache:'no-store'}).then(function(r){
+        if(!r.ok)throw new Error('HTTP '+r.status);
+        return r.text();
+      }).then(function(txt){
+        var d=JSON.parse(txt);
+        if(!d||!Array.isArray(d.players)||!d.players.length)throw new Error('Plik nie zawiera listy graczy');
+        return d;
+      }).catch(function(e){if(i+1<urls.length)return tryUrl(i+1);throw e});
+    }
+    tryUrl(0).then(function(d){
+      applyAllData(d,true);
+    }).catch(function(err){
+      console.error('Nie udało się automatycznie wczytać danych NBA:',err);
+      try{
+        var cached={players:JSON.parse(localStorage.getItem('players')||'null'),teams:JSON.parse(localStorage.getItem('teams')||'null'),detail:JSON.parse(localStorage.getItem('tdetail')||'null'),dvp:JSON.parse(localStorage.getItem('dvp')||'null'),injuries:JSON.parse(localStorage.getItem('inj')||'null')};
+        if(cached.players&&cached.players.length)applyAllData(cached,false);
+      }catch(e){console.error('Nie udało się odczytać zapisanych danych NBA:',e)}
     }).then(function(){if(ap)ap.classList.remove('loading')});
   }
   if(document.readyState==='complete')loadAllFromServer();else window.addEventListener('load',loadAllFromServer,{once:true});
