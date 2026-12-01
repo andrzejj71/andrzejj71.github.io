@@ -536,8 +536,6 @@ body{padding-bottom:76px}}
       var h=d.getHours()%12||12, m=String(d.getMinutes()).padStart(2,"0");
       when=" · "+days[d.getDay()]+", "+d.getDate()+" "+months[d.getMonth()]+" · "+h+":"+m+" "+(d.getHours()>=12?"PM":"AM");
     }}else if((nx&&nx.time)||pl.time){when=" · "+((nx&&nx.time)||pl.time)}
-    var playerCard=document.getElementById("cardPlayer");
-    if(playerCard&&window.__p2&&window.__p2.col)playerCard.style.setProperty("--acc",window.__p2.col(pl.team,opp));
     el.textContent="Następny mecz: "+teamFull(pl.team)+" "+(home?"vs ":"@ ")+teamFull(opp)+when;
     el.style.display="block";
   }
