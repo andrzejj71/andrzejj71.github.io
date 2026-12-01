@@ -272,6 +272,7 @@ body{padding-bottom:76px}}
 #p2 .pl small{color:var(--mute);font-size:12px}
 #p2 .tag{border:1.5px solid var(--hit);color:var(--hit);border-radius:8px;padding:1px 8px;font:800 13px "Barlow Condensed",sans-serif;text-align:center}
 #p2 .tag.maybe{border-color:var(--gold);color:var(--gold)}
+#p2 .logo img{object-fit:contain;padding:8px;background:#fff;border-radius:50%;width:100%;height:100%;}
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏀</text></svg>">
 <script>(function(){var im=new Image();im.onload=function(){var l=document.querySelector('link[rel="icon"]');if(l){l.type='image/png';l.href='favicon.png'}};im.src='favicon.png'})();</script>
@@ -733,7 +734,13 @@ body{padding-bottom:76px}}
   var c1=Chart($('#c1')), c2=Chart($('#c2'));
 
   function col(k){return (T[k]&&T[k].c)||('hsl('+((k.charCodeAt(0)*47+k.charCodeAt(1)*31+(k.charCodeAt(2)||0)*17)%360)+',45%,40%)')}
-  function badge(k){return '<div class="logo" style="background:'+col(k)+'" aria-hidden="true">'+k+(T[k].id?'<img alt="" referrerpolicy="no-referrer" src="img/teams/'+T[k].id+'.svg" data-alt="https://cdn.nba.com/logos/nba/'+T[k].id+'/global/L/logo.svg" onerror="__ie(this)">':'')+'</div>'}
+  var NBA_TEAM_IDS={ATL:'1610612737',BOS:'1610612738',BKN:'1610612751',CHA:'1610612766',CHI:'1610612741',CLE:'1610612739',DAL:'1610612742',DEN:'1610612743',DET:'1610612765',GSW:'1610612744',HOU:'1610612745',IND:'1610612754',LAC:'1610612746',LAL:'1610612747',MEM:'1610612763',MIA:'1610612748',MIL:'1610612749',MIN:'1610612750',NOP:'1610612740',NYK:'1610612752',OKC:'1610612760',ORL:'1610612753',PHI:'1610612755',PHX:'1610612756',POR:'1610612757',SAC:'1610612758',SAS:'1610612759',TOR:'1610612761',UTA:'1610612762',WAS:'1610612764'};
+  var ESPN_TEAM_SLUG={ATL:'atl',BOS:'bos',BKN:'bkn',CHA:'cha',CHI:'chi',CLE:'cle',DAL:'dal',DEN:'den',DET:'det',GSW:'gs',HOU:'hou',IND:'ind',LAC:'lac',LAL:'lal',MEM:'mem',MIA:'mia',MIL:'mil',MIN:'min',NOP:'no',NYK:'ny',OKC:'okc',ORL:'orl',PHI:'phi',PHX:'phx',POR:'por',SAC:'sac',SAS:'sa',TOR:'tor',UTA:'utah',WAS:'was'};
+  function badge(k){
+    var id=(T[k]&&T[k].id)||NBA_TEAM_IDS[k], slug=ESPN_TEAM_SLUG[k];
+    var logo=slug?'<img alt="'+k+' logo" referrerpolicy="no-referrer" src="https://a.espncdn.com/i/teamlogos/nba/500/'+slug+'.png" '+(id?'data-alt="https://cdn.nba.com/logos/nba/'+id+'/global/L/logo.svg" ':'')+'onerror="__ie(this)">':'';
+    return '<div class="logo" style="background:'+col(k)+'" aria-hidden="true">'+k+logo+'</div>';
+  }
   function injOf(name){var I=window.__INJ; return I?(I[nrm(name).replace(/[^a-z ]/g,'')]||null):null}
   function injTag(name,sure){
     var x=injOf(name);
