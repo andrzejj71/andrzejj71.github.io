@@ -211,7 +211,7 @@ body{padding-bottom:76px}}
 .sg button{width:100%;text-align:left;background:transparent;color:var(--text);border:0;border-radius:8px;padding:9px 10px;font:600 15px Barlow,sans-serif;cursor:pointer;display:flex;justify-content:space-between}
 .sg button:hover,.sg button:focus-visible{background:var(--line);outline:none}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #p2 .sels input{background:#ebebeb}}
-.load2,#loadBtn,#teamBtn{display:none!important}
+.load2,#loadBtn,#teamBtn,#allBtn,#allFile{display:none!important}
 .load2x{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .rec{display:none!important}
 .sugh{font:800 22px "Barlow Condensed",sans-serif;color:var(--gold);margin:0 0 2px}
@@ -489,6 +489,7 @@ body{padding-bottom:76px}}
     if(rk){$('rankMil').textContent=rk+'.'; $('rankLbl').textContent=nx2.opp+': miejsce w '+K[k][1]+' traconych pozycji '+g2+' (1 = najwięcej)';}
     document.querySelectorAll('.tabs button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.k===k)});
     render();
+    this._ready = true;
   }
   function photo(el,url,txt){
     el.textContent=txt; if(!url) return;
@@ -508,7 +509,8 @@ body{padding-bottom:76px}}
     $('recPct').textContent=rc?pct+'%':'–';
     $('recBar').style.width=pct+'%';
     $('recTxt').textContent=rc?w+' zwycięstw, '+lo+' porażek'+(T[p.team]&&T[p.team].l10?' (ostatnie 10: '+T[p.team].l10+')':''):p.recNote;
-    setStat(key); renderSug(); if(window.__p2&&!window.__keep) window.__p2.focus(p.team,p.opp);
+    setStat(key); renderSug();
+    if(window.__p2 && window.__p2.focus && window.__p2._ready && !window.__keep) window.__p2.focus(p.team,p.opp);
   }
 
   var q=$('q'), sug=$('sug');
@@ -731,15 +733,29 @@ body{padding-bottom:76px}}
     };
     r.readAsText(f);
   };
-  try{ var saved=localStorage.getItem('players'); if(saved) loadData(JSON.parse(saved)); else setPlayer(P[0]); }
+    try{ var saved=localStorage.getItem('players'); if(saved) loadData(JSON.parse(saved)); else setPlayer(P[0]); }
   catch(e){ setPlayer(P[0]); }
   window.addEventListener('load',function(){
     var ap=document.querySelector('.app'); if(ap) ap.classList.add('loading');
     fetch('nba_data.json',{cache:'no-cache'}).then(function(r){if(!r.ok) throw new Error('http'); return r.json()}).then(function(d){
+      // 1. DVP + kontuzje
+      DVP=d.dvp||null; window.__INJ=d.injuries||null;
+      try{localStorage.setItem("inj",JSON.stringify(window.__INJ))}catch(e){}
+      try{localStorage.setItem("dvp",JSON.stringify(DVP))}catch(e){}
+      // 2. drużyny (bilanse, kolory, składy)
       if(d.teams) loadTeams(d.teams);
-      if(d.detail&&window.__p2) window.__p2.setData(d.detail.teams,d.detail.h2h);
-      DVP=d.dvp||null; window.__INJ=d.injuries||null; try{localStorage.setItem("inj",JSON.stringify(window.__INJ))}catch(e){} try{localStorage.setItem("dvp",JSON.stringify(DVP))}catch(e){}
+      // 3. gracze
       if(d.players) loadData(d.players);
+      // 4. H2H + składy + porównanie — MUSI być po loadTeams
+      if(d.detail&&window.__p2){
+        window.__p2.setData(d.detail.teams,d.detail.h2h);
+        try{localStorage.setItem('tdetail',JSON.stringify(d.detail))}catch(e){}
+        var sched=d.detail.h2h&&d.detail.h2h._schedule;
+        if(sched&&sched.length&&window.__sug){ window.__sug(sched[0].home,sched[0].away); }
+        if(sched&&sched.length&&window.__p2.focus){ window.__p2.focus(sched[0].home,sched[0].away); }
+      }
+      // 5. odśwież top3 i kupon po wszystkim
+      renderSug(); renderSlip();
       $('loadMsg').textContent='Dane wczytane automatycznie: graczy '+(d.players||[]).length+', drużyn '+(d.teams||[]).length+'.';
     }).catch(function(){}).then(function(){if(ap) ap.classList.remove('loading')});
   });
