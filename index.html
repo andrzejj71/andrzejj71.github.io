@@ -198,7 +198,7 @@ body{padding-bottom:76px}}
 @media (max-width:1000px){.app{width:100%;max-width:620px}.top{padding:10px 12px}}
 .dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:100%;align-items:stretch;margin:0 auto}
 .col{display:flex;flex-direction:column;gap:16px;min-width:0}
-#p2{display:contents}
+#p2{display:block; width:100%}
 @media (max-width:1000px){.dash{grid-template-columns:1fr;max-width:620px}}
 #p2 .sels>div{position:relative}
 #p2 .sels input{width:100%;background:#ffffff0d;color:var(--text);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:600 16px Barlow,sans-serif}
@@ -406,7 +406,6 @@ body{padding-bottom:76px}}
   <h2 id="lb">Przewidywany skład</h2>
   <div class="box" id="lineB"></div>
 </section>
-</div>
 </div>
 </div>
 <footer class="foot"><p class="note">Luka Dončić: ostatnie 10 meczów z nba.com (5 ostatnich) i statmuse.com (pozostałe 5), stan na 11.11.2026. Bilanse drużyn i najbliższe mecze z statmuse.com. Statystyki pozostałych graczy są przykładowe, a ranking rywali przeciw pozycji nie jest dostępny ("–"). Szansa to rozkład Poissona o średniej z 10 meczów; w prawdziwej wersji dane przyjdą z API, a model można rozbudować o rywala, minuty i tempo gry.</p><p class="note">Dane drużyn: wczytaj nba_data.json (skrypt aktualizuj_wszystko.py). Bez pliku widać przykładowe dane sześciu drużyn. Logo to znaczki z kolorami, a zdjęcia graczy to inicjały, bo opublikowana strona nie może ładować obrazków z innych witryn. Szansa to rozkład normalny z ostatnich 10 meczów.</p></footer>
