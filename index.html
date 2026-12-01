@@ -494,11 +494,12 @@ body{padding-bottom:76px}}
   }
   var TEAM_NAMES={ATL:"Atlanta Hawks",BOS:"Boston Celtics",BKN:"Brooklyn Nets",CHA:"Charlotte Hornets",CHI:"Chicago Bulls",CLE:"Cleveland Cavaliers",DAL:"Dallas Mavericks",DEN:"Denver Nuggets",DET:"Detroit Pistons",GSW:"Golden State Warriors",HOU:"Houston Rockets",IND:"Indiana Pacers",LAC:"Los Angeles Clippers",LAL:"Los Angeles Lakers",MEM:"Memphis Grizzlies",MIA:"Miami Heat",MIL:"Milwaukee Bucks",MIN:"Minnesota Timberwolves",NOP:"New Orleans Pelicans",NYK:"New York Knicks",OKC:"Oklahoma City Thunder",ORL:"Orlando Magic",PHI:"Philadelphia 76ers",PHX:"Phoenix Suns",POR:"Portland Trail Blazers",SAC:"Sacramento Kings",SAS:"San Antonio Spurs",TOR:"Toronto Raptors",UTA:"Utah Jazz",WAS:"Washington Wizards"};
   function fullTeam(k){return TEAM_NAMES[k]||k||""}
-  function positionName(p){var x=String(p||"").toUpperCase().replace(/\s/g,"");var m={PG:"Rozgrywający (Point Guard)",SG:"Rzucający obrońca (Shooting Guard)",SF:"Niski skrzydłowy (Small Forward)",PF:"Silny skrzydłowy (Power Forward)",C:"Środkowy (Center)",G:"Obrońca (Guard)",F:"Skrzydłowy (Forward)",G_F:"Obrońca / skrzydłowy (Guard-Forward)",F_G:"Skrzydłowy / obrońca (Forward-Guard)",F_C:"Skrzydłowy / środkowy (Forward-Center)",C_F:"Środkowy / skrzydłowy (Center-Forward)"};return m[x]||p||"Pozycja nieznana"} 
+  function positionName(p){var x=String(p||"").toUpperCase().replace(/\s/g,"");var m={PG:"Rozgrywający (Point Guard)",SG:"Rzucający obrońca (Shooting Guard)",SF:"Niski skrzydłowy (Small Forward)",PF:"Silny skrzydłowy (Power Forward)",C:"Środkowy (Center)",G:"Obrońca (Guard)",F:"Skrzydłowy (Forward)",G_F:"Obrońca / skrzydłowy (Guard-Forward)","G-F":"Obrońca / skrzydłowy (Guard-Forward)",F_G:"Skrzydłowy / obrońca (Forward-Guard)","F-G":"Skrzydłowy / obrońca (Forward-Guard)",F_C:"Skrzydłowy / środkowy (Forward-Center)","F-C":"Skrzydłowy / środkowy (Forward-Center)",C_F:"Środkowy / skrzydłowy (Center-Forward)","C-F":"Środkowy / skrzydłowy (Center-Forward)"};return m[x]||p||"Pozycja nieznana"} 
   function setPlayer(p){
     pl=p;
     $('pname').textContent=p.n; var cpl=document.getElementById('cardPlayer'); if(cpl&&window.__p2&&window.__p2.col) cpl.style.setProperty('--acc',window.__p2.col(p.team)); photo($('ini'),p.id?['img/players/'+p.id+'.png','https://a.espncdn.com/i/headshots/nba/players/full/'+p.id+'.png']:null,p.ini);
     var nx=(window.__p2&&window.__p2.next)?window.__p2.next(p.team):null, oo=(nx&&nx.opp)||p.opp, hh=nx?nx.home:p.home, tt=nx?nx.time:(p.time||'');
+    if(cpl&&window.__p2&&window.__p2.pairColor&&oo){var pc=window.__p2.pairColor(p.team,oo);cpl.style.setProperty('--acc',pc.a)}
     $('psub').textContent=fullTeam(p.team)+' · '+positionName(p.pos)+(oo?' · '+(hh?'vs ':'@ ')+fullTeam(oo)+(tt?' · Następny mecz: '+tt:''):'');
     if(p.opp) $('vsLbl').textContent='śr. vs '+p.opp+', ostatni mecz';
     lbls.forEach(function(l,i){l.textContent=p.o[i]||'';l.style.display=p.o[i]?'':'none'});
@@ -1010,7 +1011,7 @@ body{padding-bottom:76px}}
   }
   function nextOf(a){var n=T[a]&&T[a].next; if(!n) return null; if(n.label&&!n.ts) return {opp:n.opp,home:n.home,time:n.label}; var d=n.ts?new Date(n.ts):null;
     return {opp:n.opp,home:n.home,time:(d&&!isNaN(d))?d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+' · '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true}):''}}
-  window.__p2={setData:setData,next:nextOf,ctx:ctx,col:col,focus:function(a,b){b=b||(nextOf(a)||{}).opp;if(a&&T[a]){ta.value=a;if(b&&T[b])tb.value=b;update()}}};
+  window.__p2={setData:setData,next:nextOf,ctx:ctx,col:col,pairColor:pairColor,focus:function(a,b){b=b||(nextOf(a)||{}).opp;if(a&&T[a]){ta.value=a;if(b&&T[b])tb.value=b;update()}}};
   $('#tdBtn').onclick=function(){$('#tdFile').click()};
   $('#tdFile').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();
     r.onload=function(){try{var d=JSON.parse(r.result);if(!d.teams)throw 0;setData(d.teams,d.h2h);lm.textContent='Wczytano drużyn: '+Object.keys(d.teams).length+'.';try{localStorage.setItem('tdetail',r.result)}catch(e){}}catch(e){lm.textContent='Nieprawidłowy plik teams_detail.json.'}};
