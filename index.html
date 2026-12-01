@@ -281,7 +281,7 @@ body{padding-bottom:76px}}
 </head>
 <body>
 <main class="app">
-<header class="top"><h1 class="ttl">NBA - Stats</h1><span class="sr" id="loadMsg" aria-live="polite"></span><div class="sr" aria-hidden="true"><button id="allBtn" type="button"></button><input id="allFile" type="file"><button id="loadBtn" type="button"></button><input id="file" type="file"><button id="teamBtn" type="button"></button><input id="tfile" type="file"></div></header>
+<header class="top"><h1 class="ttl">NBA - Stats</h1><span class="sr" id="loadMsg" aria-live="polite"></span><div class="sr" aria-hidden="true"><button id="loadBtn" type="button"></button><input id="file" type="file"><button id="teamBtn" type="button"></button><input id="tfile" type="file"></div></header>
 <div class="dash">
 <div class="col">
 <section class="card" id="cardPlayer" aria-label="Karta gracza">
@@ -728,22 +728,7 @@ body{padding-bottom:76px}}
     r.readAsText(f);
   };
   try{ var st=localStorage.getItem('teams'); if(st){ T={}; JSON.parse(st).forEach(function(t){T[t.team]=t}) } }catch(e){}
-  $('allBtn').onclick=function(){$('allFile').click()};
-  $('allFile').onchange=function(){
-    var f=this.files[0]; if(!f) return;
-    var r=new FileReader();
-    r.onload=function(){
-      try{
-        var d=JSON.parse(r.result);
-        DVP=d.dvp||null; window.__INJ=d.injuries||null; try{localStorage.setItem("inj",JSON.stringify(window.__INJ))}catch(e){} try{localStorage.setItem("dvp",JSON.stringify(DVP))}catch(e){}
-        if(d.teams){ loadTeams(d.teams); try{localStorage.setItem('teams',JSON.stringify(d.teams))}catch(e){} }
-        if(d.detail&&window.__p2){ window.__p2.setData(d.detail.teams,d.detail.h2h); try{localStorage.setItem('tdetail',JSON.stringify(d.detail))}catch(e){} }
-        if(d.players){ loadData(d.players); try{localStorage.setItem('players',JSON.stringify(d.players))}catch(e){} }
-        $('loadMsg').textContent='Wczytano wszystko: graczy '+(d.players||[]).length+', drużyn '+(d.teams||[]).length+(d.detail?', z H2H i składami.':'.');
-      }catch(e){ $('loadMsg').textContent='Nieprawidłowy plik nba_data.json.' }
-    };
-    r.readAsText(f);
-  };
+  // nba_data.json jest wczytywany automatycznie przez loadAllFromServer().
   $('loadBtn').onclick=function(){$('file').click()};
   $('file').onchange=function(){
     var f=this.files[0]; if(!f) return;
