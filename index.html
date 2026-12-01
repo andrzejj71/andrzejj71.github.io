@@ -696,6 +696,15 @@ body{padding-bottom:76px}}
     q.value=''; setPlayer(P[0]);
     $('loadMsg').textContent='Wczytano graczy: '+P.length+'.';
   }
+  function applyAllData(d,save){
+    if(!d||typeof d!=='object') throw new Error('invalid data');
+    if(d.teams&&d.teams.length){loadTeams(d.teams);if(save)try{localStorage.setItem('teams',JSON.stringify(d.teams))}catch(e){}}
+    if(d.detail&&d.detail.teams&&window.__p2){window.__p2.setData(d.detail.teams,d.detail.h2h||{});if(save)try{localStorage.setItem('tdetail',JSON.stringify(d.detail))}catch(e){}}
+    DVP=d.dvp||null;window.__INJ=d.injuries||null;
+    if(save){try{localStorage.setItem('dvp',JSON.stringify(DVP));localStorage.setItem('inj',JSON.stringify(window.__INJ))}catch(e){}}
+    if(d.players&&d.players.length){loadData(d.players);if(save)try{localStorage.setItem('players',JSON.stringify(d.players))}catch(e){}}
+    $('loadMsg').textContent='';
+  }
   $('teamBtn').onclick=function(){$('tfile').click()};
   $('tfile').onchange=function(){
     var f=this.files[0]; if(!f) return;
@@ -735,16 +744,15 @@ body{padding-bottom:76px}}
   };
   try{ var saved=localStorage.getItem('players'); if(saved) loadData(JSON.parse(saved)); else setPlayer(P[0]); }
   catch(e){ setPlayer(P[0]); }
-  window.addEventListener('load',function(){
-    var ap=document.querySelector('.app'); if(ap) ap.classList.add('loading');
-    fetch('nba_data.json',{cache:'no-cache'}).then(function(r){if(!r.ok) throw new Error('http'); return r.json()}).then(function(d){
-      if(d.teams) loadTeams(d.teams);
-      if(d.detail&&window.__p2) window.__p2.setData(d.detail.teams,d.detail.h2h);
-      DVP=d.dvp||null; window.__INJ=d.injuries||null; try{localStorage.setItem("inj",JSON.stringify(window.__INJ))}catch(e){} try{localStorage.setItem("dvp",JSON.stringify(DVP))}catch(e){}
-      if(d.players) loadData(d.players);
-      $('loadMsg').textContent='Dane wczytane automatycznie: graczy '+(d.players||[]).length+', drużyn '+(d.teams||[]).length+'.';
-    }).catch(function(){}).then(function(){if(ap) ap.classList.remove('loading')});
-  });
+  function loadAllFromServer(){
+    var ap=document.querySelector('.app');if(ap)ap.classList.add('loading');
+    var url=new URL('nba_data.json',window.location.href);url.searchParams.set('_',Date.now());
+    fetch(url.toString(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(d){applyAllData(d,true)}).catch(function(err){
+      console.warn('Nie udało się automatycznie pobrać nba_data.json:',err);
+      try{var cached={players:JSON.parse(localStorage.getItem('players')||'null'),teams:JSON.parse(localStorage.getItem('teams')||'null'),detail:JSON.parse(localStorage.getItem('tdetail')||'null'),dvp:JSON.parse(localStorage.getItem('dvp')||'null'),injuries:JSON.parse(localStorage.getItem('inj')||'null')};if(cached.players||cached.teams||cached.detail)applyAllData(cached,false)}catch(e){}
+    }).then(function(){if(ap)ap.classList.remove('loading')});
+  }
+  if(document.readyState==='complete')loadAllFromServer();else window.addEventListener('load',loadAllFromServer,{once:true});
 })();
 </script>
 <script>
