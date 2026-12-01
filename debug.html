@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diagnostyka NBA Stats</title>
+<style>body{margin:0;padding:18px;background:#111;color:#eee;font:15px Arial,sans-serif}h1{font-size:23px}h2{font-size:17px;margin:20px 0 8px}.box{background:#202020;border:1px solid #444;border-radius:12px;padding:14px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}.ok{color:#8ee59a}.bad{color:#ff7777}.muted{color:#aaa}button{padding:12px 16px;border-radius:9px;border:0;font-weight:bold}</style></head>
+<body><h1>Diagnostyka NBA - Stats</h1><p class="muted">Ta strona sprawdza pobieranie danych i błędy samej strony. Nie zmienia danych ani ustawień.</p>
+<h2>1. Plik nba_data.json</h2><div id="data" class="box">Sprawdzam...</div>
+<h2>2. Uruchomienie strony NBA</h2><div id="page" class="box">Uruchamiam test...</div>
+<h2>3. Błędy JavaScript</h2><div id="errors" class="box">Brak zarejestrowanych błędów.</div>
+<button onclick="location.reload()">Uruchom test ponownie</button>
+<script>
+(function(){
+var dataEl=document.getElementById('data'),pageEl=document.getElementById('page'),errEl=document.getElementById('errors'),errors=[];
+function showErrors(){errEl.innerHTML=errors.length?'<span class="bad">'+errors.map(esc).join('\\n\\n')+'</span>':'<span class="ok">Nie wykryto błędów JavaScript.</span>'}
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+fetch('/nba_data.json?diagnostic='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('HTTP '+r.status+' podczas pobierania nba_data.json');return r.json()}).then(function(d){
+var p=Array.isArray(d.players)?d.players.length:0,t=Array.isArray(d.teams)?d.teams.length:0,dt=d.detail&&d.detail.teams?Object.keys(d.detail.teams).length:0,h=d.detail&&d.detail.h2h?Object.keys(d.detail.h2h).length:0;
+dataEl.innerHTML='<span class="ok">Plik pobrany i poprawny JSON.</span>\\nGracze: '+p+'\\nDrużyny: '+t+'\\nSzczegóły drużyn: '+dt+'\\nZestawy H2H: '+h+'\\nDVP: '+(d.dvp?'jest':'brak')+'\\nKontuzje: '+(d.injuries?'są':'brak');
+}).catch(function(e){dataEl.innerHTML='<span class="bad">'+esc(e.stack||e.message||e)+'</span>'});
+var fr=document.createElement('iframe');fr.style.cssText='position:absolute;width:1px;height:1px;left:-10px;top:-10px;border:0';document.body.appendChild(fr);
+try{fr.contentWindow.addEventListener('error',function(e){errors.push('Błąd: '+e.message+'\\nPlik: '+e.filename+'\\nLinia: '+e.lineno+':'+e.colno);showErrors()});fr.contentWindow.addEventListener('unhandledrejection',function(e){errors.push('Promise: '+(e.reason&&e.reason.stack||e.reason));showErrors()})}catch(e){errors.push('Nie udało się podpiąć nasłuchiwania: '+e.message)}
+fr.onload=function(){try{var w=fr.contentWindow,d=fr.contentDocument;pageEl.innerHTML='<span class="ok">Strona NBA załadowała się.</span>\\nTytuł: '+esc(d.title)+'\\nElementy kart: '+d.querySelectorAll('.card').length+'\\nTekst strony (początek): '+esc((d.body.innerText||'').slice(0,700))+'\\nModuł porównania: '+(w.__p2?'uruchomiony':'brak')+'\\nAdres: '+esc(fr.src)}catch(e){pageEl.innerHTML='<span class="bad">'+esc(e.stack||e.message||e)+'</span>'}setTimeout(showErrors,1000)};
+fr.onerror=function(){pageEl.innerHTML='<span class="bad">Nie udało się otworzyć strony NBA w ramce.</span>'};
+fr.src='/';
+setTimeout(function(){if(pageEl.textContent.indexOf('Uruchamiam test')===0)pageEl.innerHTML='<span class="bad">Strona nie odpowiedziała w ciągu 15 sekund.</span>';showErrors()},15000);
+})();
+</script></body></html>
