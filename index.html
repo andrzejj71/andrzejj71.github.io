@@ -283,7 +283,7 @@ body{padding-bottom:76px}}
 #p2 .tag{border:1.5px solid var(--hit);color:var(--hit);border-radius:8px;padding:1px 8px;font:800 13px "Barlow Condensed",sans-serif;text-align:center}
 #p2 .tag.maybe{border-color:var(--gold);color:var(--gold)}
 #p2 .tag.inj{border-color:var(--miss);color:var(--miss)}
-#p2 .tag.inj b{color:var(--miss)}
+#lineA, #lineB { min-height: 80px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
 #p2 .pl .inj-dot,.tpb .inj-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--miss);margin-left:4px;vertical-align:middle}
 #p2 .head .rec-block{text-align:center;margin-top:8px}
 #p2 .head .rec-block .rec{font-size:18px;font-weight:800;color:var(--text);display:block}
@@ -908,6 +908,11 @@ body{padding-bottom:76px}}
     return '<div class="tag inj">'+(x.s==='Out'?'KONTUZJA':'WĄTPLIWY')+'<small>'+d+'</small></div>';
   }
   function lineup(k,el,hd){
+    if(!T[k] || !T[k].pl || !T[k].pl.length){
+      $(hd).textContent='Przewidywany skład';
+      el.innerHTML='<span class="mute">Brak danych o zawodnikach dla drużyny '+k+'. Wczytaj plik z pełnymi danymi (nba_data.json lub teams_detail.json).</span>';
+      return;
+    }
     var t=T[k], top=t.pl.slice().sort(function(a,b){return b[1]-a[1]||b[2]-a[2]}).slice(0,5);
     $(hd).textContent='Przewidywany skład: '+k;
     el.innerHTML=courtHtml(top,k)+top.map(function(p){
