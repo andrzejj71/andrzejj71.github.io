@@ -404,76 +404,21 @@ def build(teams, events, store, year, injuries, extra=None):
             "dvp": dvp, "detail": {"teams": detail, "h2h": h2h}, "injuries": injuries}
 
 
-def load_roster_player_ids(teams):
-    """Pobiera identyfikatory zawodników z aktualnych rosterów ESPN wszystkich drużyn."""
-    players = {}
-    for tid, team in teams.items():
-        roster = get(f"{SITE}/teams/{tid}/roster")
-        if not roster:
-            print(f"Roster ESPN niedostępny: {team['ab']}")
-            continue
-
-        def walk(node):
-            if isinstance(node, dict):
-                pid = node.get("id")
-                name = node.get("fullName") or node.get("displayName") or node.get("name")
-                if pid is not None and name and str(pid).isdigit():
-                    players[str(pid)] = name
-                for value in node.values():
-                    walk(value)
-            elif isinstance(node, list):
-                for value in node:
-                    walk(value)
-
-        walk(roster)
-        time.sleep(0.05)
-    return players
-
-
 def download_images(data, teams):
-    # Statystyki obejmują tylko graczy, którzy wystąpili w zapisanych meczach.
-    # Roster ESPN dodaje również pozostałych zawodników z aktualnych składów.
-    player_ids = {str(p["id"]) for p in data.get("players", []) if p.get("id")}
-    roster_ids = load_roster_player_ids(teams)
-    player_ids.update(roster_ids)
-
-    jobs = [
-        (f"img/players/{pid}.png",
-         f"https://a.espncdn.com/i/headshots/nba/players/full/{pid}.png")
-        for pid in sorted(player_ids)
-    ]
-    jobs += [
-        (f"img/teams/{t['logo']}.png",
-         f"https://a.espncdn.com/i/teamlogos/nba/500/{t['logo']}.png")
-        for t in teams.values()
-    ]
-
-    downloaded = 0
-    skipped = 0
-    failed = []
+    jobs = [(f"img/players/{p['id']}.png", f"https://a.espncdn.com/i/headshots/nba/players/full/{p['id']}.png") for p in data["players"]]
+    jobs += [(f"img/teams/{t['logo']}.png", f"https://a.espncdn.com/i/teamlogos/nba/500/{t['logo']}.png") for t in teams.values()]
     for rel, url in jobs:
         target = HERE / rel
         if target.exists() and target.stat().st_size > 0:
-            skipped += 1
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
         try:
             r = requests.get(url, headers=HEADERS, timeout=30)
             if r.status_code == 200 and r.content:
                 target.write_bytes(r.content)
-                downloaded += 1
-            else:
-                failed.append(rel)
-        except requests.RequestException:
-            failed.append(rel)
+        except Exception:
+            pass
         time.sleep(0.05)
-
-    print(
-        f"Zdjęcia/loga: pobrano {downloaded}, już istniało {skipped}, "
-        f"nie udało się pobrać {len(failed)}."
-    )
-    if failed:
-        print("Niepobrane pliki (pierwsze 20):", ", ".join(failed[:20]))
 
 
 def main():
