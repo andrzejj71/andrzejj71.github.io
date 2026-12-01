@@ -539,6 +539,7 @@ body{padding-bottom:76px}}
     el.textContent="Następny mecz: "+teamFull(pl.team)+" "+(home?"vs ":"@ ")+teamFull(opp)+when;
     el.style.display="block";
   }
+  window.__renderNextGameInfo=renderNextGameInfo;
   function setPlayer(p){
     pl=p;
     var nx=(window.__p2&&window.__p2.next)?window.__p2.next(p.team):null, opponent=p.opp||(nx&&nx.opp);
