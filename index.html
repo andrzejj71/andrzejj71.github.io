@@ -298,14 +298,17 @@ body{padding-bottom:76px}}
 #p2 .h2h .r .score>span:nth-child(2){white-space:nowrap;font-weight:800}
 #p2 .h2h .r .sum{text-align:center}
 .h2h-avg{text-align:center}
-.livegame{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
-.livegame .live-teams{min-width:0}
-.livegame .live-teams b{display:flex;justify-content:center;align-items:center;gap:8px;text-align:center}
-.livegame .live-teams b span:not(.at){flex:1;min-width:0}
-.livegame .live-teams .at{color:var(--mute);font-size:12px}
-.livegame .live-teams small{display:block;text-align:center}
-.livegame .sugp{min-width:74px;text-align:center;font:800 21px "Barlow Condensed",sans-serif;white-space:nowrap}
-@media(max-width:520px){#p2 .h2h .r{grid-template-columns:54px minmax(0,1fr) 54px;gap:3px}#p2 .h2h .r .score{gap:4px;font-size:12px}.livegame .live-teams b{gap:4px;font-size:12px}.livegame .sugp{min-width:58px;font-size:18px}}
+.match-date-center{display:block;font:600 12px Barlow,sans-serif;color:var(--mute);margin-top:5px;white-space:nowrap}
+.livegame{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+.livegame .live-teams{display:contents}
+.livegame .live-teams b{display:contents}
+.livegame .live-teams b span:first-child{grid-column:1;grid-row:1;text-align:right}
+.livegame .live-teams b .at{display:none}
+.livegame .live-teams b span:last-child{grid-column:3;grid-row:1;text-align:left}
+.livegame .live-teams b span:not(.at){min-width:0;line-height:1.15}
+.livegame .live-teams small{grid-column:1/-1;grid-row:2;text-align:center}
+.livegame .sugp{grid-column:2;grid-row:1;min-width:74px;text-align:center;font:800 21px "Barlow Condensed",sans-serif;white-space:nowrap}
+@media(max-width:520px){#p2 .h2h .r{grid-template-columns:54px minmax(0,1fr) 54px;gap:3px}#p2 .h2h .r .score{gap:4px;font-size:12px}.livegame{gap:4px}.livegame .sugp{min-width:52px;font-size:18px}.livegame .live-teams b span:not(.at){font-size:12px}}
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏀</text></svg>">
 <script>(function(){var im=new Image();im.onload=function(){var l=document.querySelector('link[rel="icon"]');if(l){l.type='image/png';l.href='favicon.png'}};im.src='favicon.png'})();</script>
@@ -413,7 +416,7 @@ body{padding-bottom:76px}}
   <h2 id="lb">Przewidywany skład</h2>
   <div class="box" id="lineB"></div>
 </section>
-<section class="card" id="liveCard"><h2 class="sugh">Dzisiejsze mecze</h2><small class="mute" id="liveNote">Wyniki na żywo z ESPN, odświeżane automatycznie. Kliknij mecz, żeby go otworzyć.</small><div class="nl" id="liveList"></div></section>
+<section class="card" id="liveCard"><h2 class="sugh">Dzisiejsze mecze</h2><small class="mute" id="liveNote">Wyniki meczów, odświeżane automatycznie. Kliknij mecz, żeby go otworzyć.</small><div class="nl" id="liveList"></div></section>
 </div>
 </div>
 </div>
@@ -1000,13 +1003,13 @@ body{padding-bottom:76px}}
     var A=T[a], B=T[b], pct=function(r){return Math.round(r[0]/(r[0]+r[1])*100)};
     var box=function(k,t){var g=(t.rec[0]+t.rec[1])||1,w=Math.round(t.rec[0]/g*100),c=w===50?'#ffc233':w>50?'var(--hit)':'var(--miss)';
       var nextDateHtml='';
-      var tnext=T[k]&&T[k].next;
-      if(tnext&&tnext.ts){var d=new Date(tnext.ts); if(!isNaN(d)){var days=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];var months=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];nextDateHtml='<span class="date-match">'+days[d.getDay()]+', '+d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear()+'</span>';}}
       return '<div>'+badge(k,b)+'<div class="tn">'+t.n+'</div>'+
         '<div class="ring" style="margin:12px auto 10px;box-shadow:0 0 20px -4px '+c+';--rc:'+c+';--p:'+w+'"><span>'+w+'%<small>winrate</small></span></div>'+
         '<div class="rec-block"><span class="rec">'+t.rec[0]+'-'+t.rec[1]+'</span></div>'+
         '<div style="text-align:center">'+restHtml(k)+'</div>'+formDots(k)+nextDateHtml+'</div>'};
-    $('#head').innerHTML=box(a,A)+'<div class="vs">VS</div>'+box(b,B);
+    var mnx=(A.next&&A.next.opp===b)?A.next:((B.next&&B.next.opp===a)?B.next:null), matchDate='';
+    if(mnx&&mnx.ts){var md=new Date(mnx.ts);if(!isNaN(md)){var days=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'],months=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'],mh=md.getHours()%12||12;matchDate='<span class="match-date-center">'+days[md.getDay()]+', '+md.getDate()+' '+months[md.getMonth()]+' · '+mh+':'+String(md.getMinutes()).padStart(2,'0')+' '+(md.getHours()>=12?'PM':'AM')+'</span>';}}
+    $('#head').innerHTML=box(a,A)+'<div class="vs">VS'+matchDate+'</div>'+box(b,B);
     drawTotal(); fillPicks();
     drawTeam();
     
