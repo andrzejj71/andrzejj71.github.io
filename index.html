@@ -547,7 +547,7 @@ body{padding-bottom:76px}}
     var box=$('topBox'); if(!box) return;
     var a=sugTeams[0], b=sugTeams[1], c=(window.__p2&&window.__p2.ctx)?window.__p2.ctx(a,b):null;
     var KS=[['pts','Punkty'],['reb','Zbiórki'],['ast','Asysty']], html='';
-    if(!P.filter(function(p){return p.team===a||p.team===b}).length){box.innerHTML='<span class="mute">Brak graczy tych drużyn w danych. Wczytaj nba_data.json.</span>'; return}
+    if(!P.filter(function(p){return p.team===a||p.team===b}).length){box.innerHTML='<span class="mute">Brak danych graczy dla wybranych drużyn.</span>'; return}
     [a,b].forEach(function(tm,ti){
       var out=c?(ti===0?c.A:c.B).out:[];
       var cols=KS.map(function(ks){
@@ -992,7 +992,7 @@ body{padding-bottom:76px}}
   function renderNext(a){
     var box=$('#nextList'), hd=$('#nextDate'); if(!box) return;
     var SC=(H&&H._schedule)||[]; box.innerHTML='';
-    if(!SC.length){hd.textContent=''; box.innerHTML='<span class="mute">Brak terminarza w danych. Uruchom aktualizację (build_teams_detail.py) i wczytaj nowy plik.</span>'; return}
+    if(!SC.length){hd.textContent=''; box.innerHTML='<span class="mute">Brak terminarza w dostępnych danych.</span>'; return}
     var n=T[a]&&T[a].next, ref=(n&&n.ts)?etDate(n.ts):((n&&n.date)||SC[0].date);
     var d=new Date(ref+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+1); var tgt=d.toISOString().slice(0,10);
     var list=SC.filter(function(g){return g.date===tgt}).sort(function(x,y){return (x.ts||'').localeCompare(y.ts||'')});
