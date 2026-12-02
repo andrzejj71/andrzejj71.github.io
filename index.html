@@ -478,6 +478,10 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
 .dayseg button[aria-pressed="true"]{background:linear-gradient(180deg,#7c5cff33,#7c5cff1a);border-color:var(--violet);color:#fff;box-shadow:inset 0 0 0 1px #7c5cff40}
 .dayseg button:focus-visible{outline:2px solid var(--vio2);outline-offset:2px}
 .ldate{font-size:14px;font-weight:600;color:var(--text);margin:2px 0 4px}
+/* przyczyny pod Top 3 */
+.injnotes{list-style:none;margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#ffffff04;display:grid;gap:6px;font-size:13px;line-height:1.45}
+.injnotes .injw{margin:0 4px 0 0}
+.injnotes b{font-weight:600}
 /* wątpliwy = pomarańczowy */
 #p2 .tag.inj.doubt,#p2 .tag.inj.doubt small{border-color:#ff9f43;color:#ff9f43}
 .bdg.inj.doubt{border-color:#ff9f43;color:#ff9f43}
@@ -573,7 +577,7 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
     <small class="mute" id="recTxt">8 zwycięstw, 4 porażki</small>
   </div>
 </section>
-<section class="card" id="topCard"><h2 class="sugh">Top 3 obu drużyn</h2><small class="mute">Średnie z ostatnich meczów w danych: punkty, zbiórki i asysty. <span class="injw">⚠︎</span> = kontuzja lub nie zagrał w ostatnim meczu drużyny. Kliknij gracza, żeby otworzyć jego kartę na tej statystyce.</small><div id="topBox" style="overflow-x:auto"></div></section>
+<section class="card" id="topCard"><h2 class="sugh">Top 3 obu drużyn</h2><small class="mute">Średnie z ostatnich meczów w danych: punkty, zbiórki i asysty. <span class="injw">⚠︎</span> = kontuzja, <span class="injw doubt">⚠︎</span> = wątpliwy lub nie zagrał w ostatnim meczu (przyczyny pod tabelą). Kliknij gracza, żeby otworzyć jego kartę na tej statystyce.</small><div id="topBox" style="overflow-x:auto"></div></section>
 <section class="card" id="slipCard"><h2 class="sugh">Mój kupon</h2>
 <div style="overflow-x:auto"><table class="tp"><thead><tr><th>Gracz</th><th>Typ</th><th>Szansa</th><th>Kurs</th><th></th></tr></thead><tbody id="slBody"></tbody></table></div>
 <div id="slSum" class="slips"></div><button type="button" class="ld" id="slClear">Wyczyść kupon</button></section>
@@ -800,11 +804,22 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
   function ncdf(z){var t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
   function mn(v){return v.reduce(function(x,y){return x+y},0)/v.length}
   function escH(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+  /* rodzaj urazu z ESPN po polsku */
+  var INJ_PL={knee:'kolano',hamstring:'mięsień dwugłowy uda',ankle:'kostka',calf:'łydka',foot:'stopa',toe:'palec u stopy',illness:'choroba',back:'plecy',shoulder:'bark',achilles:'ścięgno Achillesa',hip:'biodro',hand:'dłoń',leg:'noga',heel:'pięta',groin:'pachwina',thumb:'kciuk',wrist:'nadgarstek',oblique:'mięśnie skośne brzucha',abdomen:'brzuch',rest:'odpoczynek',concussion:'wstrząśnienie mózgu',quadriceps:'mięsień czworogłowy uda',suspension:'zawieszenie',elbow:'łokieć',finger:'palec',neck:'szyja',face:'twarz',nose:'nos',eye:'oko',chest:'klatka piersiowa',shin:'goleń',personal:'sprawy osobiste',rib:'żebra',ribs:'żebra'};
+  function injReason(ij,miss){
+    if(!ij) return {cls:'doubt',txt:'nie zagrał w ostatnim meczu drużyny'};
+    var susp=/suspen/i.test(ij.s||'')||/suspen/i.test(ij.d||''), d=String(ij.d||'').trim(), dl=INJ_PL[d.toLowerCase()]||d;
+    var st=susp?'Zawieszenie':ij.s==='Out'?'Kontuzja':'Wątpliwy';
+    var txt=st+(dl&&!(susp&&/zawiesz/.test(dl))?': '+dl:'');
+    if(ij.r) txt+=' · powrót ok. '+ij.r.split('-').reverse().slice(0,2).join('.');
+    else if(ij.s==='Out'&&!susp) txt+=' · brak daty powrotu';
+    return {cls:(ij.s==='Out'||susp)?'':'doubt',txt:txt};
+  }
   function injMark(name,out){
     var ij=window.__INJ&&window.__INJ[nrmN(name).replace(/[^a-z ]/g,'')], miss=out&&out.indexOf(nrmN(name))>-1;
     if(!ij&&!miss) return '';
     var t=ij?((ij.s==='Out'?'Kontuzja':'Wątpliwy')+(ij.d?' ('+ij.d+')':'')):'Nie zagrał w ostatnim meczu drużyny';
-    return '<span class="injw'+(ij&&ij.s!=='Out'&&!/suspen/i.test(ij.s||'')?' doubt':'')+'" title="'+escH(t)+'" aria-label="'+escH(t)+'">⚠︎</span>';
+    return '<span class="injw'+(!ij||(ij.s!=='Out'&&!/suspen/i.test(ij.s||''))?' doubt':'')+'" title="'+escH(t)+'" aria-label="'+escH(t)+'">⚠︎</span>';
   }
   function renderSug(){
     var box=$('topBox'); if(!box) return;
@@ -826,7 +841,24 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
         html+='</tr>';
       }
     });
-    box.innerHTML='<table class="top3"><thead><tr><th></th><th>Punkty</th><th>Zbiórki</th><th>Asysty</th></tr></thead><tbody>'+html+'</tbody></table>';
+    /* lista przyczyn pod tabelą */
+    var seen={}, notes=[];
+    [a,b].forEach(function(tm,ti){
+      var out=c?(ti===0?c.A:c.B).out:[];
+      KS.forEach(function(ks){
+        P.filter(function(p){return p.team===tm&&p.s[ks[0]]&&p.s[ks[0]][2].length>=3})
+          .map(function(p){return {p:p,m:mn(p.s[ks[0]][2])}}).sort(function(x,y){return y.m-x.m}).slice(0,3)
+          .forEach(function(e){
+            var key=nrmN(e.p.n); if(seen[key]) return;
+            var ij=window.__INJ&&window.__INJ[key.replace(/[^a-z ]/g,'')], miss=out.indexOf(key)>-1;
+            if(!ij&&!miss) return; seen[key]=1;
+            var rs=injReason(ij,miss);
+            notes.push('<li><span class="injw '+rs.cls+'">\u26A0\uFE0E</span> <b>'+escH(e.p.n)+'</b> <span class="mute">('+escH(tm)+')</span> – '+escH(rs.txt)+'</li>');
+          });
+      });
+    });
+    box.innerHTML='<table class="top3"><thead><tr><th></th><th>Punkty</th><th>Zbiórki</th><th>Asysty</th></tr></thead><tbody>'+html+'</tbody></table>'+
+      (notes.length?'<ul class="injnotes">'+notes.join('')+'</ul>':'');
   }
   $('topBox').addEventListener('click',function(e){var b=e.target.closest('.tpb'); if(b&&window.__openPlayer) window.__openPlayer(b.dataset.n,b.dataset.id,b.dataset.k)});
   function showTab(){}
