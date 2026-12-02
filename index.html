@@ -497,8 +497,13 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
 /* ===== korekta za rywala, minuty, H2H gracza ===== */
 .adj{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:12px;margin:-6px 0 12px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#ffffff04}
 .adjt{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--text);cursor:pointer}
-.adjt input{-webkit-appearance:none;appearance:none;position:relative;width:36px;height:20px;margin:0;border-radius:999px;background:var(--card2);border:1px solid var(--line2);cursor:pointer;transition:background .2s,border-color .2s;flex:0 0 auto}
-.adjt input::before{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--mute);transition:transform .2s,background .2s}
+.adjt input{-webkit-appearance:none;appearance:none;position:relative;width:36px;height:20px;margin:0;border-radius:999px;background:var(--card2);border:1px solid var(--line2);cursor:pointer;transition:background .25s,border-color .25s,box-shadow .25s;flex:0 0 auto}
+.adjt input::before{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--mute);box-shadow:0 1px 3px #0008;transition:transform .28s cubic-bezier(.34,1.56,.64,1),width .18s ease,background .2s}
+.adjt input:active::before{width:18px}
+.adjt input:checked:active::before{transform:translateX(12px)}
+.adjtx{display:contents}
+.adjtx.fade>*{animation:adjfade .3s ease both}
+@keyframes adjfade{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 .adjt input:checked{background:linear-gradient(180deg,#7c5cff,#6a4cf0);border-color:var(--violet);box-shadow:0 0 12px -4px #7c5cff}
 .adjt input:checked::before{transform:translateX(16px);background:#fff}
 .adjt input:focus-visible{outline:2px solid var(--vio2);outline-offset:2px}
@@ -804,7 +809,9 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
   }
   function renderAdj(mp){
     var el=$('adjBox'); if(!el) return;
-    var chk='<label class="adjt"><input type="checkbox" id="adjChk"'+(ADJ_ON?' checked':'')+'> Uwzględnij rywala</label>';
+    /* przełącznik tworzony raz – dzięki temu jego animacja się nie przerywa */
+    if(!$('adjChk')) el.innerHTML='<label class="adjt"><input type="checkbox" role="switch" id="adjChk"'+(ADJ_ON?' checked':'')+'> Uwzględnij rywala</label><span class="adjtx" id="adjTxt"></span>';
+    var cb=$('adjChk'); if(cb.checked!==ADJ_ON) cb.checked=ADJ_ON;
     var a=mp&&mp.adj, txt;
     if(!ADJ_ON) txt='<span class="mute">Szansa liczona z samej średniej ostatnich meczów.</span>';
     else if(!a) txt='<span class="mute">Brak danych o obronie najbliższego rywala – szansa z samej średniej.</span>';
@@ -812,7 +819,7 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
       var pc=Math.round((a.f-1)*100), lab=pc>=3?'<b class="pos">łatwy rywal</b>':pc<=-3?'<b class="neg">trudny rywal</b>':'<b>przeciętny rywal</b>';
       txt='<span>'+escH(teamName(a.opp))+(a.rank?' ('+a.rank+'. miejsce w traconych '+escH(K[key][1])+', poz. '+a.g+')':'')+' · '+lab+'</span><span class="mute">średnia '+mp.m.toFixed(1)+' → <b style="color:var(--text)">'+mp.mm.toFixed(1)+'</b> ('+(pc>=0?'+':'')+pc+'%)</span>';
     }
-    el.innerHTML=chk+txt;
+    var tx=$('adjTxt'); if(tx){tx.innerHTML=txt; tx.classList.remove('fade'); void tx.offsetWidth; tx.classList.add('fade')}
   }
   document.addEventListener('change',function(e){
     if(e.target&&e.target.id==='adjChk'){ADJ_ON=e.target.checked; try{localStorage.setItem('adjOn',ADJ_ON?'1':'0')}catch(x){} render(); if(typeof renderValue==='function') renderValue(); if(typeof renderSlip==='function') renderSlip()}
