@@ -468,8 +468,11 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
 /* loga w „Dzisiejszych meczach” */
 .gm{grid-template-columns:1fr auto 1fr}
 .gm .tm{display:flex;flex-direction:column;align-items:center;gap:4px}
-.glogo{position:relative;width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;font:800 13px "Barlow Condensed",sans-serif;color:#111;box-shadow:0 0 0 1px #ffffff1a}
-.glogo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:6px;background:#fff}
+.glogo{position:relative;width:64px;height:64px;border-radius:50%;background:var(--card);border:1px solid var(--line2);display:grid;place-items:center;overflow:hidden;font:800 18px "Barlow Condensed",sans-serif;color:var(--text)}
+.glogo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:0;background:transparent}
+/* bez białych kółek: gdy logo się wczyta, znika tło, ramka i zapasowy skrót */
+.glogo:has(img),#p2 .logo:has(img){background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:transparent!important;border-radius:0}
+.logo img,#p2 .logo img{background:transparent!important;border-radius:0!important;padding:2px!important}
 .gm .tm small{font:700 11px Inter,system-ui,sans-serif;color:var(--mute);letter-spacing:.04em}
 @media (max-width:640px){
   .top{padding:10px 12px}
@@ -479,7 +482,7 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
   .bsub{font-size:11px}
   h1#pname{font-size:26px}
   .tabs button{font-size:12px!important;letter-spacing:-.01em}
-  .glogo{width:40px;height:40px}
+  .glogo{width:52px;height:52px;font-size:15px}
 }
 @media (max-width:360px){
   .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -980,7 +983,7 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
       var tm=function(t){
         var tt=(window.__p2&&window.__p2.team)?window.__p2.team(t.ab):null, id=(tt&&tt.id)||String(t.ab||'').toLowerCase();
         var alt=t.logo||'https://a.espncdn.com/i/teamlogos/nba/500/'+id+'.png';
-        return '<span class="tm" title="'+escH(teamName(t.ab))+'"><span class="glogo" aria-hidden="true">'+escH(t.ab||'')+(id?'<img alt="" referrerpolicy="no-referrer" src="img/teams/'+escH(id)+'.png" data-alt="'+escH(alt)+'" onerror="window.__ie&&__ie(this)">':'')+'</span><small>'+escH(t.ab||'')+'</small></span>'};
+        return '<span class="tm" title="'+escH(teamName(t.ab))+'"><span class="glogo" aria-hidden="true">'+escH(t.ab||'')+(id?'<img alt="" referrerpolicy="no-referrer" src="img/teams/'+escH(id)+'.png" data-alt="'+escH(alt)+'" onerror="window.__ie&&__ie(this)">':'')+'</span></span>'};
       var sc=pre?'<span class="mute">–</span>':'<span class="'+(aw?'w':'')+'">'+escH(g.away.score)+'</span> – <span class="'+(hw?'w':'')+'">'+escH(g.home.score)+'</span>';
       var st='';
       if(g.state==='in') st='<span style="color:var(--miss)">● NA ŻYWO</span>'+(plDetail(g.detail)?' · '+escH(plDetail(g.detail)):'');
