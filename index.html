@@ -303,6 +303,37 @@ body{padding-bottom:76px}}
 .gm .sc .w{color:var(--hit)}
 .gm .st{grid-column:1/-1;font-size:12px;color:var(--mute);margin-top:-4px}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .gm{background:#ebebeb}}
+/* --- kalkulator value + kupon --- */
+.pos{color:var(--hit)}.neg{color:var(--miss)}
+.vlist{display:grid;gap:10px;margin:12px 0 14px}
+.vempty{padding:10px 2px}
+.vrow{border:1px solid var(--line);border-radius:14px;padding:12px;background:#ffffff08}
+.vhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.vhead b{display:block;font-size:17px}.vhead small{font-size:12px}
+.vmeta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin:6px 0 10px}
+.vmeta .vt{color:var(--text);font-weight:700}
+.vinp{display:flex;gap:8px;align-items:stretch}
+.vinp label{flex:1;min-width:0}
+.vodds,.sodds,#slStake{width:100%;background:#ffffff0d;color:var(--text);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;font:700 16px Barlow,sans-serif}
+.vodds:focus-visible,.sodds:focus-visible,#slStake:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.vodds.need{border-color:var(--miss);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.vres{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:13px;margin-top:10px}
+.vbadge{border:1.5px solid var(--line);border-radius:999px;padding:3px 12px;font:800 14px Barlow,sans-serif;color:var(--mute)}
+.vbadge.vv-ok{border-color:var(--hit);color:var(--hit);background:#3dffa014}
+.vbadge.vv-weak{border-color:#ffc233;color:#ffc233;background:#ffc23314}
+.vbadge.vv-no{border-color:var(--miss);color:var(--miss);background:#ff6b6b14}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .vbadge.vv-weak{color:#b07d00;border-color:#d9a400}:root:not([data-theme="dark"]) .vodds,:root:not([data-theme="dark"]) .sodds,:root:not([data-theme="dark"]) #slStake{background:#ebebeb}}
+.tp td .x,.vhead .x{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:8px;width:32px;height:32px;cursor:pointer;flex:0 0 auto}
+.sodds{width:72px;padding:6px 8px;font-size:15px}
+.stk{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:14px}
+.stk b{font:800 22px "Barlow Condensed",sans-serif;margin-left:4px}
+.stake label{font-weight:700}
+#slStake{width:90px}
+.srows{display:grid;gap:4px;font-size:14px}
+.srows>div{display:flex;justify-content:space-between;gap:10px}
+.srows .swin{margin-top:4px;padding-top:6px;border-top:1px solid var(--line);align-items:baseline}
+.srows .swin b{font:800 30px "Barlow Condensed",sans-serif;color:var(--hit)}
 /* --- telefon --- */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 img,svg{max-width:100%}
@@ -390,7 +421,13 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   .gm .sc{font-size:22px}
   .gm .tm b{font-size:18px}
   .bnav{gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
-  .bnav button{font-size:13px;padding:10px 2px}
+  .bnav button{font-size:12px;padding:10px 1px;min-width:0}
+  .tp th,.tp td{padding:8px 3px}
+  .tp .ttyp{font-size:12px}
+  .sodds{width:58px;font-size:14px;padding:6px}
+  .stk{flex-wrap:nowrap;font-size:12px;padding:8px 10px;gap:6px}
+  .stk>span{white-space:nowrap}
+  .stk b{font-size:19px;margin-left:2px}
   .lv{font-size:12px;padding:8px 10px}
 }
 @media (max-width:360px){
@@ -398,6 +435,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   .tabs button{font-size:12px!important}
   h1#pname{font-size:24px}
   #p2 .logo{width:62px;height:62px}
+  .stk{flex-wrap:wrap}
 }
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏀</text></svg>">
@@ -432,7 +470,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   <div class="modes" role="group" aria-label="Kierunek i kupon">
     <button id="over" aria-pressed="true">Powyżej</button>
     <button id="under" aria-pressed="false">Poniżej</button>
-    <button type="button" class="addp" id="addSlip" title="Dodaj aktualnie wybrany typ do kuponu">+ Kupon</button>
+    <button type="button" class="addp" id="addValue" title="Przenieś wybrany typ do kalkulatora value betów">+ Value</button>
   </div>
 
   <div class="stat">
@@ -469,9 +507,11 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   </div>
 </section>
 <section class="card" id="topCard"><h2 class="sugh">Top 3 obu drużyn</h2><small class="mute">Średnie z ostatnich meczów w danych: punkty, zbiórki i asysty. <span class="injw">⚠︎</span> = kontuzja lub nie zagrał w ostatnim meczu drużyny. Kliknij gracza, żeby otworzyć jego kartę na tej statystyce.</small><div id="topBox" style="overflow-x:auto"></div></section>
-<section class="card" id="slipCard"><h2 class="sugh">Mój kupon</h2><small class="mute">Typy dodajesz przyciskiem „+ Kupon” na karcie gracza: wybierz zakładkę (statystykę), ustaw linię przyciskami −1 i +1 oraz kierunek (Powyżej lub Poniżej). Szanse liczone są z ostatnich meczów gracza, bez korekt na rywala.</small>
-<div style="overflow-x:auto"><table class="tp"><thead><tr><th>Gracz</th><th>Typ</th><th>Szansa</th><th></th></tr></thead><tbody id="slBody"></tbody></table></div>
+<section class="card" id="slipCard"><h2 class="sugh">Mój kupon</h2>
+<div style="overflow-x:auto"><table class="tp"><thead><tr><th>Gracz</th><th>Typ</th><th>Szansa</th><th>Kurs</th><th></th></tr></thead><tbody id="slBody"></tbody></table></div>
 <div id="slSum" class="slips"></div><button type="button" class="ld" id="slClear">Wyczyść kupon</button></section>
+<section class="card" id="valueCard"><h2 class="sugh">Kalkulator value betów</h2><small class="mute">Kliknij „+ Value” na karcie gracza, a typ trafi tu z szansą z modelu. Wpisz kurs bukmachera: value ✓ gdy przewaga (EV) wynosi co najmniej 5%, słabe value przy 0–5%, brak value poniżej 0. Typ z kursem dodasz do kuponu przyciskiem „+ Kupon”.</small>
+<div id="vlList" class="vlist"></div><button type="button" class="ld" id="vlClear">Wyczyść kalkulator</button></section>
 
 
 
@@ -722,8 +762,8 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   $('topBox').addEventListener('click',function(e){var b=e.target.closest('.tpb'); if(b&&window.__openPlayer) window.__openPlayer(b.dataset.n,b.dataset.id,b.dataset.k)});
   function showTab(){}
   var UNITS={pts:'pkt',reb:'zb.',ast:'as.',tpm:'trójek',pr:'pkt+zb.',pa:'pkt+as.',ra:'zb.+as.',pra:'pkt+zb.+as.'};
-  var slip2=[]; try{slip2=JSON.parse(localStorage.getItem('slip2')||'[]')}catch(e){}
-  function saveSlip(){try{localStorage.setItem('slip2',JSON.stringify(slip2))}catch(e){}}
+  /* ===== wspólne: szansa modelu, kursy, podatek ===== */
+  var TAX=0.12, BIG_WIN=2280, BIG_TAX=0.10;   // PL: 12% od stawki, 10% od wygranej powyżej 2280 zł
   function findP(name){var t=nrmN(name); if(!t) return null; return P.filter(function(x){return nrmN(x.n)===t})[0]||P.filter(function(x){return nrmN(x.n).indexOf(t)>-1})[0]||null}
   function legChance(p,k,line,over){
     var d=p.s[k]||comboOf(p,k); if(!d) return null;
@@ -731,28 +771,129 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     var po=COMBO[k]?1-ncdf((line-m)/sd):1-cdf(Math.floor(line),m);
     return Math.round((over?po:1-po)*100);
   }
-  function addLeg(p,k,line,over){slip2.push({n:p.n,team:p.team,k:k,line:line,over:over}); saveSlip(); renderSlip()}
+  function chanceOf(x){var p=findP(x.n), c=p?legChance(p,x.k,x.line,x.over):null; return c!==null?c:(typeof x.p==='number'?x.p:null)}
+  function parseOdds(v){var n=parseFloat(String(v==null?'':v).replace(',','.').replace(/[^\d.]/g,'')); return n>1?n:null}
+  function money(v){return v.toFixed(2).replace('.',',')+' zł'}
+  function pct(v){return (v>=0?'+':'')+(v*100).toFixed(1).replace('.',',')+'%'}
+  function typeTxt(x){return (K[x.k]?K[x.k][0]:x.k)+': '+(x.over?'powyżej ':'poniżej ')+Number(x.line).toFixed(1)+' '+(UNITS[x.k]||'')}
+  /* ocena value: EV = szansa × kurs − 1 */
+  function verdict(p,odds){
+    if(p==null||!odds) return {cls:'',txt:'Wpisz kurs',ev:null};
+    var ev=p/100*odds-1;
+    if(ev>=0.05) return {cls:'vv-ok',txt:'Value ✓',ev:ev};
+    if(ev>=0) return {cls:'vv-weak',txt:'Słabe value',ev:ev};
+    return {cls:'vv-no',txt:'Brak value',ev:ev};
+  }
+  function sameLeg(a,b){return nrmN(a.n)===nrmN(b.n)&&a.k===b.k&&Number(a.line)===Number(b.line)&&!!a.over===!!b.over}
+
+  /* ===== Kalkulator Value Betów ===== */
+  var vals2=[]; try{vals2=JSON.parse(localStorage.getItem('value1')||'[]')}catch(e){} if(!Array.isArray(vals2)) vals2=[];
+  function saveVal(){try{localStorage.setItem('value1',JSON.stringify(vals2))}catch(e){}}
+  function addValue(p,k,line,over){
+    var it={n:p.n,team:p.team,k:k,line:line,over:over,p:legChance(p,k,line,over),odds:''};
+    var dup=vals2.filter(function(x){return sameLeg(x,it)})[0]; if(!dup) vals2.push(it);
+    saveVal(); renderValue(); return !dup;
+  }
+  function valueRowInfo(x){
+    var c=chanceOf(x), o=parseOdds(x.odds), v=verdict(c,o);
+    var fair=c?(100/c):null, h='';
+    h+='<span class="vbadge '+v.cls+'">'+v.txt+'</span>';
+    if(v.ev!==null){
+      var net=c/100*o*(1-TAX)-1;
+      h+='<span>EV <b class="'+(v.ev>=0?'pos':'neg')+'">'+pct(v.ev)+'</b></span><span class="mute">po podatku 12%: '+pct(net)+'</span>';
+      h+='<span class="mute">Bukmacher daje '+(100/o).toFixed(1).replace('.',',')+'%, model '+c+'%</span>';
+    }
+    return {html:h,fair:fair,c:c,o:o};
+  }
+  function renderValue(){
+    var box=$('vlList'); if(!box) return; box.innerHTML='';
+    if(!vals2.length){box.innerHTML='<div class="mute vempty">Brak typów. Na karcie gracza wybierz statystykę, linię i kierunek, a potem kliknij „+ Value”.</div>'; return}
+    vals2.forEach(function(x,i){
+      var inf=valueRowInfo(x), d=document.createElement('div'); d.className='vrow'; d.dataset.i=i;
+      d.innerHTML='<div class="vhead"><div><b></b><small class="mute"></small></div><button type="button" class="x" data-act="del" aria-label="Usuń z kalkulatora">×</button></div>'+
+        '<div class="vmeta"><span class="vt"></span><span>Szansa <b class="vc"></b></span><span class="mute">kurs sprawiedliwy <b class="vf"></b></span></div>'+
+        '<div class="vinp"><label><span class="sr">Kurs bukmachera</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="Kurs, np. 1.85" class="vodds"></label><button type="button" class="addp" data-act="slip">+ Kupon</button></div>'+
+        '<div class="vres" aria-live="polite"></div>';
+      d.querySelector('b').textContent=x.n; d.querySelector('small').textContent=teamName(x.team);
+      d.querySelector('.vt').textContent=typeTxt(x);
+      d.querySelector('.vc').textContent=inf.c==null?'–':inf.c+'%';
+      d.querySelector('.vf').textContent=inf.fair?inf.fair.toFixed(2):'–';
+      d.querySelector('.vodds').value=x.odds||'';
+      d.querySelector('.vres').innerHTML=inf.html;
+      box.appendChild(d);
+    });
+  }
+  (function(){
+    var box=$('vlList'); if(!box) return;
+    box.addEventListener('input',function(e){
+      var inp=e.target.closest('.vodds'); if(!inp) return; var row=inp.closest('.vrow'), x=vals2[+row.dataset.i]; if(!x) return;
+      x.odds=inp.value; saveVal(); var r=row.querySelector('.vres'); if(r) r.innerHTML=valueRowInfo(x).html;
+    });
+    box.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.closest('.vodds')){var b=e.target.closest('.vrow').querySelector('[data-act="slip"]'); if(b) b.click()}});
+    box.addEventListener('click',function(e){
+      var b=e.target.closest('[data-act]'); if(!b) return; var row=b.closest('.vrow'), i=+row.dataset.i, x=vals2[i]; if(!x) return;
+      if(b.dataset.act==='del'){vals2.splice(i,1); saveVal(); renderValue(); return}
+      if(!parseOdds(x.odds)){var inp=row.querySelector('.vodds'); if(inp){inp.focus(); inp.classList.add('need'); setTimeout(function(){inp.classList.remove('need')},1200)} return}
+      var leg={n:x.n,team:x.team,k:x.k,line:x.line,over:x.over,p:chanceOf(x),odds:parseOdds(x.odds)};
+      var ex=slip2.filter(function(s){return sameLeg(s,leg)})[0]; if(ex) ex.odds=leg.odds; else slip2.push(leg);
+      saveSlip(); renderSlip(); b.textContent='Dodano ✓'; setTimeout(function(){b.textContent='+ Kupon'},1200);
+    });
+    var cl=$('vlClear'); if(cl) cl.onclick=function(){vals2=[]; saveVal(); renderValue()};
+  })();
+
+  /* ===== Mój kupon ===== */
+  var slip2=[]; try{slip2=JSON.parse(localStorage.getItem('slip2')||'[]')}catch(e){} if(!Array.isArray(slip2)) slip2=[];
+  var stake=10;   // stała stawka
+  function saveSlip(){try{localStorage.setItem('slip2',JSON.stringify(slip2))}catch(e){}}
   function renderSlip(){
     var body=$('slBody'); if(!body) return; body.innerHTML='';
-    var prod=1, cnt=0;
-    if(!slip2.length) body.innerHTML='<tr><td colspan="4" class="mute">Kupon jest pusty. Dodaj pierwszy typ.</td></tr>';
+    if(!slip2.length) body.innerHTML='<tr><td colspan="5" class="mute">Kupon jest pusty. Dodaj typ z kalkulatora value.</td></tr>';
     slip2.forEach(function(x,i){
-      var p=findP(x.n), pr=p?legChance(p,x.k,x.line,x.over):null;
-      if(pr!==null){prod*=pr/100; cnt++}
+      var pr=chanceOf(x);
       var tr=document.createElement('tr');
-      tr.innerHTML='<td><b></b><br><small class="mute"></small></td><td></td><td class="tpp"></td><td><button type="button" class="x" title="Usuń">×</button></td>';
+      tr.innerHTML='<td><b></b><br><small class="mute"></small></td><td class="ttyp"></td><td class="tpp"></td><td><input type="text" inputmode="decimal" class="sodds" aria-label="Kurs"></td><td><button type="button" class="x" title="Usuń">×</button></td>';
       tr.querySelector('b').textContent=x.n; tr.querySelector('small').textContent=x.team||'';
-      tr.children[1].textContent=K[x.k][0]+': '+(x.over?'+':'poniżej ')+Number(x.line).toFixed(1)+' '+UNITS[x.k];
+      tr.children[1].textContent=typeTxt(x);
       var c=tr.children[2]; c.textContent=pr===null?'–':pr+'%'; if(pr!==null) c.style.color=pr>=55?'var(--hit)':pr<45?'var(--miss)':'var(--text)';
+      var oi=tr.querySelector('.sodds'); oi.value=x.odds?String(x.odds):''; oi.dataset.i=i; oi.placeholder='kurs';
       tr.querySelector('.x').dataset.i=i;
       body.appendChild(tr);
     });
-    $('slSum').innerHTML=cnt?'<div class="slipt"><span>Łączna szansa kuponu ('+cnt+' '+(cnt===1?'typ':'typów')+')</span><b>'+(prod*100).toFixed(1)+'%</b></div><div class="mute">Kurs sprawiedliwy ok. '+(1/prod).toFixed(2)+'. Szansa kuponu spada z każdym dodanym typem.</div>':'';
+    renderSlipSum();
   }
-  $('slBody').addEventListener('click',function(e){var b=e.target.closest('.x'); if(!b) return; slip2.splice(+b.dataset.i,1); saveSlip(); renderSlip()});
-  $('addSlip').onclick=function(){addLeg(pl,key,line,over); var b=this; b.textContent='Dodano ✓'; setTimeout(function(){b.textContent='+ Kupon'},1200)};
-  $('slClear').onclick=function(){slip2=[]; saveSlip(); renderSlip()};
-  renderSlip();
+  function renderSlipSum(){
+    var box=$('slSum'); if(!box) return;
+    if(!slip2.length){box.innerHTML=''; return}
+    var prob=1, odds=1, cntP=0, missing=0;
+    slip2.forEach(function(x){var c=chanceOf(x), o=parseOdds(x.odds); if(c!==null){prob*=c/100; cntP++} if(o) odds*=o; else missing++});
+    var n=slip2.length, h='';
+    h+='<div class="stk"><span>Stawka <b>'+money(stake)+'</b></span><span>Zysk przy wygranej <b class="'+(missing?'':'pos')+'">'+(missing?'–':pct((stake*(1-TAX)*odds*(stake*(1-TAX)*odds>BIG_WIN?1-BIG_TAX:1)-stake)/stake))+'</b></span></div>';
+    h+='<div class="slipt"><span>Kurs łączny ('+n+' '+(n===1?'typ':(n<5?'typy':'typów'))+')</span><b>'+(missing?'–':odds.toFixed(2).replace('.',','))+'</b></div>';
+    if(missing){h+='<div class="mute">Uzupełnij kurs przy '+missing+' '+(missing===1?'typie':'typach')+', żeby policzyć wygraną.</div>'}
+    else{
+      var net=stake*(1-TAX), gross=net*odds, big=gross>BIG_WIN, win=big?gross*(1-BIG_TAX):gross, ev=cntP===n?prob*odds*(1-TAX)-1:null;
+      h+='<div class="srows">'+
+        '<div><span>Podatek 12% od stawki</span><span>−'+money(stake*TAX)+'</span></div>'+
+        '<div><span>Stawka po podatku</span><span>'+money(net)+'</span></div>'+
+        (big?'<div><span>Podatek 10% (wygrana powyżej 2280 zł)</span><span>−'+money(gross*BIG_TAX)+'</span></div>':'')+
+        '<div class="swin"><span>Możliwa wygrana</span><b>'+money(win)+'</b></div>'+
+        '<div><span>Czysty zysk</span><span class="'+(win-stake>=0?'pos':'neg')+'">'+money(win-stake)+'</span></div>'+
+        '</div>';
+      if(ev!==null) h+='<div class="mute">Łączna szansa wg modelu: <b style="color:var(--text)">'+(prob*100).toFixed(1).replace('.',',')+'%</b> · Value kuponu po podatku: <b class="'+(ev>=0?'pos':'neg')+'">'+pct(ev)+'</b></div>';
+    }
+    box.innerHTML=h;
+  }
+  (function(){
+    var body=$('slBody');
+    if(body){
+      body.addEventListener('click',function(e){var b=e.target.closest('.x'); if(!b) return; slip2.splice(+b.dataset.i,1); saveSlip(); renderSlip()});
+      body.addEventListener('input',function(e){var t=e.target.closest('.sodds'); if(!t) return; var x=slip2[+t.dataset.i]; if(!x) return; x.odds=parseOdds(t.value)||t.value; saveSlip(); renderSlipSum()});
+    }
+    var ab=$('addValue');
+    if(ab) ab.onclick=function(){var nw=addValue(pl,key,line,over); var b=this; b.textContent=nw?'Dodano ✓':'Już jest'; setTimeout(function(){b.textContent='+ Value'},1200)};
+    var sc=$('slClear'); if(sc) sc.onclick=function(){slip2=[]; saveSlip(); renderSlip()};
+  })();
+  renderSlip(); renderValue();
   document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('.bnav button'); if(!b) return; var e=document.getElementById(b.dataset.go); if(e&&e.scrollIntoView) e.scrollIntoView({behavior:'smooth',block:'start'})});
   var ESPN='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/', AB={GS:'GSW',NY:'NYK',NO:'NOP',SA:'SAS',UTAH:'UTA',WSH:'WAS'}, liveT=null, liveErr=false;
   function abx(x){return AB[x]||x}
@@ -918,7 +1059,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
         if(sched&&sched.length&&window.__p2.focus){ window.__p2.focus(sched[0].home,sched[0].away); }
       }
       // 5. odśwież top3 i kupon po wszystkim
-      renderSug(); renderSlip();
+      renderSug(); renderSlip(); renderValue();
       $('loadMsg').textContent='Dane wczytane automatycznie: graczy '+(d.players||[]).length+', drużyn '+(d.teams||[]).length+'.';
     }).catch(function(){}).then(function(){if(ap) ap.classList.remove('loading')});
   });
@@ -1231,6 +1372,6 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   ta.onchange=update; tb.onchange=update; update();
 })();
 </script>
-<nav class="bnav" aria-label="Skróty"><button type="button" data-go="cardPlayer">Gracz</button><button type="button" data-go="cardTeams">Mecz</button><button type="button" data-go="cardLineups">Składy</button><button type="button" data-go="slipCard">Kupon</button><button type="button" data-go="liveCard">Dziś</button></nav>
+<nav class="bnav" aria-label="Skróty"><button type="button" data-go="cardPlayer">Gracz</button><button type="button" data-go="cardTeams">Mecz</button><button type="button" data-go="cardLineups">Składy</button><button type="button" data-go="valueCard">Value</button><button type="button" data-go="slipCard">Kupon</button><button type="button" data-go="liveCard">Dziś</button></nav>
 </body>
 </html>
