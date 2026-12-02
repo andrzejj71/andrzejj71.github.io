@@ -303,6 +303,102 @@ body{padding-bottom:76px}}
 .gm .sc .w{color:var(--hit)}
 .gm .st{grid-column:1/-1;font-size:12px;color:var(--mute);margin-top:-4px}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .gm{background:#ebebeb}}
+/* --- telefon --- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,svg{max-width:100%}
+.card{scroll-margin-top:10px}
+button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media (max-width:640px){
+  body{padding:8px 8px calc(84px + env(safe-area-inset-bottom,0px))}
+  .app,.dash{width:100%;max-width:100%}
+  .dash,.col{gap:12px}
+  .card{padding:14px;border-radius:20px}
+  .card::before{left:16px;right:16px}
+  .top{padding:10px 14px;margin-bottom:12px;border-radius:14px}
+  .ttl{font-size:24px}
+  #loadMsg{font-size:11px}
+  .who{gap:12px;align-items:flex-start}
+  .who>div:last-child{min-width:0;flex:1}
+  .avatar{width:72px;height:72px;border-radius:16px;font-size:20px}
+  h1#pname{font-size:28px;overflow-wrap:anywhere}
+  #psub,.pnext{font-size:12px}
+  .tabs{gap:6px;margin-top:16px}
+  .tabs button{font-size:13px!important;padding:9px 2px!important}
+  .modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .modes button:not(.addp),.addp{padding:9px 6px;font-size:14px}
+  .stat{margin:14px 0 8px;gap:8px}
+  .stat .big{font-size:26px}
+  .pill{font-size:16px}
+  .ring{width:64px;height:64px}
+  .ring::before{-webkit-mask:radial-gradient(circle,transparent 24px,#000 26px);mask:radial-gradient(circle,transparent 24px,#000 26px)}
+  .ring span{font-size:20px}
+  .panel{grid-template-columns:1fr;gap:8px}
+  .avg{display:flex;align-items:baseline;justify-content:center;gap:10px;padding:8px}
+  .avg .num{font-size:38px}
+  .bars{gap:3px}
+  .bar{font-size:12px}
+  .lbl{gap:3px;font-size:9px}
+  .lbl span{overflow:hidden;white-space:nowrap}
+  .ctrl button{padding:10px 16px}
+  .tiles{gap:6px}
+  .tiles .box{padding:10px 6px}
+  .tiles .num{font-size:24px}
+  .tiles small{font-size:10px;line-height:1.2;display:block}
+  .top3{font-size:12px}
+  .top3 th,.top3 td{padding:5px 3px}
+  .top3 td.tn{font-size:16px;width:38px}
+  .tpb{padding:3px;font-size:12px}
+  .tpb b{display:block;margin:0}
+  .tp{font-size:13px}
+  .tp td{padding:8px 4px}
+  #p2 .sels{gap:8px}
+  #p2 .sels input{padding:10px;font-size:16px}
+  #p2 .head{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px;margin:14px 0 6px}
+  #p2 .logo{width:76px;height:76px;font-size:18px;border-width:2px}
+  #p2 .logo img{padding:5px}
+  #p2 .tn{font-size:15px;margin-top:4px}
+  #p2 .head .ring{width:60px;height:60px;margin:8px auto 6px!important}
+  #p2 .ring::before{-webkit-mask:radial-gradient(circle,transparent 23px,#000 25px);mask:radial-gradient(circle,transparent 23px,#000 25px)}
+  #p2 .ring span{font-size:19px}
+  #p2 .stat .ring{width:62px;height:62px}
+  #p2 .vs{font-size:18px}
+  #p2 .head .gdate{font-size:10px;white-space:normal;max-width:76px}
+  #p2 .head .gdate b{font-size:15px}
+  #p2 .head .b2b,#p2 .head .restn{font-size:11px}
+  #p2 h2{font-size:21px;margin:18px 0 8px}
+  #p2 .h2h .r{grid-template-columns:auto 1fr auto;gap:6px;font-size:11px}
+  #p2 .h2h .num{font-size:18px;white-space:nowrap}
+  #p2 .box{padding:10px}
+  #p2 .trow{flex-wrap:wrap;gap:4px 8px}
+  #p2 .stat .big{font-size:20px}
+  #p2 .trow .pill{font-size:14px}
+  #p2 .cavg{font-size:12px}
+  #p2 .bars{gap:3px}
+  #p2 .bar{font-size:11px}
+  #p2 .ctrl{gap:6px}
+  #p2 .ctrl button{padding:9px 11px}
+  #p2 .line{min-width:50px;font-size:20px}
+  #p2 .pl{grid-template-columns:52px minmax(0,1fr) auto;gap:10px;padding:10px 2px}
+  #p2 .av{width:52px;height:52px;font-size:14px}
+  #p2 .pl b{font-size:16px}
+  #p2 .pl small{font-size:11px}
+  #p2 .tag{font-size:12px;padding:1px 6px}
+  #p2 .tok{width:64px}
+  #p2 .tok .av{width:42px;height:42px;font-size:13px}
+  #p2 .tok span{font-size:10px}
+  .gm{padding:10px 8px;gap:6px}
+  .gm .sc{font-size:22px}
+  .gm .tm b{font-size:18px}
+  .bnav{gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+  .bnav button{font-size:13px;padding:10px 2px}
+  .lv{font-size:12px;padding:8px 10px}
+}
+@media (max-width:360px){
+  .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tabs button{font-size:12px!important}
+  h1#pname{font-size:24px}
+  #p2 .logo{width:62px;height:62px}
+}
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏀</text></svg>">
 <script>(function(){var im=new Image();im.onload=function(){var l=document.querySelector('link[rel="icon"]');if(l){l.type='image/png';l.href='favicon.png'}};im.src='favicon.png'})();</script>
@@ -657,7 +753,7 @@ body{padding-bottom:76px}}
   $('addSlip').onclick=function(){addLeg(pl,key,line,over); var b=this; b.textContent='Dodano ✓'; setTimeout(function(){b.textContent='+ Kupon'},1200)};
   $('slClear').onclick=function(){slip2=[]; saveSlip(); renderSlip()};
   renderSlip();
-  document.querySelectorAll('.bnav button').forEach(function(b){b.onclick=function(){var e=document.getElementById(b.dataset.go); if(e) e.scrollIntoView({behavior:'smooth',block:'start'})}});
+  document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('.bnav button'); if(!b) return; var e=document.getElementById(b.dataset.go); if(e&&e.scrollIntoView) e.scrollIntoView({behavior:'smooth',block:'start'})});
   var ESPN='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/', AB={GS:'GSW',NY:'NYK',NO:'NOP',SA:'SAS',UTAH:'UTA',WSH:'WAS'}, liveT=null, liveErr=false;
   function abx(x){return AB[x]||x}
   function jget(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok) throw new Error(r.status); return r.json()})}
@@ -697,7 +793,7 @@ body{padding-bottom:76px}}
       else {var w=fmtWhen(g.date); st=w?'Start '+escH(w.time):''}
       bt.innerHTML=tm(g.away)+'<span class="sc">'+sc+'</span>'+tm(g.home)+(st?'<span class="st">'+st+'</span>':'');
       bt.setAttribute('aria-label',teamName(g.away.ab)+' @ '+teamName(g.home.ab)+(pre?'':', wynik '+g.away.score+':'+g.home.score));
-      bt.onclick=function(){if(window.__p2) window.__p2.focus(g.home.ab,g.away.ab)};
+      bt.onclick=function(){if(window.__p2) window.__p2.focus(g.home.ab,g.away.ab); var ct=$('cardTeams'); if(ct&&window.innerWidth<=1000&&ct.scrollIntoView) ct.scrollIntoView({behavior:'smooth',block:'start'})};
       box.appendChild(bt);
     });
   }
@@ -1076,7 +1172,7 @@ body{padding-bottom:76px}}
     var slots=[[50,80],[84,58],[16,58],[68,28],[32,24]], h='<div class="court">';
     arr.forEach(function(e,i){
       var s=slots[i], p=e.p, ini=p[0].split(' ').map(function(w){return w[0]}).slice(0,2).join('');
-      h+='<div class="tok" style="left:'+s[0]+'%;top:'+s[1]+'%"><div class="av" style="background:'+col(k)+'" aria-hidden="true">'+ini+(p[6]?'<img alt="" referrerpolicy="no-referrer" src="img/players/'+p[6]+'.png" data-alt="https://a.espncdn.com/i/headshots/nba/players/full/'+p[6]+'.png" onerror="__ie(this)">':'')+(injOf(p[0])?'<span class="idot"></span>':'')+'</div><span>'+eh(p[0].split(' ').slice(-1)[0])+'</span></div>';
+      h+='<div class="tok" style="left:'+s[0]+'%;top:'+s[1]+'%"><div class="av" style="background:'+col(k)+'" aria-hidden="true">'+ini+(p[6]?'<img alt="" referrerpolicy="no-referrer" src="img/players/'+p[6]+'.png" data-alt="https://a.espncdn.com/i/headshots/nba/players/full/'+p[6]+'.png" onerror="__ie(this)">':'')+(injOf(p[0])?'<span class="idot"></span>':'')+'</div><span>'+eh(p[0].split(' ').filter(function(w,i,a){return i===0||!/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)}).slice(-1)[0])+'</span></div>';
     });
     return h+'</div>';
   }
@@ -1090,7 +1186,7 @@ body{padding-bottom:76px}}
     var AX=axes(a), BX=axes(b), cx=130, cy=125, R=88, n=5, ca=col(a), cb=col(b);
     function pt(i,v){var an=-Math.PI/2+i*2*Math.PI/n; return [cx+Math.cos(an)*R*v/100, cy+Math.sin(an)*R*v/100]}
     function fmt(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}
-    var svg='<svg viewBox="0 0 260 250" class="radar" role="img" aria-label="Radar porównania drużyn">';
+    var svg='<svg viewBox="-24 0 308 250" class="radar" role="img" aria-label="Radar porównania drużyn">';
     [25,50,75,100].forEach(function(r){svg+='<polygon points="'+AX.map(function(e,i){return fmt(pt(i,r))}).join(' ')+'" fill="none" stroke="var(--line)"/>'});
     AX.forEach(function(e,i){var o=pt(i,100), l=pt(i,122); svg+='<line x1="'+cx+'" y1="'+cy+'" x2="'+o[0].toFixed(1)+'" y2="'+o[1].toFixed(1)+'" stroke="var(--line)"/><text x="'+l[0].toFixed(1)+'" y="'+l[1].toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" fill="var(--text)" font-size="11" font-family="Barlow,sans-serif">'+e[0]+'</text>'});
     svg+='<polygon points="'+AX.map(function(e,i){return fmt(pt(i,e[1]))}).join(' ')+'" fill="'+ca+'" fill-opacity=".28" stroke="'+ca+'" stroke-width="2"/><polygon points="'+BX.map(function(e,i){return fmt(pt(i,e[1]))}).join(' ')+'" fill="'+cb+'" fill-opacity=".28" stroke="'+cb+'" stroke-width="2"/></svg>';
@@ -1135,6 +1231,6 @@ body{padding-bottom:76px}}
   ta.onchange=update; tb.onchange=update; update();
 })();
 </script>
-<nav class="bnav" aria-label="Skróty"><button type="button" data-go="cardPlayer">Gracz</button><button type="button" data-go="cardTeams">Mecz</button><button type="button" data-go="cardLineups">Składy</button><button type="button" data-go="slipCard">Kupon</button></nav>
+<nav class="bnav" aria-label="Skróty"><button type="button" data-go="cardPlayer">Gracz</button><button type="button" data-go="cardTeams">Mecz</button><button type="button" data-go="cardLineups">Składy</button><button type="button" data-go="slipCard">Kupon</button><button type="button" data-go="liveCard">Dziś</button></nav>
 </body>
 </html>
