@@ -1,9 +1,16 @@
 <!DOCTYPE html>
+<!--
+  NBA - Stats. Założenia:
+  - Kolory drużyn: oficjalne barwy (główny + zapasowy) wbudowane w TEAM_COLORS, bo nba_data.json ich nie zawiera.
+    Gdy dwie wybrane drużyny mają podobny kolor, druga dostaje swój kolor zapasowy (lub kontrastowy z palety).
+  - Godzina następnego meczu: format 12-godzinny (AM/PM) w strefie czasowej przeglądarki.
+  - Zakończone mecze w „Dzisiejszych meczach”: zamiast angielskiego „Final” sam wynik na środku, zwycięzca na zielono.
+-->
 <html lang="pl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Panel NBA – prototyp</title>
+<title>NBA - Stats</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@500;600&display=swap">
 <style>
 :root{--bg:#111111;--card:#1c1c1c;--line:#333333;--text:#ffffff;--mute:#c6c6c6;--hit:#3dffa0;--miss:#ff6b6b;--gold:#ffffff;--violet:#e60023;color-scheme:dark;
@@ -275,13 +282,34 @@ body{padding-bottom:76px}}
 #p2 .pl small{color:var(--mute);font-size:12px}
 #p2 .tag{border:1.5px solid var(--hit);color:var(--hit);border-radius:8px;padding:1px 8px;font:800 13px "Barlow Condensed",sans-serif;text-align:center}
 #p2 .tag.maybe{border-color:var(--gold);color:var(--gold)}
+/* --- NBA - Stats: poprawki --- */
+.pnext{font-size:13px;color:var(--text);margin-top:3px}
+.pnext .mute{color:var(--mute)}
+.injw{color:var(--miss);font-weight:800;margin-left:4px}
+#p2 .head>div.tcol{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%}
+#p2 .head>div.tcol .pill{margin-top:0}
+#p2 .head .b2b,#p2 .head .restn{display:block;margin:8px auto 0;text-align:center}
+#p2 .head .vsc{align-self:center;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+#p2 .head .gdate{font:600 12px Barlow,sans-serif;color:var(--mute);line-height:1.35;white-space:nowrap}
+#p2 .head .gdate b{display:block;color:var(--text);font:800 18px "Barlow Condensed",sans-serif}
+#p2 .h2h .r{display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px;align-items:center;text-align:center}
+#p2 .h2h .r>span{text-align:center}
+#p2 .h2h .avgl{text-align:center;margin-top:8px}
+.gm{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;width:100%;background:#ffffff0d;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:600 15px Barlow,sans-serif;cursor:pointer;text-align:center}
+.gm:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.gm .tm b{display:block;font:800 20px "Barlow Condensed",sans-serif}
+.gm .tm small{display:block;color:var(--mute);font-size:11px;line-height:1.2}
+.gm .sc{font:800 26px "Barlow Condensed",sans-serif;white-space:nowrap}
+.gm .sc .w{color:var(--hit)}
+.gm .st{grid-column:1/-1;font-size:12px;color:var(--mute);margin-top:-4px}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .gm{background:#ebebeb}}
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏀</text></svg>">
 <script>(function(){var im=new Image();im.onload=function(){var l=document.querySelector('link[rel="icon"]');if(l){l.type='image/png';l.href='favicon.png'}};im.src='favicon.png'})();</script>
 </head>
 <body>
 <main class="app">
-<header class="top"><h1 class="ttl">Panel NBA</h1><div class="load"><button type="button" class="ld" id="allBtn">Wczytaj wszystko (nba_data.json)</button><input type="file" id="allFile" accept=".json,application/json" class="sr" tabindex="-1"><button type="button" class="ld" id="loadBtn">Wczytaj players.json</button><input type="file" id="file" accept=".json,application/json" class="sr" tabindex="-1"><button type="button" class="ld" id="teamBtn">Wczytaj teams.json</button><input type="file" id="tfile" accept=".json,application/json" class="sr" tabindex="-1"><span class="mute" id="loadMsg">Plik nba_data.json wygenerujesz skryptem aktualizuj_wszystko.py.</span></div></header>
+<header class="top"><h1 class="ttl">NBA - Stats</h1><div class="load"><button type="button" class="ld" id="allBtn">Wczytaj wszystko (nba_data.json)</button><input type="file" id="allFile" accept=".json,application/json" class="sr" tabindex="-1"><button type="button" class="ld" id="loadBtn">Wczytaj players.json</button><input type="file" id="file" accept=".json,application/json" class="sr" tabindex="-1"><button type="button" class="ld" id="teamBtn">Wczytaj teams.json</button><input type="file" id="tfile" accept=".json,application/json" class="sr" tabindex="-1"><span class="mute" id="loadMsg"></span></div></header>
 <div class="dash">
 <div class="col">
 <section class="card" id="cardPlayer" aria-label="Karta gracza">
@@ -292,7 +320,7 @@ body{padding-bottom:76px}}
   </div>
   <div class="who">
     <div class="avatar" id="ini" aria-hidden="true">LD</div>
-    <div><h1 id="pname">Luka Dončić</h1><div class="mute" id="psub">LAL · skrzydłowy · @ MIL, 20:00</div><div class="badges" id="pbadges"></div></div>
+    <div><h1 id="pname">Luka Dončić</h1><div class="mute" id="psub">Los Angeles Lakers · Obrońca / Guard</div><div class="pnext" id="pnext"></div><div class="badges" id="pbadges"></div></div>
   </div>
 
   <div class="tabs" role="group" aria-label="Statystyka">
@@ -344,7 +372,7 @@ body{padding-bottom:76px}}
     <small class="mute" id="recTxt">8 zwycięstw, 4 porażki</small>
   </div>
 </section>
-<section class="card" id="topCard"><h2 class="sugh">Top 3 obu drużyn</h2><small class="mute">Średnie z ostatnich meczów w danych: punkty, zbiórki i asysty. ⚠ = nie zagrał w ostatnim meczu drużyny. Kliknij gracza, żeby otworzyć jego kartę na tej statystyce.</small><div id="topBox" style="overflow-x:auto"></div></section>
+<section class="card" id="topCard"><h2 class="sugh">Top 3 obu drużyn</h2><small class="mute">Średnie z ostatnich meczów w danych: punkty, zbiórki i asysty. <span class="injw">⚠︎</span> = kontuzja lub nie zagrał w ostatnim meczu drużyny. Kliknij gracza, żeby otworzyć jego kartę na tej statystyce.</small><div id="topBox" style="overflow-x:auto"></div></section>
 <section class="card" id="slipCard"><h2 class="sugh">Mój kupon</h2><small class="mute">Typy dodajesz przyciskiem „+ Kupon” na karcie gracza: wybierz zakładkę (statystykę), ustaw linię przyciskami −1 i +1 oraz kierunek (Powyżej lub Poniżej). Szanse liczone są z ostatnich meczów gracza, bez korekt na rywala.</small>
 <div style="overflow-x:auto"><table class="tp"><thead><tr><th>Gracz</th><th>Typ</th><th>Szansa</th><th></th></tr></thead><tbody id="slBody"></tbody></table></div>
 <div id="slSum" class="slips"></div><button type="button" class="ld" id="slClear">Wyczyść kupon</button></section>
@@ -386,11 +414,7 @@ body{padding-bottom:76px}}
 </div>
 </div>
 </div>
-<footer class="foot"><details class="upd"><summary>Jak zaktualizować dane</summary>
-<p>Strona nie może sama uruchamiać programów na Twoim komputerze. Uruchom skrypty u siebie (w terminalu, w folderze ze skryptami) albo kliknij dwa razy plik aktualizuj.bat (Windows) lub aktualizuj.command (Mac). Potem wczytaj nowe pliki przyciskami powyżej.</p>
-<code>python aktualizuj_wszystko.py</code>
-<button type="button" class="ld" onclick="var b=this;try{navigator.clipboard.writeText('python aktualizuj_wszystko.py').then(function(){b.textContent='Skopiowano'},function(){b.textContent='Zaznacz i skopiuj ręcznie'})}catch(e){b.textContent='Zaznacz i skopiuj ręcznie'}">Kopiuj polecenie</button>
-</details><p class="note">Luka Dončić: ostatnie 10 meczów z nba.com (5 ostatnich) i statmuse.com (pozostałe 5), stan na 11.11.2026. Bilanse drużyn i najbliższe mecze z statmuse.com. Statystyki pozostałych graczy są przykładowe, a ranking rywali przeciw pozycji nie jest dostępny ("–"). Szansa to rozkład Poissona o średniej z 10 meczów; w prawdziwej wersji dane przyjdą z API, a model można rozbudować o rywala, minuty i tempo gry.</p><p class="note">Dane drużyn: wczytaj nba_data.json (skrypt aktualizuj_wszystko.py). Bez pliku widać przykładowe dane sześciu drużyn. Logo to znaczki z kolorami, a zdjęcia graczy to inicjały, bo opublikowana strona nie może ładować obrazków z innych witryn. Szansa to rozkład normalny z ostatnich 10 meczów.</p></footer>
+
 </main>
 
 <script>
@@ -423,6 +447,21 @@ body{padding-bottom:76px}}
     o:["DEN","OKC","LAL","MIN","PHX","DAL","MEM","UTA","GSW","POR"],
     s:{pts:[28.5,40,[27,31,24,35,29,22,33,28,30,26]],reb:[12.5,18,[12,14,10,16,11,13,15,12,10,14]],ast:[3.5,8,[3,4,2,5,3,4,2,3,4,3]],tpm:[2.5,6,[2,3,1,4,2,1,3,2,3,2]]}}
   ];
+  var TEAM_NAMES={ATL:"Atlanta Hawks",BOS:"Boston Celtics",BKN:"Brooklyn Nets",CHA:"Charlotte Hornets",CHI:"Chicago Bulls",CLE:"Cleveland Cavaliers",DAL:"Dallas Mavericks",DEN:"Denver Nuggets",DET:"Detroit Pistons",GSW:"Golden State Warriors",HOU:"Houston Rockets",IND:"Indiana Pacers",LAC:"LA Clippers",LAL:"Los Angeles Lakers",MEM:"Memphis Grizzlies",MIA:"Miami Heat",MIL:"Milwaukee Bucks",MIN:"Minnesota Timberwolves",NOP:"New Orleans Pelicans",NYK:"New York Knicks",OKC:"Oklahoma City Thunder",ORL:"Orlando Magic",PHI:"Philadelphia 76ers",PHX:"Phoenix Suns",POR:"Portland Trail Blazers",SAC:"Sacramento Kings",SAS:"San Antonio Spurs",TOR:"Toronto Raptors",UTA:"Utah Jazz",WAS:"Washington Wizards"};
+  /* [kolor główny, kolor zapasowy] – czytelne na ciemnym i jasnym tle */
+  var TEAM_COLORS={ATL:["#E03A3E","#C1D32F"],BOS:["#007A33","#BA9653"],BKN:["#5a5a5a","#c8c8c8"],CHA:["#00788C","#5b3fa8"],CHI:["#CE1141","#9a9a9a"],CLE:["#860038","#FDBB30"],DAL:["#00538C","#B8C4CA"],DEN:["#2a5ea8","#FEC524"],DET:["#C8102E","#1D42BA"],GSW:["#1D428A","#FFC72C"],HOU:["#CE1141","#C4CED4"],IND:["#1e4a8c","#FDBB30"],LAC:["#C8102E","#1D428A"],LAL:["#552583","#FDB927"],MEM:["#5D76A9","#F5B112"],MIA:["#98002E","#F9A01B"],MIL:["#00471B","#EEE1C6"],MIN:["#236192","#78BE20"],NOP:["#23406e","#B4975A"],NYK:["#006BB6","#F58426"],OKC:["#007AC1","#EF3B24"],ORL:["#0077C0","#C4CED4"],PHI:["#006BB6","#ED174C"],PHX:["#E56020","#5b3fa8"],POR:["#E03A3E","#a0a0a0"],SAC:["#5A2D81","#8a9aa2"],SAS:["#8a8d8f","#00b2a9"],TOR:["#CE1141","#A1A1A4"],UTA:["#753bbd","#F9A01B"],WAS:["#E31837","#2a4f86"]};
+  var POS_NAMES={G:"Obrońca / Guard",F:"Skrzydłowy / Forward",C:"Środkowy / Center",PG:"Rozgrywający / Point Guard",SG:"Rzucający obrońca / Shooting Guard",SF:"Niski skrzydłowy / Small Forward",PF:"Silny skrzydłowy / Power Forward"};
+  function teamName(k){var t=window.__p2&&window.__p2.team?window.__p2.team(k):null; return (t&&t.n)||TEAM_NAMES[k]||k||''}
+  function posName(p){if(!p) return ''; var x=String(p).toUpperCase(); return POS_NAMES[x]||(String(p).charAt(0).toUpperCase()+String(p).slice(1))}
+  /* dzień + godzina AM/PM w strefie przeglądarki */
+  function fmtWhen(ts){
+    var d=ts?new Date(ts):null; if(!d||isNaN(d)) return null;
+    var day='', tm='';
+    try{day=d.toLocaleDateString('pl-PL',{weekday:'long',day:'2-digit',month:'2-digit'})}catch(e){day=d.toISOString().slice(0,10)}
+    try{tm=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true})}catch(e){tm=''}
+    return {day:day,time:tm};
+  }
+  window.__NBA={names:TEAM_NAMES,colors:TEAM_COLORS,teamName:teamName,fmtWhen:fmtWhen};
   window.__P=P; var LIVE={games:[],box:{}}; var DVP=null; try{DVP=JSON.parse(localStorage.getItem("dvp"))}catch(e){}
   try{window.__INJ=JSON.parse(localStorage.getItem("inj"))}catch(e){}
   var pl=P[0], key="pts", vals=[], line=4.5, over=true, MAX=8, avg=0;
@@ -499,10 +538,9 @@ body{padding-bottom:76px}}
   }
   function setPlayer(p){
     pl=p;
-    $('pname').textContent=p.n; var cpl=document.getElementById('cardPlayer'); if(cpl&&window.__p2&&window.__p2.col) cpl.style.setProperty('--acc',window.__p2.col(p.team)); photo($('ini'),p.id?['img/players/'+p.id+'.png','https://a.espncdn.com/i/headshots/nba/players/full/'+p.id+'.png']:null,p.ini);
-    var nx=(window.__p2&&window.__p2.next)?window.__p2.next(p.team):null, oo=p.opp||(nx&&nx.opp), hh=p.opp?p.home:(nx&&nx.home), tt=p.opp?p.time:((nx&&nx.time)||'');
-    $('psub').textContent=p.team+' · '+p.pos+(oo?' · '+(hh?'vs ':'@ ')+oo+(tt?', '+tt:''):'')+(p.real?' · dane: '+p.real:' · statystyki przykładowe');
-    if(p.opp) $('vsLbl').textContent='śr. vs '+p.opp+', ostatni mecz';
+    var pn=$('pname'); if(pn) pn.textContent=p.n; window.__plTeam=p.team; photo($('ini'),p.id?['img/players/'+p.id+'.png','https://a.espncdn.com/i/headshots/nba/players/full/'+p.id+'.png']:null,p.ini);
+    plMeta();
+    if(p.opp&&$('vsLbl')) $('vsLbl').textContent='śr. vs '+p.opp+', ostatni mecz';
     lbls.forEach(function(l,i){l.textContent=p.o[i]||'';l.style.display=p.o[i]?'':'none'});
     var rc=T[p.team]?[T[p.team].w,T[p.team].l]:p.rec, w=rc?rc[0]:0, lo=rc?rc[1]:0, pct=rc?Math.round(w/(w+lo)*100):0;
     $('recTeam').textContent=p.team+' w tym sezonie';
@@ -513,6 +551,20 @@ body{padding-bottom:76px}}
     if(window.__p2 && window.__p2.focus && window.__p2._ready && !window.__keep) window.__p2.focus(p.team,p.opp);
   }
 
+  /* podpis gracza: pełna nazwa drużyny, pozycja PL/EN, następny mecz, kolor paska */
+  function plMeta(){
+    var p=pl; if(!p) return;
+    var ps=$('psub'); if(ps) ps.textContent=teamName(p.team)+(p.pos?' · '+posName(p.pos):'')+(p.real?'':' · statystyki przykładowe');
+    var cpl=$('cardPlayer'); if(cpl&&window.__p2&&window.__p2.colFor) cpl.style.setProperty('--acc',window.__p2.colFor(p.team));
+    var pn=$('pnext'); if(!pn) return;
+    var raw=(window.__p2&&window.__p2.nextRaw)?window.__p2.nextRaw(p.team):null;
+    var opp=raw?raw.opp:p.opp, home=raw?raw.home:p.home, w=raw?fmtWhen(raw.ts):null;
+    if(!opp){pn.innerHTML='<span class="mute">Następny mecz: brak w terminarzu</span>'; return}
+    var vs=home?teamName(p.team)+' vs '+teamName(opp):teamName(p.team)+' @ '+teamName(opp);
+    var when=w?(w.day+' · '+w.time):(raw&&raw.label)||p.time||'';
+    pn.innerHTML='<span class="mute">Następny mecz:</span> '+escH(vs)+(when?' <span class="mute">·</span> '+escH(when):'');
+  }
+  window.__plMeta=plMeta;
   var q=$('q'), sug=$('sug');
   function norm(t){return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
   function matches(){var t=norm(q.value.trim());return P.filter(function(p){return !t||norm(p.n).indexOf(t)>-1||norm(p.team).indexOf(t)>-1})}
@@ -543,6 +595,12 @@ body{padding-bottom:76px}}
   function ncdf(z){var t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
   function mn(v){return v.reduce(function(x,y){return x+y},0)/v.length}
   function escH(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+  function injMark(name,out){
+    var ij=window.__INJ&&window.__INJ[nrmN(name).replace(/[^a-z ]/g,'')], miss=out&&out.indexOf(nrmN(name))>-1;
+    if(!ij&&!miss) return '';
+    var t=ij?((ij.s==='Out'?'Kontuzja':'Wątpliwy')+(ij.d?' ('+ij.d+')':'')):'Nie zagrał w ostatnim meczu drużyny';
+    return '<span class="injw" title="'+escH(t)+'" aria-label="'+escH(t)+'">⚠︎</span>';
+  }
   function renderSug(){
     var box=$('topBox'); if(!box) return;
     var a=sugTeams[0], b=sugTeams[1], c=(window.__p2&&window.__p2.ctx)?window.__p2.ctx(a,b):null;
@@ -558,7 +616,7 @@ body{padding-bottom:76px}}
         html+='<tr'+(i===0?' class="tm"':'')+'><td class="tn">'+(i===0?tm:'')+'</td>';
         cols.forEach(function(col,ci){
           var e=col[i];
-          html+='<td>'+(e?'<button type="button" class="tpb" data-n="'+escH(e.p.n)+'" data-id="'+(e.p.id||'')+'" data-k="'+KS[ci][0]+'"><b>'+e.m.toFixed(1)+'</b>'+escH(e.p.n)+(out.indexOf(nrmN(e.p.n))>-1?' ⚠':'')+'</button>':'–')+'</td>';
+          html+='<td>'+(e?'<button type="button" class="tpb" data-n="'+escH(e.p.n)+'" data-id="'+(e.p.id||'')+'" data-k="'+KS[ci][0]+'"><b>'+e.m.toFixed(1)+'</b>'+escH(e.p.n)+injMark(e.p.n,out)+'</button>':'–')+'</td>';
         });
         html+='</tr>';
       }
@@ -615,21 +673,30 @@ body{padding-bottom:76px}}
     if(!r||!r.st||r.g.state==='pre'){el.innerHTML=''; return}
     var s=r.st, v=statVal(s,key), live=r.g.state==='in', cls=over?(v>line?'ok':''):(v>line?'bad':'');
     var need=over?(v>line?' · zaliczona':' · brakuje '+(Math.floor(line)+1-v)):(v>line?' · przekroczona':' · na razie pod');
-    el.innerHTML='<div class="lv '+cls+'"><span>'+(live?'<span style="color:var(--miss)">● NA ŻYWO</span>':'Mecz zakończony')+' '+escH(r.g.detail)+'</span><span><b>'+K[key][0]+': '+v+'</b> (linia '+line.toFixed(1)+need+')</span><span class="mute">'+s.pts+' pkt · '+s.reb+' zb. · '+s.ast+' as. · '+s.tpm+' trójek</span><span class="mute">'+r.g.away.ab+' '+r.g.away.score+'–'+r.g.home.score+' '+r.g.home.ab+'</span></div>';
+    el.innerHTML='<div class="lv '+cls+'"><span>'+(live?'<span style="color:var(--miss)">● NA ŻYWO</span> '+escH(plDetail(r.g.detail)):'Mecz zakończony')+'</span><span><b>'+K[key][0]+': '+v+'</b> (linia '+line.toFixed(1)+need+')</span><span class="mute">'+s.pts+' pkt · '+s.reb+' zb. · '+s.ast+' as. · '+s.tpm+' trójek</span><span class="mute">'+r.g.away.ab+' '+r.g.away.score+'–'+r.g.home.score+' '+r.g.home.ab+'</span></div>';
+  }
+  /* tłumaczenie statusu ESPN (bez angielskiego „Final”) */
+  function plDetail(t){
+    t=String(t||'');
+    if(/^final/i.test(t)) return '';
+    return t.replace(/^Halftime$/i,'Przerwa').replace(/^End of (\d)(st|nd|rd|th)( Quarter)?$/i,'Koniec $1. kwarty').replace(/^End of OT$/i,'Koniec dogrywki').replace(/OT/g,'dogr.');
   }
   function renderLiveList(){
     var box=$('liveList'); if(!box) return; box.innerHTML='';
-    if(liveErr&&!LIVE.games.length){box.innerHTML='<span class="mute">Brak połączenia z ESPN (dane na żywo działają na stronie z GitHub Pages).</span>'; return}
+    if(liveErr&&!LIVE.games.length){box.innerHTML='<span class="mute">Brak połączenia z ESPN. Spróbuj ponownie za chwilę.</span>'; return}
     if(!LIVE.games.length){box.innerHTML='<span class="mute">Brak meczów w dzisiejszym terminarzu ESPN.</span>'; return}
     LIVE.games.forEach(function(g){
-      var bt=document.createElement('button'); bt.type='button'; bt.className='sugb';
-      bt.innerHTML='<span><b></b><small></small></span><span class="sugp"></span>';
-      bt.querySelector('b').textContent=g.away.ab+' @ '+g.home.ab;
-      var sm=bt.querySelector('small');
-      if(g.state==='in') sm.innerHTML='<span style="color:var(--miss)">● NA ŻYWO</span> · '+escH(g.detail);
-      else if(g.state==='post') sm.textContent='Koniec · '+g.detail;
-      else {var t=new Date(g.date); sm.textContent='Start '+(isNaN(t)?'':t.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}))}
-      bt.querySelector('.sugp').textContent=g.state==='pre'?'–':(g.away.score+'–'+g.home.score);
+      var bt=document.createElement('button'); bt.type='button'; bt.className='gm';
+      var as=+g.away.score, hs=+g.home.score, post=g.state==='post', pre=g.state==='pre';
+      var aw=post&&as>hs, hw=post&&hs>as;
+      var tm=function(t){return '<span class="tm"><b>'+escH(t.ab||'')+'</b><small>'+escH(teamName(t.ab))+'</small></span>'};
+      var sc=pre?'<span class="mute">–</span>':'<span class="'+(aw?'w':'')+'">'+escH(g.away.score)+'</span> – <span class="'+(hw?'w':'')+'">'+escH(g.home.score)+'</span>';
+      var st='';
+      if(g.state==='in') st='<span style="color:var(--miss)">● NA ŻYWO</span>'+(plDetail(g.detail)?' · '+escH(plDetail(g.detail)):'');
+      else if(post) st='Koniec';
+      else {var w=fmtWhen(g.date); st=w?'Start '+escH(w.time):''}
+      bt.innerHTML=tm(g.away)+'<span class="sc">'+sc+'</span>'+tm(g.home)+(st?'<span class="st">'+st+'</span>':'');
+      bt.setAttribute('aria-label',teamName(g.away.ab)+' @ '+teamName(g.home.ab)+(pre?'':', wynik '+g.away.score+':'+g.home.score));
       bt.onclick=function(){if(window.__p2) window.__p2.focus(g.home.ab,g.away.ab)};
       box.appendChild(bt);
     });
@@ -826,8 +893,35 @@ body{padding-bottom:76px}}
   }
   var c1=Chart($('#c1')), c2=Chart($('#c2'));
 
-  function col(k){return (T[k]&&T[k].c)||('hsl('+((k.charCodeAt(0)*47+k.charCodeAt(1)*31+(k.charCodeAt(2)||0)*17)%360)+',45%,40%)')}
-  function badge(k){return '<div class="logo" style="background:'+col(k)+'" aria-hidden="true">'+k+(T[k].id?'<img alt="" referrerpolicy="no-referrer" src="img/teams/'+T[k].id+'.png" data-alt="https://a.espncdn.com/i/teamlogos/nba/500/'+T[k].id+'.png" onerror="__ie(this)">':'')+'</div>'}
+  var NBA=window.__NBA||{}, TC=NBA.colors||{};
+  function baseCol(k){return (T[k]&&T[k].c)||(TC[k]&&TC[k][0])||('hsl('+((k.charCodeAt(0)*47+k.charCodeAt(1)*31+(k.charCodeAt(2)||0)*17)%360)+',45%,40%)')}
+  /* --- rozróżnianie podobnych kolorów dwóch drużyn --- */
+  function toRgb(c){
+    c=String(c||'').trim(); var m;
+    if(c.charAt(0)==='#'){var h=c.slice(1); if(h.length===3) h=h.replace(/./g,'$&$&'); var n=parseInt(h,16); return isNaN(n)?null:[n>>16&255,n>>8&255,n&255]}
+    if((m=c.match(/hsl\(\s*([\d.]+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%/i))){
+      var H=+m[1]/360,S=+m[2]/100,L=+m[3]/100;
+      if(!S) return [L*255,L*255,L*255];
+      var q2=L<.5?L*(1+S):L+S-L*S, p2=2*L-q2;
+      var f=function(t){if(t<0)t+=1;if(t>1)t-=1;return t<1/6?p2+(q2-p2)*6*t:t<.5?q2:t<2/3?p2+(q2-p2)*(2/3-t)*6:p2};
+      return [f(H+1/3)*255,f(H)*255,f(H-1/3)*255];
+    }
+    return null;
+  }
+  function cdist(a,b){var x=toRgb(a),y=toRgb(b); if(!x||!y) return 999; var rm=(x[0]+y[0])/2,dr=x[0]-y[0],dg=x[1]-y[1],db=x[2]-y[2];
+    return Math.sqrt((2+rm/256)*dr*dr+4*dg*dg+(2+(255-rm)/256)*db*db)}
+  var SIM=150, PAL=['#FFC72C','#3dd6ff','#3dffa0','#b18cff','#ff8a3d','#ff5fa2','#c4ced4'];
+  function pairCols(a,b){
+    var ca=baseCol(a), cb=baseCol(b);
+    if(cdist(ca,cb)>=SIM) return [ca,cb];
+    var cand=[(TC[b]||[])[1]].concat(PAL).filter(Boolean);
+    for(var i=0;i<cand.length;i++){if(cdist(ca,cand[i])>=SIM) return [ca,cand[i]]}
+    return [ca,cand.sort(function(x,y){return cdist(ca,y)-cdist(ca,x)})[0]];
+  }
+  var CUR={a:null,b:null,ca:null,cb:null};
+  function setPair(a,b){var pc=pairCols(a,b); CUR={a:a,b:b,ca:pc[0],cb:pc[1]}}
+  function col(k){if(k&&k===CUR.a) return CUR.ca; if(k&&k===CUR.b) return CUR.cb; return baseCol(k)}
+  function badge(k){return '<div class="logo" style="background:'+col(k)+'" aria-hidden="true">'+k+(T[k]&&T[k].id?'<img alt="" referrerpolicy="no-referrer" src="img/teams/'+T[k].id+'.png" data-alt="https://a.espncdn.com/i/teamlogos/nba/500/'+T[k].id+'.png" onerror="__ie(this)">':'')+'</div>'}
   function injOf(name){var I=window.__INJ; return I?(I[nrm(name).replace(/[^a-z ]/g,'')]||null):null}
   function injTag(name,sure){
     var x=injOf(name);
@@ -912,12 +1006,12 @@ body{padding-bottom:76px}}
   $('#sw').onclick=function(e){var bt=e.target.closest('button'); if(!bt) return; side=Number(bt.dataset.s); drawTeam()};
   function update(){
     var a=ta.value, b=tb.value; if(a===b){b=keys.filter(function(k){return k!==a})[0];tb.value=b} syncInputs();
-    var A=T[a], B=T[b], pct=function(r){return Math.round(r[0]/(r[0]+r[1])*100)};
-    var box=function(k,t){var g=(t.rec[0]+t.rec[1])||1,w=Math.round(t.rec[0]/g*100),c=w===50?'#ffc233':w>50?'var(--hit)':'var(--miss)';
-      return '<div>'+badge(k)+'<div class="tn">'+t.n+'</div>'+
+    var A=T[a], B=T[b]; if(!A||!B) return; setPair(a,b);
+    var box=function(k,t){var rec=t.rec||[0,0]; t.rec=rec; var g=(t.rec[0]+t.rec[1])||1,w=Math.round(t.rec[0]/g*100),c=w===50?'#ffc233':w>50?'var(--hit)':'var(--miss)';
+      return '<div class="tcol">'+badge(k)+'<div class="tn">'+eh(t.n||k)+'</div>'+
         '<div class="ring" style="margin:12px auto 10px;box-shadow:0 0 20px -4px '+c+';--rc:'+c+';--p:'+w+'"><span>'+w+'%<small>winrate</small></span></div>'+
         '<span class="pill" style="border-color:'+c+';color:'+c+';box-shadow:0 0 16px -2px '+c+'">'+t.rec[0]+'-'+t.rec[1]+'</span>'+restHtml(k)+formDots(k)+'</div>'};
-    $('#head').innerHTML=box(a,A)+'<div class="vs">VS</div>'+box(b,B);
+    var hd=$('#head'); if(hd) hd.innerHTML=box(a,A)+'<div class="vsc"><div class="vs">VS</div>'+gameDate(a,b)+'</div>'+box(b,B);
     drawTotal(); fillPicks();
     drawTeam();
     
@@ -925,6 +1019,15 @@ body{padding-bottom:76px}}
     lineup(a,$('#lineA'),'#la'); lineup(b,$('#lineB'),'#lb');
     if(window.__sug) window.__sug(a,b);
     renderNext(a); renderCmp(a,b); applyAccent(a,b);
+    if(window.__plMeta) try{window.__plMeta()}catch(e){}
+  }
+  /* data najbliższego meczu tej pary (środek nagłówka) */
+  function gameDate(a,b){
+    var na=T[a]&&T[a].next, nb=T[b]&&T[b].next, ts=null;
+    if(na&&na.opp===b&&na.ts) ts=na.ts; else if(nb&&nb.opp===a&&nb.ts) ts=nb.ts;
+    if(!ts){var sc=((H&&H._schedule)||[]).filter(function(g){return (g.home===a&&g.away===b)||(g.home===b&&g.away===a)})[0]; if(sc) ts=sc.ts}
+    var w=ts&&NBA.fmtWhen?NBA.fmtWhen(ts):null;
+    return w?'<div class="gdate"><b>'+eh(w.time)+'</b>'+eh(w.day)+'</div>':'';
   }
   var lm=$('#tdMsg');
   function setData(t,h){T=t;H=h||{};fill(ta.value,tb.value);update()}
@@ -940,9 +1043,9 @@ body{padding-bottom:76px}}
     var el=$('#h2h'); if(!el) return;
     var key=[a,b].sort().join('-'), hh=H[key], tp=(H._top||{})[key];
     if(!hh||!hh.length){el.innerHTML='<span class="mute">Brak danych H2H dla tej pary.</span>'; return}
-    var h='<div class="g3">'+hh.map(function(g){var aw=g[2]>g[4]; return '<div class="r"><span class="mute">'+g[0]+'</span><span class="num"><span class="'+(aw?'w':'')+'">'+g[1]+' '+g[2]+'</span> – <span class="'+(aw?'':'w')+'">'+g[4]+' '+g[3]+'</span></span><span class="mute">suma '+(g[2]+g[4])+'</span></div>'}).join('')+'</div>';
+    var h='<div class="g3">'+hh.map(function(g){var aw=g[2]>g[4]; return '<div class="r"><span class="mute">'+eh(g[0])+'</span><span class="num"><span class="'+(aw?'w':'')+'">'+eh(g[1])+' '+g[2]+'</span> – <span class="'+(aw?'':'w')+'">'+g[4]+' '+eh(g[3])+'</span></span><span class="mute">suma '+(g[2]+g[4])+'</span></div>'}).join('')+'</div>';
     if(tp&&tp[a]&&tp[b]){
-      h+='<div class="mute" style="margin:10px 0 4px">Średnio punktów w tych meczach: <b style="color:var(--text)">'+a+' '+tp[a].avg+'</b> – <b style="color:var(--text)">'+tp[b].avg+' '+b+'</b> (suma '+(tp[a].avg+tp[b].avg).toFixed(1)+'). Top 3 graczy obecnych składów w tych meczach (średnie):</div>';
+      h+='<div class="mute" style="margin:10px 0 4px;text-align:center">Średnio punktów w tych meczach: <b style="color:var(--text)">'+a+' '+tp[a].avg+'</b> – <b style="color:var(--text)">'+tp[b].avg+' '+b+'</b> (suma '+(tp[a].avg+tp[b].avg).toFixed(1)+'). Top 3 graczy obecnych składów w tych meczach (średnie):</div>';
       h+='<table class="top3"><thead><tr><th></th><th>Punkty</th><th>Zbiórki</th><th>Asysty</th></tr></thead><tbody>';
       [a,b].forEach(function(tm){
         for(var i=0;i<3;i++){
@@ -953,7 +1056,7 @@ body{padding-bottom:76px}}
       });
       h+='</tbody></table>';
     } else {
-      h+='<div class="mute" style="margin-top:8px">Średnia suma H2H: '+(hh.reduce(function(s,g){return s+g[2]+g[4]},0)/hh.length).toFixed(1)+' pkt. Top 3 graczy w H2H pojawi się po aktualizacji danych.</div>';
+      h+='<div class="mute avgl">Średnia suma H2H: <b style="color:var(--text)">'+(hh.reduce(function(s,g){return s+g[2]+g[4]},0)/hh.length).toFixed(1)+'</b> pkt</div>';
     }
     el.innerHTML=h;
   }
@@ -998,6 +1101,7 @@ body{padding-bottom:76px}}
   function applyAccent(a,b){
     var g='linear-gradient(90deg,'+col(a)+' 50%,'+col(b)+' 50%)';
     ['cardTeams','cardLineups','cmpCard'].forEach(function(id){var e=document.getElementById(id); if(e) e.style.setProperty('--acc',g)});
+    var cp=document.getElementById('cardPlayer'); if(cp&&window.__plTeam) cp.style.setProperty('--acc',col(window.__plTeam));
   }
   function etDate(ts){return new Date(Date.parse(ts)-5*36e5).toISOString().slice(0,10)}
   function renderNext(a){
@@ -1022,7 +1126,7 @@ body{padding-bottom:76px}}
   }
   function nextOf(a){var n=T[a]&&T[a].next; if(!n) return null; if(n.label&&!n.ts) return {opp:n.opp,home:n.home,time:n.label}; var d=n.ts?new Date(n.ts):null;
     return {opp:n.opp,home:n.home,time:(d&&!isNaN(d))?d.toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}):''}}
-  window.__p2={setData:setData,next:nextOf,ctx:ctx,col:col,focus:function(a,b){b=b||(nextOf(a)||{}).opp;if(a&&T[a]){ta.value=a;if(b&&T[b])tb.value=b;update()}}};
+  window.__p2={setData:setData,next:nextOf,ctx:ctx,col:col,colFor:col,team:function(k){return T[k]||null},nextRaw:function(k){return (T[k]&&T[k].next)||null},focus:function(a,b){b=b||(nextOf(a)||{}).opp;if(a&&T[a]){ta.value=a;if(b&&T[b])tb.value=b;update()}}};
   $('#tdBtn').onclick=function(){$('#tdFile').click()};
   $('#tdFile').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();
     r.onload=function(){try{var d=JSON.parse(r.result);if(!d.teams)throw 0;setData(d.teams,d.h2h);lm.textContent='Wczytano drużyn: '+Object.keys(d.teams).length+'.';try{localStorage.setItem('tdetail',r.result)}catch(e){}}catch(e){lm.textContent='Nieprawidłowy plik teams_detail.json.'}};
