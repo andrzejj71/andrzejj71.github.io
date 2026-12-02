@@ -324,10 +324,13 @@ def build(teams, events, store, year, injuries, extra=None):
             v = [r[key] for r in recent]
             stats[key] = [int(mean(v)) + 0.5, max(max(v) + 2, 6), v]
         grp = GROUP.get(last["pos"], "F")
+        # pełny log sezonu: [data ET, rywal (@ = wyjazd), pkt, zb., as., trójki, minuty]
+        lg = [[et_date(r["ts"]), ("" if r["home"] else "@") + r["opp"], r["pts"], r["reb"], r["ast"], r["tpm"], round(r["min"])]
+              for r in rows if r.get("min", 0) > 0]
         players.append({"id": pid, "n": last["n"], "ini": "".join(w[0] for w in last["n"].split()[:2]).upper(),
                         "team": last["t"], "pos": grp, "opp": None, "time": "", "home": False, "real": "espn.com",
                         "rec": rec.get(last["t"]), "recNote": "Brak bilansu drużyny w danych.",
-                        "o": [("" if r["home"] else "@") + r["opp"] for r in recent], "s": stats})
+                        "o": [("" if r["home"] else "@") + r["opp"] for r in recent], "s": stats, "lg": lg})
     players.sort(key=lambda p: p["n"])
 
     # obrona przeciw pozycji
@@ -339,6 +342,15 @@ def build(teams, events, store, year, injuries, extra=None):
             for k in ("pts", "reb", "ast", "tpm"):
                 agg[(opp_ab, grp)][gid][k] += p[k]
     avg = {key: {k: mean([g[k] for g in games.values()]) for k in ("pts", "reb", "ast", "tpm")} for key, games in agg.items()}
+    # dvpx: ile rywal traci względem średniej ligi dla danej grupy pozycji (1.08 = o 8% więcej)
+    dvpx = {}
+    for grp in ("G", "F", "C"):
+        for k in ("pts", "reb", "ast", "tpm"):
+            vals = [avg[(ab, g_)][k] for (ab, g_) in avg if g_ == grp]
+            lgm = mean(vals)
+            for (ab, g_) in avg:
+                if g_ == grp and lgm > 0:
+                    dvpx.setdefault(ab, {}).setdefault(grp, {})[k] = round(avg[(ab, grp)][k] / lgm, 3)
     dvp = {}
     for grp in ("G", "F", "C"):
         for k in ("pts", "reb", "ast", "tpm"):
@@ -401,7 +413,7 @@ def build(teams, events, store, year, injuries, extra=None):
 
     return {"players": players,
             "teams": [{"team": ab, "w": r[0], "l": r[1], "pct": round(r[0] / max(1, sum(r)) * 100, 1)} for ab, r in rec.items()],
-            "dvp": dvp, "detail": {"teams": detail, "h2h": h2h}, "injuries": injuries}
+            "dvp": dvp, "dvpx": dvpx, "detail": {"teams": detail, "h2h": h2h}, "injuries": injuries}
 
 
 def download_images(data, teams):
