@@ -943,24 +943,37 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
     render();
   }
   function photo(el,url,txt){
+    if(!el) return;
+    var tok=(el._tok=(el._tok||0)+1);
     el.textContent=txt; if(!url) return;
     var im=new Image(); im.alt=''; im.referrerPolicy='no-referrer';
-    im.onload=function(){el.textContent=''; el.appendChild(im)};
+    im.onload=function(){if(el._tok!==tok) return; el.textContent=''; el.appendChild(im)};
     var i=0; im.onerror=function(){ if(++i<url.length) im.src=url[i]; }; im.src=url[0];
   }
+  /* każdy krok osobno: błąd w jednym (np. niepełne dane gracza) nie zatrzymuje pozostałych */
+  function safe(fn,label){try{fn()}catch(e){if(window.console) console.error('[NBA - Stats] '+label+':',e)}}
   function setPlayer(p){
-    pl=p;
-    var pn=$('pname'); if(pn) pn.textContent=p.n; window.__plTeam=p.team; photo($('ini'),p.id?['img/players/'+p.id+'.png','https://a.espncdn.com/i/headshots/nba/players/full/'+p.id+'.png']:null,p.ini);
-    plMeta();
-    if(p.opp&&$('vsLbl')) $('vsLbl').textContent='śr. vs '+p.opp+', ostatni mecz';
-    lbls.forEach(function(l,i){l.textContent=p.o[i]||'';l.style.display=p.o[i]?'':'none'});
-    var rc=T[p.team]?[T[p.team].w,T[p.team].l]:p.rec, w=rc?rc[0]:0, lo=rc?rc[1]:0, pct=rc?Math.round(w/(w+lo)*100):0;
-    $('recTeam').textContent=p.team+' w tym sezonie';
-    $('recPct').textContent=rc?pct+'%':'–';
-    $('recBar').style.width=pct+'%';
-    $('recTxt').textContent=rc?w+' zwycięstw, '+lo+' porażek'+(T[p.team]&&T[p.team].l10?' (ostatnie 10: '+T[p.team].l10+')':''):p.recNote;
-    setStat(key); renderSug();
-    if(window.__p2 && window.__p2.focus && !window.__keep) try{window.__p2.focus(p.team,p.opp)}catch(e){}
+    if(!p) return;
+    pl=p; if(!p.s) p.s={}; if(!Array.isArray(p.o)) p.o=[];
+    var pn=$('pname'); if(pn) pn.textContent=p.n||''; window.__plTeam=p.team;
+    safe(function(){photo($('ini'),p.id?['img/players/'+p.id+'.png','https://a.espncdn.com/i/headshots/nba/players/full/'+p.id+'.png']:null,p.ini||'')},'zdjęcie');
+    safe(plMeta,'podpis gracza');
+    safe(function(){if(p.opp&&$('vsLbl')) $('vsLbl').textContent='śr. vs '+p.opp+', ostatni mecz'},'etykieta rywala');
+    safe(function(){lbls.forEach(function(l,i){l.textContent=p.o[i]||'';l.style.display=p.o[i]?'':'none'})},'podpisy wykresu');
+    safe(function(){
+      var rc=T[p.team]?[T[p.team].w,T[p.team].l]:p.rec, w=rc?rc[0]:0, lo=rc?rc[1]:0, pct=rc&&(w+lo)?Math.round(w/(w+lo)*100):0;
+      if($('recTeam')) $('recTeam').textContent=p.team+' w tym sezonie';
+      if($('recPct')) $('recPct').textContent=rc?pct+'%':'–';
+      if($('recBar')) $('recBar').style.width=pct+'%';
+      if($('recTxt')) $('recTxt').textContent=rc?w+' zwycięstw, '+lo+' porażek'+(T[p.team]&&T[p.team].l10?' (ostatnie 10: '+T[p.team].l10+')':''):(p.recNote||'');
+    },'bilans');
+    safe(function(){
+      /* jeśli gracz nie ma danych dla bieżącej zakładki, przejdź na punkty */
+      var k=key; if(!(p.s[k]||comboOf(p,k))) k=p.s.pts?'pts':Object.keys(p.s)[0]||key;
+      setStat(k);
+    },'statystyki');
+    safe(renderSug,'Top 3');
+    if(window.__p2 && window.__p2.focus && !window.__keep) safe(function(){window.__p2.focus(p.team,p.opp)},'para drużyn');
   }
 
   /* podpis gracza: pełna nazwa drużyny, pozycja PL/EN, następny mecz, kolor paska */
@@ -1319,8 +1332,8 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
       /* kliknięta drużyna trafia na lewo (jako „Drużyna”), rywal na prawo */
       bt.onclick=function(e){
         var t=e.target.closest&&e.target.closest('.tm'), A=t&&t.dataset.ab?t.dataset.ab:g.away.ab, B=A===g.home.ab?g.away.ab:g.home.ab;
-        if(window.__p2) window.__p2.focus(A,B);
-        if(window.__openStar) window.__openStar(A);
+        try{if(window.__p2) window.__p2.focus(A,B)}catch(err){if(window.console) console.error('[NBA - Stats] para drużyn:',err)}
+        try{if(window.__openStar) window.__openStar(A)}catch(err){if(window.console) console.error('[NBA - Stats] gwiazda drużyny:',err)}
         var ct=$('cardTeams'); if(ct&&window.innerWidth<=1000&&ct.scrollIntoView) ct.scrollIntoView({behavior:'smooth',block:'start'});
       };
       box.appendChild(bt);
@@ -1375,7 +1388,7 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
   }
   window.__openStar=function(team){
     var f=starOf(team); if(!f||f===pl) return;
-    window.__keep=true; try{q.value=''; setPlayer(f)}finally{window.__keep=false}
+    window.__keep=true; try{if(q) q.value=''; setPlayer(f)}finally{window.__keep=false}
   };
   window.__openPlayer=function(n,id,k){
     var t=nrmN(n), f=P.filter(function(p){return id&&String(p.id)===String(id)})[0]||P.filter(function(p){return nrmN(p.n)===t})[0];
