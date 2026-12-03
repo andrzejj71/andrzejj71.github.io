@@ -285,7 +285,7 @@ body{padding-bottom:76px}}
 #p2 .head>div.tcol{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%}
 #p2 .head>div.tcol .pill{margin-top:0}
 #p2 .head .b2b,#p2 .head .restn{display:block;margin:8px auto 0;text-align:center}
-#p2 .head .vsc{align-self:center;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+#p2 .head .vsc{align-self:start;padding-top:64px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
 #p2 .head .gdate{font:600 12px Inter,sans-serif;color:var(--text);line-height:1.35;white-space:nowrap}
 #p2 .head .gdate b{display:block;color:var(--text);font:800 18px "Barlow Condensed",sans-serif}
 #p2 .h2h .r{display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px;align-items:center;text-align:center}
@@ -388,6 +388,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   #p2 .stat .ring{width:62px;height:62px}
   #p2 .vs{font-size:18px}
   #p2 .head .gdate{font-size:10px;white-space:normal;max-width:76px}
+  #p2 .head .vsc{padding-top:8px}
   #p2 .head .gdate b{font-size:15px}
   #p2 .head .b2b,#p2 .head .restn{font-size:11px}
   #p2 h2{font-size:21px;margin:18px 0 8px}
@@ -503,7 +504,7 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
 .adjt input:checked:active::before{transform:translateX(12px)}
 .adjtx{display:contents}
 .adjtx.fade>*{animation:adjfade .3s ease both}
-@keyframes adjfade{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+@keyframes adjfade{from{opacity:.35}to{opacity:1}}
 .adjt input:checked{background:linear-gradient(180deg,#7c5cff,#6a4cf0);border-color:var(--violet);box-shadow:0 0 12px -4px #7c5cff}
 .adjt input:checked::before{transform:translateX(16px);background:#fff}
 .adjt input:focus-visible{outline:2px solid var(--vio2);outline-offset:2px}
@@ -576,6 +577,7 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
   .mav.tp{width:40px;height:40px;font-size:12px}
   .top3 .tpb .tpv{font-size:17px}
 }
+.cmodes{margin-top:10px}
 /* przyczyny pod Top 3 */
 .injnotes{list-style:none;margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#ffffff04;display:grid;gap:6px;font-size:13px;line-height:1.45}
 .injnotes .injw{margin:0 4px 0 0}
@@ -820,10 +822,15 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
       var pc=Math.round((a.f-1)*100), lab=pc>=3?'<b class="pos">łatwy rywal</b>':pc<=-3?'<b class="neg">trudny rywal</b>':'<b>przeciętny rywal</b>';
       txt='<span>'+escH(teamName(a.opp))+(a.rank?' ('+a.rank+'. miejsce w traconych '+escH(K[key][1])+', poz. '+a.g+')':'')+' · '+lab+'</span><span class="mute">średnia '+mp.m.toFixed(1)+' → <b style="color:var(--text)">'+mp.mm.toFixed(1)+'</b> ('+(pc>=0?'+':'')+pc+'%)</span>';
     }
-    var tx=$('adjTxt'); if(tx){tx.innerHTML=txt; tx.classList.remove('fade'); void tx.offsetWidth; tx.classList.add('fade')}
+    var tx=$('adjTxt');
+    if(tx&&tx.dataset.h!==txt){
+      tx.dataset.h=txt; tx.innerHTML=txt;
+      if(renderAdj._anim){tx.classList.remove('fade'); void tx.offsetWidth; tx.classList.add('fade')}
+    }
+    renderAdj._anim=false;
   }
   document.addEventListener('change',function(e){
-    if(e.target&&e.target.id==='adjChk'){ADJ_ON=e.target.checked; try{localStorage.setItem('adjOn',ADJ_ON?'1':'0')}catch(x){} render(); if(typeof renderValue==='function') renderValue(); if(typeof renderSlip==='function') renderSlip()}
+    if(e.target&&e.target.id==='adjChk'){ADJ_ON=e.target.checked; renderAdj._anim=true; try{localStorage.setItem('adjOn',ADJ_ON?'1':'0')}catch(x){} render(); if(typeof renderValue==='function') renderValue(); if(typeof renderSlip==='function') renderSlip()}
   });
   /* ===== minuty i historia przeciw rywalowi ===== */
   function ddmm(iso){var a=String(iso||'').split('-'); return a.length===3?a[2]+'.'+a[1]:String(iso||'')}
@@ -1498,8 +1505,8 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
     el.className='box';
     el.innerHTML='<div class="stat"><div class="chead"><div class="trow"><span class="big" data-t></span><span class="pill" data-p></span></div><div class="cavg" data-h></div></div><div class="ring" data-r><span data-c></span></div></div>'+
       '<div class="chart"><div class="bars" data-b></div><div class="lbl" data-l></div></div>'+
-      '<div class="ctrl"><button data-d="-5">−5</button><button data-d="-1">−1</button><span class="line" data-v></span><button data-d="1">+1</button><button data-d="5">+5</button>'+
-      '<button data-o="1" aria-pressed="true">Powyżej</button><button data-o="0" aria-pressed="false">Poniżej</button>'+
+      '<div class="ctrl"><button data-d="-5">−5</button><button data-d="-1">−1</button><span class="line" data-v></span><button data-d="1">+1</button><button data-d="5">+5</button></div>'+
+      '<div class="modes cmodes" role="group" aria-label="Kierunek i kalkulator"><button type="button" data-o="1" aria-pressed="true">Powyżej</button><button type="button" data-o="0" aria-pressed="false">Poniżej</button>'+
       '<button type="button" class="addp" data-val title="Przenieś ten typ do kalkulatora value betów">+ Value</button></div>';
     var st={v:[],line:0,over:true,title:'',lo:0,hi:1,p:null,meta:null}, barEls=[], thrEl=null;
     /* słupki tworzone raz na zestaw danych (animacja wzrostu), potem tylko płynne zmiany – jak na karcie gracza */
