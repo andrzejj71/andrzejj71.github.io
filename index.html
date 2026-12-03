@@ -563,9 +563,10 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
 .top3{table-layout:fixed}
 .top3 th{text-align:center}
 .top3 th:first-child,.top3 td.tn{width:52px;text-align:left}
-.top3 td{text-align:center;vertical-align:middle;padding:8px 4px}
-.top3 .tpb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;text-align:center;padding:6px 4px;font-size:13px;line-height:1.25}
-.top3 .tpb .tpname{display:block;font-weight:600;overflow-wrap:anywhere}
+.top3 td{text-align:center;vertical-align:top;padding:8px 4px}
+.top3 td.tn{vertical-align:middle}
+.top3 .tpb{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;width:100%;text-align:center;padding:6px 4px;font-size:13px;line-height:1.25}
+.top3 .tpb .tpname{display:flex;align-items:center;justify-content:center;min-height:2.6em;font-weight:600;overflow-wrap:anywhere}
 .top3 .tpb .tpv{display:block;margin:0;font:800 20px "Barlow Condensed",sans-serif;color:var(--hit)}
 .mav.tp{width:52px;height:52px;font-size:15px;border-width:1.5px}
 @media (max-width:640px){
@@ -1053,7 +1054,19 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
     });
     box.innerHTML='<table class="top3"><thead><tr><th></th><th>Punkty</th><th>Zbiórki</th><th>Asysty</th></tr></thead><tbody>'+html+'</tbody></table>'+
       (notes.length?'<ul class="injnotes">'+notes.join('')+'</ul>':'');
+    alignTop3();
   }
+  /* w każdym wierszu Top 3 nazwiska dostają wysokość najdłuższego – zdjęcia, nazwiska i wartości stoją równo */
+  function alignTop3(){
+    var box=$('topBox'); if(!box) return;
+    box.querySelectorAll('tbody tr').forEach(function(tr){
+      var ns=tr.querySelectorAll('.tpname'); ns.forEach(function(n){n.style.minHeight=''});
+      var mx=0; ns.forEach(function(n){mx=Math.max(mx,n.offsetHeight)});
+      if(mx) ns.forEach(function(n){n.style.minHeight=mx+'px'});
+    });
+  }
+  window.addEventListener('resize',function(){clearTimeout(alignTop3._t); alignTop3._t=setTimeout(alignTop3,150)});
+  try{document.fonts&&document.fonts.ready.then(alignTop3)}catch(e){}
   $('topBox').addEventListener('click',function(e){var b=e.target.closest('.tpb'); if(b&&window.__openPlayer) window.__openPlayer(b.dataset.n,b.dataset.id,b.dataset.k)});
   function showTab(){}
   var UNITS={pts:'pkt',reb:'zb.',ast:'as.',tpm:'trójek',pr:'pkt+zb.',pa:'pkt+as.',ra:'zb.+as.',pra:'pkt+zb.+as.'};
@@ -1063,11 +1076,11 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
   function legChance(p,k,line,over){
     var mp=modelP(p,k,line,over); return mp?mp.p:null;
   }
-  function chanceOf(x){var p=findP(x.n), c=p?legChance(p,x.k,x.line,x.over):null; return c!==null?c:(typeof x.p==='number'?x.p:null)}
+  function chanceOf(x){if(x&&x.type==='team') return typeof x.p==='number'?x.p:null; var p=findP(x.n), c=p?legChance(p,x.k,x.line,x.over):null; return c!==null?c:(typeof x.p==='number'?x.p:null)}
   function parseOdds(v){var n=parseFloat(String(v==null?'':v).replace(',','.').replace(/[^\d.]/g,'')); return n>1?n:null}
   function money(v){return v.toFixed(2).replace('.',',')+' zł'}
   function pct(v){return (v>=0?'+':'')+(v*100).toFixed(1).replace('.',',')+'%'}
-  function typeTxt(x){return (K[x.k]?K[x.k][0]:x.k)+': '+(x.over?'powyżej ':'poniżej ')+Number(x.line).toFixed(1)+' '+(UNITS[x.k]||'')}
+  function typeTxt(x){if(x&&x.type==='team') return (x.label||'Punkty')+': '+(x.over?'powyżej ':'poniżej ')+Number(x.line).toFixed(1)+' pkt'; return (K[x.k]?K[x.k][0]:x.k)+': '+(x.over?'powyżej ':'poniżej ')+Number(x.line).toFixed(1)+' '+(UNITS[x.k]||'')}
   /* ocena value: EV = szansa × kurs − 1 */
   function verdict(p,odds){
     if(p==null||!odds) return {cls:'',txt:'Wpisz kurs',ev:null};
@@ -1081,11 +1094,12 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
   /* ===== Kalkulator Value Betów ===== */
   var vals2=[]; try{vals2=JSON.parse(localStorage.getItem('value1')||'[]')}catch(e){} if(!Array.isArray(vals2)) vals2=[];
   function saveVal(){try{localStorage.setItem('value1',JSON.stringify(vals2))}catch(e){}}
+  /* w kalkulatorze zostaje tylko ostatnio dodany typ – poprzedni znika automatycznie */
   function addValue(p,k,line,over){
     var it={n:p.n,team:p.team,k:k,line:line,over:over,p:legChance(p,k,line,over),odds:''};
-    var dup=vals2.filter(function(x){return sameLeg(x,it)})[0]; if(!dup) vals2.push(it);
-    saveVal(); renderValue(); return !dup;
+    vals2=[it]; saveVal(); renderValue(); return true;
   }
+  window.__addValueItem=function(it){vals2=[it]; saveVal(); renderValue(); return true};
   function valueRowInfo(x){
     var c=chanceOf(x), o=parseOdds(x.odds), v=verdict(c,o);
     var fair=c?(100/c):null, h='';
@@ -1106,7 +1120,7 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
         '<div class="vmeta"><span class="vt"></span><span>Szansa <b class="vc"></b></span><span class="mute">kurs sprawiedliwy <b class="vf"></b></span></div>'+
         '<div class="vinp"><label><span class="sr">Kurs bukmachera</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="Kurs, np. 1.85" class="vodds"></label><button type="button" class="addp" data-act="slip">+ Kupon</button></div>'+
         '<div class="vres" aria-live="polite"></div>';
-      d.querySelector('b').textContent=x.n; d.querySelector('small').textContent=teamName(x.team);
+      d.querySelector('b').textContent=x.n; d.querySelector('small').textContent=x.sub||teamName(x.team);
       d.querySelector('.vt').textContent=typeTxt(x);
       d.querySelector('.vc').textContent=inf.c==null?'–':inf.c+'%';
       d.querySelector('.vf').textContent=inf.fair?inf.fair.toFixed(2):'–';
@@ -1127,6 +1141,7 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
       if(b.dataset.act==='del'){vals2.splice(i,1); saveVal(); renderValue(); return}
       if(!parseOdds(x.odds)){var inp=row.querySelector('.vodds'); if(inp){inp.focus(); inp.classList.add('need'); setTimeout(function(){inp.classList.remove('need')},1200)} return}
       var leg={n:x.n,team:x.team,k:x.k,line:x.line,over:x.over,p:chanceOf(x),odds:parseOdds(x.odds)};
+      if(x.type==='team'){leg.type='team'; leg.label=x.label; leg.sub=x.sub}
       var ex=slip2.filter(function(s){return sameLeg(s,leg)})[0]; if(ex) ex.odds=leg.odds; else slip2.push(leg);
       saveSlip(); renderSlip(); b.textContent='Dodano ✓'; setTimeout(function(){b.textContent='+ Kupon'},1200);
     });
@@ -1144,7 +1159,7 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
       var pr=chanceOf(x);
       var tr=document.createElement('tr');
       tr.innerHTML='<td><b></b><br><small class="mute"></small></td><td class="ttyp"></td><td class="tpp"></td><td><input type="text" inputmode="decimal" class="sodds" aria-label="Kurs"></td><td><button type="button" class="x" title="Usuń">×</button></td>';
-      tr.querySelector('b').textContent=x.n; tr.querySelector('small').textContent=x.team||'';
+      tr.querySelector('b').textContent=x.n; tr.querySelector('small').textContent=x.sub||x.team||'';
       tr.children[1].textContent=typeTxt(x);
       var c=tr.children[2]; c.textContent=pr===null?'–':pr+'%'; if(pr!==null) c.style.color=pr>=55?'var(--hit)':pr<45?'var(--miss)':'var(--text)';
       var oi=tr.querySelector('.sodds'); oi.value=x.odds?String(x.odds):''; oi.dataset.i=i; oi.placeholder='kurs';
@@ -1182,7 +1197,7 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
       body.addEventListener('input',function(e){var t=e.target.closest('.sodds'); if(!t) return; var x=slip2[+t.dataset.i]; if(!x) return; x.odds=parseOdds(t.value)||t.value; saveSlip(); renderSlipSum()});
     }
     var ab=$('addValue');
-    if(ab) ab.onclick=function(){var nw=addValue(pl,key,line,over); var b=this; b.textContent=nw?'Dodano ✓':'Już jest'; setTimeout(function(){b.textContent='+ Value'},1200)};
+    if(ab) ab.onclick=function(){var nw=addValue(pl,key,line,over); var b=this; b.textContent='Dodano ✓'; setTimeout(function(){b.textContent='+ Value'},1200)};
     var sc=$('slClear'); if(sc) sc.onclick=function(){slip2=[]; saveSlip(); renderSlip()};
   })();
   renderSlip(); renderValue();
@@ -1484,8 +1499,9 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
     el.innerHTML='<div class="stat"><div class="chead"><div class="trow"><span class="big" data-t></span><span class="pill" data-p></span></div><div class="cavg" data-h></div></div><div class="ring" data-r><span data-c></span></div></div>'+
       '<div class="chart"><div class="bars" data-b></div><div class="lbl" data-l></div></div>'+
       '<div class="ctrl"><button data-d="-5">−5</button><button data-d="-1">−1</button><span class="line" data-v></span><button data-d="1">+1</button><button data-d="5">+5</button>'+
-      '<button data-o="1" aria-pressed="true">Powyżej</button><button data-o="0" aria-pressed="false">Poniżej</button></div>';
-    var st={v:[],line:0,over:true,title:'',lo:0,hi:1}, barEls=[], thrEl=null;
+      '<button data-o="1" aria-pressed="true">Powyżej</button><button data-o="0" aria-pressed="false">Poniżej</button>'+
+      '<button type="button" class="addp" data-val title="Przenieś ten typ do kalkulatora value betów">+ Value</button></div>';
+    var st={v:[],line:0,over:true,title:'',lo:0,hi:1,p:null,meta:null}, barEls=[], thrEl=null;
     /* słupki tworzone raz na zestaw danych (animacja wzrostu), potem tylko płynne zmiany – jak na karcie gracza */
     function build(){
       var bx=$('[data-b]',el); if(!bx) return;
@@ -1501,7 +1517,7 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
         b.classList.toggle('miss',!ok); b.setAttribute('data-tip',(st.tips&&st.tips[ix])||('Mecz '+(ix+1)+': '+x));
         b.querySelector('span').textContent=x; b.querySelector('i').style.height=((x-lo)/(hi-lo)*85)+'%'});
       if(thrEl) thrEl.style.bottom=Math.max(0,Math.min(150,(st.line-lo)/(hi-lo)*127.5))+'px';
-      var pOver=1-cdf((st.line-m)/sd), p=Math.round((st.over?pOver:1-pOver)*100);
+      var pOver=1-cdf((st.line-m)/sd), p=Math.round((st.over?pOver:1-pOver)*100); st.p=p;
       $('[data-c]',el).innerHTML=p+'%<small>szansa</small>';
       $('[data-r]',el).style.setProperty('--rc',st.over?'var(--hit)':'var(--miss)'); $('[data-r]',el).style.setProperty('--p',p);
       $('[data-v]',el).textContent=st.line.toFixed(1);
@@ -1513,7 +1529,13 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
     }
     el.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){st.line=Math.max(0.5,st.line+Number(b.dataset.d));render()}});
     el.querySelectorAll('[data-o]').forEach(function(b){b.onclick=function(){st.over=b.dataset.o==='1';render()}});
-    return {set:function(title,v,all,tips){st.title=title;st.v=v||[];st.all=all||null;st.tips=tips||null;st.line=Math.round(mean(st.v))+0.5;build();render()}};
+    var vb=$('[data-val]',el);
+    if(vb) vb.onclick=function(){
+      var m=st.meta; if(!m||!window.__addValueItem) return;
+      window.__addValueItem({type:'team',n:m.n,sub:m.sub,k:m.k,label:m.label,team:m.team||'',line:st.line,over:st.over,p:st.p,odds:''});
+      vb.textContent='Dodano ✓'; setTimeout(function(){vb.textContent='+ Value'},1200);
+    };
+    return {set:function(title,v,all,tips,meta){st.title=title;st.v=v||[];st.all=all||null;st.tips=tips||null;st.meta=meta||null;st.line=Math.round(mean(st.v))+0.5;build();render()}};
   }
   var c1=Chart($('#c1')), c2=Chart($('#c2'));
 
@@ -1635,7 +1657,8 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
   var side1=0;
   function drawTotal(){
     var a=ta.value, b=tb.value, k=side1?b:a, tm=T[k]; if(!tm) return;
-    c1.set('Suma punktów meczu ('+k+')',tm.p.map(function(x,i){return x+tm.o[i]}),(tm.pa&&tm.oa)?tm.pa.map(function(x,i){return x+tm.oa[i]}):null,tm.p.map(function(x,i){return (i+1)+'. mecz: '+x+' + '+tm.o[i]+' = '+(x+tm.o[i])}));
+    c1.set('Suma punktów meczu ('+k+')',tm.p.map(function(x,i){return x+tm.o[i]}),(tm.pa&&tm.oa)?tm.pa.map(function(x,i){return x+tm.oa[i]}):null,tm.p.map(function(x,i){return (i+1)+'. mecz: '+x+' + '+tm.o[i]+' = '+(x+tm.o[i])}),
+      {n:a+' – '+b,sub:'suma meczu · forma z meczów '+k,k:'gtot_'+k,label:'Suma punktów meczu',team:k});
     $('#sw1').innerHTML='<button type="button" data-s="0" aria-pressed="'+(!side1)+'">Mecze '+a+'</button><button type="button" data-s="1" aria-pressed="'+(!!side1)+'">Mecze '+b+'</button>';
   }
   $('#sw1').onclick=function(e){var bt=e.target.closest('button'); if(!bt) return; side1=Number(bt.dataset.s); drawTotal()};
@@ -1643,7 +1666,8 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
   function drawTeam(){
     var a=ta.value, b=tb.value, k=side?b:a, tm=T[k]; if(!tm) return;
     $('#h2team').textContent='Punkty drużyny: '+tm.n;
-    c2.set(k+' – punkty',tm.p,tm.pa||null,tm.p.map(function(x,i){return (i+1)+'. mecz: '+x+' pkt (rywal '+tm.o[i]+')'}));
+    c2.set(k+' – punkty',tm.p,tm.pa||null,tm.p.map(function(x,i){return (i+1)+'. mecz: '+x+' pkt (rywal '+tm.o[i]+')'}),
+      {n:tm.n||k,sub:'punkty drużyny · rywal '+(k===a?b:a),k:'tpts_'+k,label:'Punkty '+k,team:k});
     $('#sw').innerHTML='<button type="button" data-s="0" aria-pressed="'+(!side)+'">'+a+'</button><button type="button" data-s="1" aria-pressed="'+(!!side)+'">'+b+'</button>';
   }
   $('#sw').onclick=function(e){var bt=e.target.closest('button'); if(!bt) return; side=Number(bt.dataset.s); drawTeam()};
