@@ -1127,7 +1127,6 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
     if(v.ev!==null){
       var net=c/100*o*(1-TAX)-1;
       h+='<span>EV <b class="'+(v.ev>=0?'pos':'neg')+'">'+pct(v.ev)+'</b></span><span class="mute">po podatku 12%: '+pct(net)+'</span>';
-      h+='<span class="mute">Bukmacher daje '+(100/o).toFixed(1).replace('.',',')+'%, model '+c+'%</span>';
     }
     return {html:h,fair:fair,c:c,o:o};
   }
@@ -1207,6 +1206,7 @@ h1#pname{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-
         '<div><span>Czysty zysk</span><span class="'+(win-stake>=0?'pos':'neg')+'">'+money(win-stake)+'</span></div>'+
         '</div>';
       if(ev!==null) h+='<div class="mute">Łączna szansa wg modelu: <b style="color:var(--text)">'+(prob*100).toFixed(1).replace('.',',')+'%</b> · Value kuponu po podatku: <b class="'+(ev>=0?'pos':'neg')+'">'+pct(ev)+'</b></div>';
+      h+='<div class="mute">Szansa wg bukmachera: <b style="color:var(--text)">'+(100/odds).toFixed(1).replace('.',',')+'%</b></div>';
     }
     box.innerHTML=h;
   }
