@@ -16,7 +16,7 @@ import sys
 import time
 import unicodedata
 from collections import defaultdict
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
@@ -55,12 +55,34 @@ def norm(text):
     return re.sub(r"[^a-z ]", "", plain.lower()).strip()
 
 
+def _nth_sunday(year, month, n):
+    """Data n-tej niedzieli miesiąca (1 = pierwsza)."""
+    d = datetime(year, month, 1)
+    d += timedelta(days=(6 - d.weekday()) % 7)
+    return d + timedelta(weeks=n - 1)
+
+
+def et_offset_hours(d_utc):
+    """Przesunięcie czasu wschodniego USA względem UTC: −4 h w czasie letnim, −5 h w zimowym.
+    Reguła USA: od 2. niedzieli marca 2:00 (7:00 UTC) do 1. niedzieli listopada 2:00 (6:00 UTC).
+    Liczone ręcznie, żeby nie wymagać pakietu tzdata (na Windows zoneinfo bez niego nie działa)."""
+    naive = d_utc.replace(tzinfo=None)
+    start = _nth_sunday(naive.year, 3, 2) + timedelta(hours=7)
+    end = _nth_sunday(naive.year, 11, 1) + timedelta(hours=6)
+    return -4 if start <= naive < end else -5
+
+
 def et_date(ts):
+    """Data meczu w czasie wschodnim USA (ET), z uwzględnieniem czasu letniego."""
+    if len(str(ts)) <= 10:          # sama data bez godziny – nic do przeliczania
+        return str(ts)[:10]
     try:
-        d = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+        d = datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
     except Exception:
-        return ts[:10]
-    return (d - timedelta(hours=5)).strftime("%Y-%m-%d")
+        return str(ts)[:10]
+    if d.tzinfo is not None:
+        d = d.astimezone(timezone.utc)
+    return (d + timedelta(hours=et_offset_hours(d))).strftime("%Y-%m-%d")
 
 
 def season_year(now=None):
@@ -173,18 +195,42 @@ def ingest(events, year, store):
     return new
 
 
+def athlete_id(ath):
+    """Id gracza z obiektu ESPN: pole id albo adres w linkach (…/id/3032977/…)."""
+    if ath.get("id"):
+        return str(ath["id"])
+    for ln in ath.get("links") or []:
+        m = re.search(r"/id/(\d+)", str(ln.get("href", "")))
+        if m:
+            return m.group(1)
+    return ""
+
+
 def fetch_injuries():
+    """Zwraca (po nazwisku, po id). Strona szuka najpierw po id, bo nazwiska mogą się powtarzać."""
     d = get(f"{SITE}/injuries") or {}
-    out = {}
+    by_name, by_id, seen = {}, {}, defaultdict(int)
     for team in d.get("injuries", []):
         for it in team.get("injuries", []):
-            name = (it.get("athlete") or {}).get("displayName") or ""
+            ath = it.get("athlete") or {}
+            name = ath.get("displayName") or ""
             if not name:
                 continue
             det = it.get("details") or {}
-            out[norm(name)] = {"s": it.get("status", ""), "r": str(det.get("returnDate") or "")[:10],
-                               "d": det.get("type") or det.get("detail") or "", "t": team.get("displayName", "")}
-    return out
+            entry = {"s": it.get("status", ""), "r": str(det.get("returnDate") or "")[:10],
+                     "d": det.get("type") or det.get("detail") or "", "t": team.get("displayName", "")}
+            pid = athlete_id(ath)
+            if pid:
+                entry["id"] = pid
+                by_id[pid] = entry
+            key = norm(name)
+            seen[key] += 1
+            by_name[key] = entry
+    # dwa różne osoby o tym samym nazwisku: wpis po nazwisku byłby mylący – zostaje tylko w by_id
+    for key, n in seen.items():
+        if n > 1:
+            by_name.pop(key, None)
+    return by_name, by_id
 
 
 # ---------------- obliczenia ----------------
@@ -286,7 +332,7 @@ def nba_extra(year):
     return {"q": quarters_pct, "top": top}
 
 
-def build(teams, events, store, year, injuries, extra=None):
+def build(teams, events, store, year, injuries, extra=None, injuries_id=None):
     by_ab = {t["ab"]: t for t in teams.values()}
     done = sorted((e for e in events.values() if e["season"] == year and e["done"]), key=lambda e: e["ts"])
     upcoming = sorted((e for e in events.values() if e["season"] == year and not e["done"]), key=lambda e: e["ts"])
@@ -324,8 +370,8 @@ def build(teams, events, store, year, injuries, extra=None):
             v = [r[key] for r in recent]
             stats[key] = [int(mean(v)) + 0.5, max(max(v) + 2, 6), v]
         grp = GROUP.get(last["pos"], "F")
-        # pełny log sezonu: [data ET, rywal (@ = wyjazd), pkt, zb., as., trójki, minuty]
-        lg = [[et_date(r["ts"]), ("" if r["home"] else "@") + r["opp"], r["pts"], r["reb"], r["ast"], r["tpm"], round(r["min"])]
+        # pełny log sezonu: [data ET, rywal (@ = wyjazd), pkt, zb., as., trójki, minuty, drużyna gracza w tym meczu]
+        lg = [[et_date(r["ts"]), ("" if r["home"] else "@") + r["opp"], r["pts"], r["reb"], r["ast"], r["tpm"], round(r["min"]), r["t"]]
               for r in rows if r.get("min", 0) > 0]
         players.append({"id": pid, "n": last["n"], "ini": "".join(w[0] for w in last["n"].split()[:2]).upper(),
                         "team": last["t"], "pos": grp, "opp": None, "time": "", "home": False, "real": "espn.com",
@@ -413,7 +459,19 @@ def build(teams, events, store, year, injuries, extra=None):
 
     return {"players": players,
             "teams": [{"team": ab, "w": r[0], "l": r[1], "pct": round(r[0] / max(1, sum(r)) * 100, 1)} for ab, r in rec.items()],
-            "dvp": dvp, "dvpx": dvpx, "detail": {"teams": detail, "h2h": h2h}, "injuries": injuries}
+            "dvp": dvp, "dvpx": dvpx, "detail": {"teams": detail, "h2h": h2h}, "injuries": injuries,
+            "injuries_id": injuries_id or {}}
+
+
+def split_logs(data):
+    """Log sezonu idzie do osobnego pliku players_log.json (strona wczytuje go dopiero, gdy jest potrzebny),
+    żeby nba_data.json nie rósł z każdym meczem sezonu."""
+    logs = {}
+    for p in data["players"]:
+        lg = p.pop("lg", None)
+        if lg:
+            logs[p["id"]] = lg
+    return logs
 
 
 def download_images(data, teams):
@@ -469,7 +527,10 @@ def main():
             extra_path.write_text(json.dumps(extra_new, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
             print("Dane z nba.com (nba_api) zapisane w data/nba_extra.json.")
     extra = json.loads(extra_path.read_text(encoding="utf-8")) if extra_path.exists() else None
-    data = build(teams, events, store, year, fetch_injuries(), extra)
+    inj_name, inj_id = fetch_injuries()
+    data = build(teams, events, store, year, inj_name, extra, inj_id)
+    logs = split_logs(data)
+    (HERE / "players_log.json").write_text(json.dumps(logs, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (HERE / "nba_data.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Zapisano nba_data.json: graczy {len(data['players'])}, drużyn {len(data['detail']['teams'])}, kontuzji {len(data['injuries'])}")
     if args.images:
