@@ -24,11 +24,15 @@ jobs:
           python-version: "3.12"
       - name: Zainstaluj zależności
         run: pip install requests
+      - name: Testy (skrypt i obliczenia strony)
+        run: |
+          python -m unittest discover tests
+          node tests/test_core.js
       - name: Zaktualizuj dane i pobierz zdjęcia
         run: python espn_update.py --images
       - name: Zapisz dane i zdjęcia w repozytorium
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A nba_data.json data img
+          git add -A nba_data.json players_log.json data img
           git diff --cached --quiet || (git commit -m "Aktualizacja danych NBA i zdjęć" && git push)
