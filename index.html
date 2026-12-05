@@ -205,7 +205,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 /* etykieta linii (POWYŻEJ 28.5) */
 .pill{
   --pc:var(--hit);
-  padding:3px 10px 2px; color:var(--pc); border:1.5px solid var(--pc); border-radius:var(--r-sm);
+  padding:2.5px 10px; color:var(--pc); border:1.5px solid var(--pc); border-radius:var(--r-sm);
   background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 24%,transparent),color-mix(in srgb,var(--pc) 6%,transparent));
   box-shadow:0 4px 14px -8px var(--pc); font:800 18px/1.15 var(--f-num); letter-spacing:.02em;
 }
@@ -232,15 +232,16 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     radial-gradient(70% 140% at 100% 50%,color-mix(in srgb,var(--rc) 22%,transparent),transparent 70%),
     linear-gradient(100deg,#ffffff0a,#ffffff02 55%);
 }
-.stat .big{padding-top:.06em}           /* wąska czcionka ma wysoki górny margines – wyrównanie optyczne do etykiety */
+/* tytuł ma miejsce na ogonki liter (y, j, ę) – przy line-height:1 i overflow:hidden były ucinane */
+.stat .big{padding:.04em 0 .1em}
 .stat.swrap{flex-wrap:wrap}
 .stat .big{
   flex:0 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
-  font-family:var(--f-num); font-size:40px; font-weight:800; line-height:1; letter-spacing:.005em; color:var(--gold);
+  font-family:var(--f-num); font-size:40px; font-weight:800; line-height:1.05; letter-spacing:.005em; color:var(--gold);
 }
 .stat.swrap .big{overflow:visible}
 .stat .pill,.stat .ring{flex:0 0 auto}
-.stat .pill{white-space:nowrap}
+.stat .pill{white-space:nowrap;margin-bottom:-.05em}
 
 /* wykres słupkowy */
 .chart{position:relative;height:190px;padding-top:6px}
