@@ -422,8 +422,9 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 #p2 h2{margin:22px 0 8px;font-family:var(--f-ui);font-size:18px;font-weight:700;letter-spacing:-.015em;color:var(--text)}
 /* nagłówek składu: „Przewidywany skład – ” spokojnie, nazwa drużyny pogrubiona */
 #la,#lb{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px}
-.lh-pre{font-weight:600;color:var(--mute)}
-.lh-team{font-weight:800;color:var(--text)}
+#p2 #la,#p2 #lb{font-size:23px;line-height:1.2;letter-spacing:-.02em}
+#p2 #la{margin-top:-4px}                    /* pierwszy nagłówek tuż pod górną krawędzią karty */
+.lh-pre,.lh-team{font-weight:800;color:var(--text)}
 .lh-chip{align-self:center;padding:2px 9px;font:700 12px var(--f-ui);letter-spacing:.01em;color:#fff;background:var(--violet-fill);border-radius:var(--r-pill);box-shadow:0 0 14px -4px var(--violet)}
 #p2 .sugh{line-height:normal}
 
@@ -865,6 +866,8 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 
   /* sekcja drużyn */
   #p2 h2{margin:18px 0 8px}
+  #p2 #la,#p2 #lb{font-size:20px}
+  #p2 #la{margin-top:-2px}
   #p2 .box{padding:10px}
   #p2 .lbl{gap:5px;font-size:10px}
   #p2 .sels{gap:8px}
@@ -1056,7 +1059,6 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 <section class="card" id="cmpCard"><h2 class="sugh">Porównanie drużyn</h2><small class="mute">Radar: atak i obrona jako miejsce wśród drużyn w danych, forma z ostatnich meczów, winrate sezonu i odpoczynek.</small><div id="cmpBox"></div></section>
 </div>
 <div class="col"><section class="card" id="cardLineups">
-
   <h2 id="la">Przewidywany skład</h2>
   <div class="box" id="lineA"></div>
   <h2 id="lb">Przewidywany skład</h2>
@@ -2265,10 +2267,21 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
       if(pr>=0.50&&pr<=0.74&&(!best||pr>best.pr)) best={L:L,pr:pr}}
     return best;
   }
+  /* oczekiwane punkty obu drużyn: atak vs obrona rywala, gospodarz +1,5, brak ważnych graczy */
+  function expPts(a,b){
+    var A=T[a], B=T[b], c=ctx(a,b);
+    var ha=c.homeA===true?1.5:c.homeA===false?-1.5:0, oa=Math.min(2,c.A.out.length), ob=Math.min(2,c.B.out.length);
+    return {A:(mean(A.p)+mean(B.o))/2+ha-2.5*oa+ob, B:(mean(B.p)+mean(A.o))/2-ha-2.5*ob+oa};
+  }
+  /* szansa na wygraną drużyny a: różnica punktów ~ rozkład normalny (odchylenie 11–16 pkt, jak w NBA) */
+  function winProb(a,b){
+    if(!ctx(a,b)) return null;
+    var ex=expPts(a,b), sA=sdOf(T[a].p), sB=sdOf(T[b].p), sd=Math.min(16,Math.max(11,Math.sqrt(sA*sA+sB*sB)));
+    var p=cdf((ex.A-ex.B)/sd); return Math.min(.97,Math.max(.03,p));
+  }
   function fillPicks(){
     var a=ta.value, b=tb.value, A=T[a], B=T[b], body=$('#tpBody'), c=ctx(a,b); if(!c||!body) return;
-    var ha=c.homeA===true?1.5:c.homeA===false?-1.5:0, oa=Math.min(2,c.A.out.length), ob=Math.min(2,c.B.out.length);
-    var expA=(mean(A.p)+mean(B.o))/2+ha-2.5*oa+ob, expB=(mean(B.p)+mean(A.o))/2-ha-2.5*ob+oa;
+    var ex=expPts(a,b), expA=ex.A, expB=ex.B;
     var sA=sdOf(A.p), sB=sdOf(B.p);
     var rows=[['Suma meczu',expA+expB,Math.sqrt(sA*sA+sB*sB)],['Punkty '+a,expA,sA],['Punkty '+b,expB,sB]].map(function(r){return {t:r[0],e:r[1],b:bestLine(r[1],r[2])}});
     rows.sort(function(x,y){return (y.b?y.b.pr:-1)-(x.b?x.b.pr:-1)});
@@ -2403,11 +2416,13 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
         '<div class="dbar" role="cell"><span class="dlab">'+label+(hint?'<small>'+hint+'</small>':'')+'</span><span class="dtrack"><i class="da" style="width:'+wa.toFixed(1)+'%"></i></span><span class="dtrack r"><i class="db" style="width:'+wb.toFixed(1)+'%"></i></span></div>'+
         '<b class="dv b'+(win===2?' win':'')+'" role="cell">'+txt(vb)+'</b></div>';
     }
-    var f1=function(v){return v.toFixed(1)}, pc=function(v){return Math.round(v*100)+'%'};
+    var f1=function(v){return v.toFixed(1)}, pc=function(v){return Math.round(v*100)+'%'}, wp=winProb(a,b);
+    if(wp!==null){var ra=Math.round(wp*100); wp=ra/100}   /* zaokrąglone, żeby obie strony dawały 100% */
     box.style.setProperty('--ca',ca); box.style.setProperty('--cb',cb);
     box.innerHTML='<div class="cmpgrid"><div class="cmpradar">'+svg+'</div><div class="cmpside">'+
       '<div class="cmphead"><span class="ch a">'+LG(a)+'<b>'+eh((T[a]&&T[a].n)||a)+'</b></span><span class="cvs" aria-hidden="true">vs</span><span class="ch b"><b>'+eh((T[b]&&T[b].n)||b)+'</b>'+LG(b)+'</span></div>'+
       '<div class="duels" role="table" aria-label="Porównanie drużyn">'+
+      (wp!==null?duel('Szansa na wygraną',wp,1-wp,pc,false,'model: atak, obrona, dom/wyjazd, kontuzje'):'')+
       duel('Atak',A.off,B.off,f1,false,'pkt zdobyte / mecz')+
       duel('Obrona',A.def,B.def,f1,true,'pkt stracone / mecz, mniej = lepiej')+
       duel('Forma',A.form,B.form,pc,false,'wygrane w ostatnich meczach')+
