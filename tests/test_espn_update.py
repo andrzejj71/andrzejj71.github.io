@@ -28,7 +28,20 @@ class EtDate(unittest.TestCase):
         self.assertEqual(E.et_date("2026-12-03"), "2026-12-03")
 
 
-class Injuries(unittest.TestCase):
+class PodmianaGet(unittest.TestCase):
+    """Bazowa klasa: testy podmieniają E.get i przywracają je po sobie."""
+    def setUp(self):
+        self._get = E.get
+
+    def tearDown(self):
+        E.get = self._get
+
+
+class Injuries(PodmianaGet):
+    def test_awaria_espn_to_none(self):
+        E.get = lambda *a, **k: None
+        self.assertEqual(E.fetch_injuries(), (None, None))
+
     def test_id_z_linku(self):
         self.assertEqual(E.athlete_id({"links": [{"href": "https://www.espn.com/nba/player/_/id/3032977/giannis"}]}), "3032977")
         self.assertEqual(E.athlete_id({"id": 42}), "42")
@@ -54,6 +67,44 @@ def _store():
     return {"1": g("2026-11-01T00:00Z", 110, 100, 20, 15), "2": g("2026-11-05T00:00Z", 99, 105, 24, 19)}
 
 
+class Events(PodmianaGet):
+    def setUp(self):
+        super().setUp()
+        self._here = E.HERE
+        import tempfile
+        self.tmp = tempfile.TemporaryDirectory()
+        E.HERE = Path(self.tmp.name)
+
+    def tearDown(self):
+        super().tearDown()
+        E.HERE = self._here
+        self.tmp.cleanup()
+
+    def teams(self, n):
+        return {str(i): {} for i in range(n)}
+
+    def test_awaria_terminarzy_przerywa(self):
+        E.get = lambda url, params=None, tries=3: None
+        with self.assertRaises(E.EspnDown):
+            E.load_events(self.teams(30), 2027)
+
+    def test_niepelny_stary_sezon_nie_trafia_do_cache(self):
+        ev = {"id": "9", "date": "2026-01-01T00:00Z", "competitions": [{"status": {"type": {"completed": True}}, "competitors": [
+            {"homeAway": "home", "team": {"abbreviation": "AAA"}, "score": "100"}, {"homeAway": "away", "team": {"abbreviation": "BBB"}, "score": "90"}]}]}
+        calls = {"n": 0}
+
+        def fake(url, params=None, tries=3):
+            calls["n"] += 1
+            if params and params.get("season") == 2026 and url.endswith("/teams/1/schedule"):
+                return None              # jedna drużyna z zeszłego sezonu się nie pobrała
+            return {"events": [ev]}
+        E.get = fake
+        E.load_events(self.teams(3), 2027)
+        cache = E.read_json(E.HERE / "data" / "old_events.json")
+        self.assertNotIn("2026", cache)      # niepełny sezon – nie zapamiętujemy
+        self.assertIn("2025", cache)         # pełny – zapamiętany
+
+
 class Build(unittest.TestCase):
     def setUp(self):
         self.store = _store()
@@ -67,6 +118,19 @@ class Build(unittest.TestCase):
         self.assertEqual(len(logs["10"]), 2)
         self.assertEqual(logs["10"][0][7], "AAA")          # drużyna gracza w meczu
         self.assertEqual(data["injuries_id"]["10"]["s"], "Out")
+
+    def test_h2h_data_w_czasie_et(self):
+        # 01:50 UTC 21.10 = 21:50 ET 20.10 – w H2H ma być 20.10
+        self.store["1"]["ts"] = "2026-10-21T01:50Z"
+        self.events["1"]["ts"] = "2026-10-21T01:50Z"
+        data = E.build(self.teams, self.events, self.store, 2027, {}, None)
+        self.assertIn("20.10.2026", [g[0] for g in data["detail"]["h2h"]["AAA-BBB"]])
+
+    def test_mecze_starego_sezonu_nie_licza_sie(self):
+        self.events["1"]["season"] = 2026
+        data = E.build(self.teams, self.events, self.store, 2027, {}, None)
+        alfa = next(p for p in data["players"] if p["id"] == "10")
+        self.assertEqual(alfa["s"]["pts"][2], [24])   # tylko mecz z bieżącego sezonu
 
     def test_dvpx_srednia_ligi_rowna_1(self):
         data = E.build(self.teams, self.events, self.store, 2027, {}, None)
