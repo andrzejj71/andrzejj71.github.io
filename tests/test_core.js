@@ -34,9 +34,13 @@ t('model: korekta za rywala podnosi szansę', () => {
   assert.ok(C.countModel(v, 22.5, 1.1).pOver > C.countModel(v, 22.5, 1).pOver);
 });
 t('ocena value z niepewnością i małą próbą', () => {
-  assert.strictEqual(C.verdict(60, 56, 2.0, 10).txt, 'Value ✓');      // EV dolne 12%
-  assert.strictEqual(C.verdict(55, 48, 2.0, 10).txt, 'Słabe value');  // EV 10%, ale dolne −4%
+  // werdykt liczony PO PODATKU 12% (realny kurs 2,00 × 0,88 = 1,76)
+  assert.strictEqual(C.verdict(65, 62, 2.0, 10).txt, 'Value ✓');      // EV dolne po podatku +9,1%
+  assert.strictEqual(C.verdict(60, 56, 2.0, 10).txt, 'Słabe value');  // EV +5,6%, ale dolne −1,4%
+  assert.strictEqual(C.verdict(60, 56, 1.9, 10).txt, 'Słabe value');  // przed podatkiem byłoby „Value ✓”
+  assert.strictEqual(C.verdict(55, 48, 2.0, 10).txt, 'Brak value');   // przed podatkiem +10%, po −3,2%
   assert.strictEqual(C.verdict(40, 35, 2.0, 10).txt, 'Brak value');
+  assert.ok(Math.abs(C.verdict(60, 56, 2.0, 10).ev - (0.6 * 2 * 0.88 - 1)) < 1e-9);
   assert.ok(/Za mało/.test(C.verdict(80, 75, 2.0, 3).txt));
   assert.strictEqual(C.verdict(60, 56, null, 10).txt, 'Wpisz kurs');
 });
