@@ -27,6 +27,9 @@ HEADERS = {"User-Agent": "Mozilla/5.0"}
 
 # ---- USTAWIENIA ----
 ALWAYS_INCLUDE = ["Ausar Thompson"]   # gracze dodawani zawsze (jeśli zagrali), nawet bez trafionej trójki
+MAX_SCHEDULE_FAILS = 2   # ile terminarzy drużyn może się nie pobrać; więcej = nie zapisujemy danych (awaria ESPN)
+IMG_PLAYER_W = 280   # szerokość zapisywanych zdjęć graczy (strona pokazuje je najwyżej w 140 px)
+IMG_LOGO_W = 200     # szerokość zapisywanych logo drużyn
 LAST_N = 10          # ile ostatnich meczów na wykresach
 LAST_LINEUP = 12     # z ilu ostatnich meczów liczymy starty i minuty
 MIN_EACH = 1         # minimalna suma sezonowa punktów, zbiórek i asyst
@@ -86,12 +89,36 @@ def et_date(ts):
 
 
 def season_year(now=None):
-    now = now or datetime.utcnow()
+    now = now or datetime.now(timezone.utc)
     return now.year + 1 if now.month >= 10 else now.year
 
 
 def mean(v):
     return sum(v) / len(v) if v else 0.0
+
+
+def write_json(path, obj):
+    """Zapis atomowy: najpierw plik tymczasowy, potem podmiana – przerwany zapis nie zostawi uciętego JSON-a."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    tmp.replace(path)
+
+
+def read_json(path, default=None):
+    path = Path(path)
+    if not path.exists():
+        return default
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (ValueError, OSError):
+        return default
+
+
+def et_ddmmyyyy(ts):
+    d = et_date(ts)
+    return f"{d[8:10]}.{d[5:7]}.{d[:4]}"
 
 
 # ---------------- pobieranie ----------------
@@ -126,27 +153,39 @@ def parse_event(e, year):
             "done": bool(status.get("completed")) and sides["home"]["score"] is not None, "season": year}
 
 
+class EspnDown(Exception):
+    """ESPN nie oddał kompletu danych – lepiej nie zapisywać niczego niż zapisać dane niepełne."""
+
+
 def load_events(teams, year):
+    """Zwraca wszystkie mecze z 3 sezonów. Zakończone sezony są zapamiętywane w data/old_events.json,
+    ale tylko wtedy, gdy udało się pobrać terminarze WSZYSTKICH drużyn (inaczej H2H miałoby dziury na zawsze)."""
     events = {}
     cache = HERE / "data" / "old_events.json"
-    old = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else {}
+    old = read_json(cache, {}) or {}
     for yr in (year, year - 1, year - 2):
         if yr != year and str(yr) in old:
             for ev in old[str(yr)]:
                 events[ev["id"]] = ev
             continue
-        got = []
+        got, fails = [], 0
         for tid in teams:
-            d = get(f"{SITE}/teams/{tid}/schedule", {"season": yr, "seasontype": 2}) or {}
+            d = get(f"{SITE}/teams/{tid}/schedule", {"season": yr, "seasontype": 2})
+            if d is None:
+                fails += 1
+                continue
             for e in d.get("events", []):
                 ev = parse_event(e, yr)
                 if ev:
                     events[ev["id"]] = ev
                     got.append(ev)
-        if yr != year and got:
+        if yr == year and fails > MAX_SCHEDULE_FAILS:
+            raise EspnDown(f"nie pobrano terminarza {fails} z {len(teams)} drużyn")
+        if fails:
+            print(f"Sezon {yr}: brak terminarza {fails} drużyn.")
+        if yr != year and got and fails == 0:
             old[str(yr)] = list({ev["id"]: ev for ev in got}.values())
-    cache.parent.mkdir(exist_ok=True)
-    cache.write_text(json.dumps(old, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    write_json(cache, old)
     return events
 
 
@@ -208,7 +247,9 @@ def athlete_id(ath):
 
 def fetch_injuries():
     """Zwraca (po nazwisku, po id). Strona szuka najpierw po id, bo nazwiska mogą się powtarzać."""
-    d = get(f"{SITE}/injuries") or {}
+    d = get(f"{SITE}/injuries")
+    if d is None or not isinstance(d.get("injuries"), list):
+        return None, None          # awaria: main() zostawi poprzednią listę kontuzji
     by_name, by_id, seen = {}, {}, defaultdict(int)
     for team in d.get("injuries", []):
         for it in team.get("injuries", []):
@@ -292,7 +333,7 @@ def nba_extra(year):
 
     # odsetek meczów z grą we wszystkich 4 kwartach (rotacje), przyrostowo z pamięcią podręczną
     cache_path = HERE / "data" / "nba_rotation.json"
-    cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
+    cache = read_json(cache_path, {}) or {}
     cur_log = tlogs[0].sort_values("GAME_DATE")
     abbr_of = dict(zip(cur_log.TEAM_ID.astype(int), cur_log.TEAM_ABBREVIATION))
     windows = {ab: list(g.tail(LAST_LINEUP).GAME_ID) for ab, g in cur_log.groupby("TEAM_ABBREVIATION")}
@@ -318,8 +359,7 @@ def nba_extra(year):
         time.sleep(0.6)
     if needed:
         print()
-    cache_path.parent.mkdir(exist_ok=True)
-    cache_path.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    write_json(cache_path, cache)
     quarters_pct = {}
     for ab, ids in windows.items():
         counts = defaultdict(lambda: [0, 0])
@@ -332,8 +372,13 @@ def nba_extra(year):
     return {"q": quarters_pct, "top": top}
 
 
+def season_games(store, events, year):
+    """Mecze z data/games.json należące do bieżącego sezonu (po zmianie sezonu stare zostają w pliku, ale nie są liczone)."""
+    return {gid: g for gid, g in store.items() if (events.get(gid) or {}).get("season") == year}
+
+
 def build(teams, events, store, year, injuries, extra=None, injuries_id=None):
-    by_ab = {t["ab"]: t for t in teams.values()}
+    store = season_games(store, events, year)
     done = sorted((e for e in events.values() if e["season"] == year and e["done"]), key=lambda e: e["ts"])
     upcoming = sorted((e for e in events.values() if e["season"] == year and not e["done"]), key=lambda e: e["ts"])
 
@@ -341,6 +386,8 @@ def build(teams, events, store, year, injuries, extra=None, injuries_id=None):
     results = defaultdict(list)   # ab -> [(ts, own, opp, oppAb, home)]
     for e in done:
         h, a = e["home"], e["away"]
+        if a["score"] is None:
+            continue
         results[h["ab"]].append((e["ts"], h["score"], a["score"], a["ab"], True))
         results[a["ab"]].append((e["ts"], a["score"], h["score"], h["ab"], False))
     rec = {ab: [sum(1 for r in rs if r[1] > r[2]), sum(1 for r in rs if r[1] < r[2])] for ab, rs in results.items()}
@@ -443,13 +490,14 @@ def build(teams, events, store, year, injuries, extra=None, injuries_id=None):
     # H2H z trzech sezonów
     pairs = defaultdict(list)
     for e in events.values():
-        if e["done"]:
+        if e["done"] and e["home"]["score"] is not None and e["away"]["score"] is not None:
             a, b = sorted((e["home"], e["away"]), key=lambda s: s["ab"])
             pairs[f'{a["ab"]}-{b["ab"]}'].append((e["ts"], a["ab"], a["score"], b["ab"], b["score"]))
     h2h = {}
     for key, gs in pairs.items():
         gs.sort(reverse=True)
-        h2h[key] = [[f"{ts[8:10]}.{ts[5:7]}.{ts[:4]}", a, ap, b, bp] for ts, a, ap, b, bp in gs[:3]]
+        # data meczu w czasie amerykańskim (jak w całej stronie), nie w UTC – mecz o 21:50 ET to w UTC już następny dzień
+        h2h[key] = [[et_ddmmyyyy(ts), a, ap, b, bp] for ts, a, ap, b, bp in gs[:3]]
     days = sorted({et_date(e["ts"]) for e in upcoming})[:6]
     h2h["_schedule"] = [{"home": e["home"]["ab"], "away": e["away"]["ab"], "ts": e["ts"], "date": et_date(e["ts"])}
                         for e in upcoming if et_date(e["ts"]) in days]
@@ -474,21 +522,48 @@ def split_logs(data):
     return logs
 
 
+def shrink_png(path, width):
+    """Zmniejsza PNG do podanej szerokości (z zachowaniem przezroczystości). Bez Pillow nic nie robi."""
+    try:
+        from PIL import Image
+    except ImportError:
+        return False
+    try:
+        with Image.open(path) as im:
+            if im.width <= width:
+                return False
+            h = round(im.height * width / im.width)
+            small = im.convert("RGBA").resize((width, h), Image.LANCZOS)
+        tmp = path.with_name(path.name + ".tmp")
+        small.save(tmp, "PNG", optimize=True)
+        tmp.replace(path)
+        return True
+    except Exception:
+        return False
+
+
 def download_images(data, teams):
-    jobs = [(f"img/players/{p['id']}.png", f"https://a.espncdn.com/i/headshots/nba/players/full/{p['id']}.png") for p in data["players"]]
-    jobs += [(f"img/teams/{t['logo']}.png", f"https://a.espncdn.com/i/teamlogos/nba/500/{t['logo']}.png") for t in teams.values()]
-    for rel, url in jobs:
+    jobs = [(f"img/players/{p['id']}.png", f"https://a.espncdn.com/i/headshots/nba/players/full/{p['id']}.png", IMG_PLAYER_W)
+            for p in data["players"]]
+    jobs += [(f"img/teams/{t['logo']}.png", f"https://a.espncdn.com/i/teamlogos/nba/500/{t['logo']}.png", IMG_LOGO_W)
+             for t in teams.values()]
+    shrunk = 0
+    for rel, url, width in jobs:
         target = HERE / rel
-        if target.exists() and target.stat().st_size > 0:
-            continue
-        target.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            r = requests.get(url, headers=HEADERS, timeout=30)
-            if r.status_code == 200 and r.content:
-                target.write_bytes(r.content)
-        except Exception:
-            pass
-        time.sleep(0.05)
+        if not (target.exists() and target.stat().st_size > 0):
+            target.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                r = requests.get(url, headers=HEADERS, timeout=30)
+                if r.status_code == 200 and r.content:
+                    target.write_bytes(r.content)
+            except Exception:
+                pass
+            time.sleep(0.05)
+        # także zdjęcia pobrane wcześniej w pełnym rozmiarze (jednorazowo)
+        if target.exists() and shrink_png(target, width):
+            shrunk += 1
+    if shrunk:
+        print(f"Zmniejszono zdjęć: {shrunk}")
 
 
 def main():
@@ -498,6 +573,13 @@ def main():
     ap.add_argument("--nba", action="store_true", help="dodatkowo odśwież dane z nba.com (nba_api): 4 kwarty i top 3 w H2H")
     args = ap.parse_args()
     year = season_year()
+    try:
+        run(args, year)
+    except EspnDown as e:
+        sys.exit(f"ESPN nie oddał kompletu danych ({e}). Niczego nie zapisuję – poprzednie dane zostają.")
+
+
+def run(args, year):
     teams = load_teams()
     if not teams:
         sys.exit("Nie udało się pobrać listy drużyn z ESPN.")
@@ -512,26 +594,30 @@ def main():
     events = load_events(teams, year)
     print(f"Mecze w harmonogramach: {len(events)}, zakończone w tym sezonie: {sum(1 for e in events.values() if e['season'] == year and e['done'])}")
     store_path = HERE / "data" / "games.json"
-    store = json.loads(store_path.read_text(encoding="utf-8")) if store_path.exists() else {}
+    store = read_json(store_path, {}) or {}
     new = ingest(events, year, store)
-    store_path.parent.mkdir(exist_ok=True)
-    store_path.write_text(json.dumps(store, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    write_json(store_path, store)
     print(f"Nowe mecze z box score: {new}, zapisanych łącznie: {len(store)}")
-    if not store:
-        sys.exit("Brak statystyk meczów. Uruchom z --probe, żeby sprawdzić odpowiedź ESPN.")
+    if not season_games(store, events, year):
+        sys.exit("Brak statystyk meczów tego sezonu. Uruchom z --probe, żeby sprawdzić odpowiedź ESPN.")
     extra_path = HERE / "data" / "nba_extra.json"
     if args.nba:
         extra_new = nba_extra(year)
         if extra_new:
-            extra_path.parent.mkdir(exist_ok=True)
-            extra_path.write_text(json.dumps(extra_new, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            write_json(extra_path, extra_new)
             print("Dane z nba.com (nba_api) zapisane w data/nba_extra.json.")
-    extra = json.loads(extra_path.read_text(encoding="utf-8")) if extra_path.exists() else None
+    extra = read_json(extra_path)
     inj_name, inj_id = fetch_injuries()
+    if inj_name is None:
+        prev = read_json(HERE / "nba_data.json", {}) or {}
+        inj_name, inj_id = prev.get("injuries") or {}, prev.get("injuries_id") or {}
+        print("Nie pobrano listy kontuzji z ESPN – zostawiam poprzednią.")
     data = build(teams, events, store, year, inj_name, extra, inj_id)
+    if not data["players"] or not data["detail"]["teams"]:
+        raise EspnDown("po przeliczeniu brak graczy albo drużyn")
     logs = split_logs(data)
-    (HERE / "players_log.json").write_text(json.dumps(logs, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    (HERE / "nba_data.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    write_json(HERE / "players_log.json", logs)
+    write_json(HERE / "nba_data.json", data)
     print(f"Zapisano nba_data.json: graczy {len(data['players'])}, drużyn {len(data['detail']['teams'])}, kontuzji {len(data['injuries'])}")
     if args.images:
         download_images(data, teams)
