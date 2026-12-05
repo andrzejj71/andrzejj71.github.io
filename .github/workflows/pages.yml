@@ -5,10 +5,8 @@ name: Publikacja strony (GitHub Pages)
 on:
   push:
     branches: [main, master]
-  # po każdej aktualizacji danych (commity bota nie uruchamiają "push")
-  workflow_run:
-    workflows: ["Aktualizacja danych NBA (ESPN)"]
-    types: [completed]
+  # uruchamiane przez workflow aktualizacji tylko wtedy, gdy zapisał nowe dane
+  # (commity bota nie uruchamiają "push"); można też ręcznie
   workflow_dispatch:
 
 permissions:
