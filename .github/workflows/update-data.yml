@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write      # żeby po zapisaniu danych uruchomić publikację strony
 
 concurrency:
   group: update-data
@@ -23,7 +24,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Zainstaluj zależności
-        run: pip install requests
+        run: pip install "requests==2.32.*" "pillow==11.*"
       - name: Testy (skrypt i obliczenia strony)
         run: |
           python -m unittest discover tests
@@ -31,8 +32,27 @@ jobs:
       - name: Zaktualizuj dane i pobierz zdjęcia
         run: python espn_update.py --images
       - name: Zapisz dane i zdjęcia w repozytorium
+        id: save
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A nba_data.json players_log.json data img
-          git diff --cached --quiet || (git commit -m "Aktualizacja danych NBA i zdjęć" && git push)
+          if git diff --cached --quiet; then
+            echo "Bez zmian w danych."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "Aktualizacja danych NBA i zdjęć"
+          # jeśli w międzyczasie ktoś wgrał zmiany, dociągamy je i próbujemy ponownie
+          for i in 1 2 3; do
+            if git push; then echo "pushed=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+            sleep 5
+            git pull --rebase
+          done
+          echo "Nie udało się wysłać zmian po 3 próbach."
+          exit 1
+      - name: Opublikuj stronę z nowymi danymi
+        if: steps.save.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref "${{ github.ref_name }}"
