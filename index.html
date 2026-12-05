@@ -964,6 +964,13 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 }
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏀</text></svg>">
+<script>/* dziennik błędów strony (czyta go debug.html) */
+(function(){var N=window.NBA=window.NBA||{}; N.errors=[];
+  function log(m){if(N.errors.length<50) N.errors.push(String(m))}
+  N.logError=log;
+  window.addEventListener('error',function(e){if(e&&e.message) log(e.message+' ('+(e.filename||'').split('/').pop()+':'+e.lineno+')')});
+  window.addEventListener('unhandledrejection',function(e){log('Promise: '+((e.reason&&(e.reason.stack||e.reason.message))||e.reason))});
+})();</script>
 <script>(function(){var im=new Image();im.onload=function(){var l=document.querySelector('link[rel="icon"]');if(l){l.type='image/png';l.href='favicon.png'}};im.src='favicon.png'})();</script>
 </head>
 <body>
@@ -1034,7 +1041,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 <section class="card" id="slipCard"><h2 class="sugh">Mój kupon</h2>
 <ol id="slBody" class="legs" aria-label="Typy na kuponie"></ol>
 <div id="slSum" class="slips"></div><button type="button" class="ld" id="slClear">Wyczyść kupon</button></section>
-<section class="card" id="valueCard"><h2 class="sugh">Kalkulator value betów</h2><small class="mute">Kliknij „+ Value” na karcie gracza, a typ trafi tu z szansą z modelu. Wpisz kurs bukmachera: „Value ✓” tylko gdy przewaga (EV) wynosi co najmniej 5% nawet w najgorszym razie (przy dolnej granicy zakresu szansy) i gracz ma co najmniej 8 meczów; „Słabe value” gdy EV jest dodatnie, ale niepewne; „Brak value” poniżej 0. Typ z kursem dodasz do kuponu przyciskiem „+ Kupon”.</small>
+<section class="card" id="valueCard"><h2 class="sugh">Kalkulator value betów</h2><small class="mute">Kliknij „+ Value” na karcie gracza, a typ trafi tu z szansą z modelu. Wpisz kurs bukmachera: „Value ✓” tylko gdy przewaga (EV) po odliczeniu 12% podatku wynosi co najmniej 5% nawet w najgorszym razie (przy dolnej granicy zakresu szansy) i gracz ma co najmniej 8 meczów; „Słabe value” gdy EV jest dodatnie, ale niepewne; „Brak value” poniżej 0. Typ z kursem dodasz do kuponu przyciskiem „+ Kupon”.</small>
 <div id="vlList" class="vlist"></div><button type="button" class="ld" id="vlClear">Wyczyść kalkulator</button></section>
 
 
@@ -1087,13 +1094,16 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   /* Wszystkie „magiczne liczby” w jednym miejscu, z opisem. */
   C.CFG={
     MIN_GAMES_VALUE:8,    // poniżej tylu meczów nie dajemy oceny „Value ✓” (za mała próba)
-    VALUE_EV:0.05,        // EV ≥ 5% przy dolnej granicy niepewności = value
+    VALUE_EV:0.05,        // EV po podatku ≥ 5% przy dolnej granicy niepewności = value
     ODDS_MIN:1.01, ODDS_MAX:50,   // akceptowany zakres kursu dziesiętnego
     ADJ_SHRINK:0.5,       // korekta za rywala: bierzemy połowę różnicy względem ligi (dane DVP są rozchwiane)
     ADJ_CAP:0.15,         // …i najwyżej ±15%
     TAX:0.12,             // podatek od stawki (PL)
     BIG_WIN:2280, BIG_TAX:0.10,   // 10% od całej wygranej powyżej 2280 zł
-    STAKE:10              // stała stawka kuponu
+    STAKE:10,             // stała stawka kuponu
+    WIN_SD_MIN:11, WIN_SD_MAX:16, // odchylenie różnicy punktów w meczu NBA (szansa na wygraną)
+    WIN_P_MIN:0.03, WIN_P_MAX:0.97, // szansa na wygraną nigdy nie jest pewnością
+    FETCH_TIMEOUT:10000   // ms – limit czasu zapytań do ESPN
   };
   C.mean=function(v){if(!v||!v.length) return 0; var s=0; for(var i=0;i<v.length;i++) s+=v[i]; return s/v.length};
   /* wariancja z próby (n−1) – przy 10 meczach to ma znaczenie */
@@ -1134,10 +1144,11 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     var n=parseFloat(t); return (n>=C.CFG.ODDS_MIN&&n<=C.CFG.ODDS_MAX)?n:null;
   };
   C.oddsHint=function(v){var t=String(v==null?'':v).trim(); if(!t) return ''; return C.parseOdds(t)?'':'Kurs dziesiętny '+String(C.CFG.ODDS_MIN).replace('.',',')+'–'+C.CFG.ODDS_MAX+', np. 1,85'};
-  /* Ocena value z niepewnością: „Value ✓” tylko gdy nawet pesymistyczna szansa daje EV ≥ 5% i próba jest wystarczająca. */
+  /* Ocena value z niepewnością, PO PODATKU: „Value ✓” tylko gdy nawet pesymistyczna szansa daje EV ≥ 5% i próba jest wystarczająca. */
   C.verdict=function(p,lo,odds,n){
     if(p==null||!odds) return {cls:'',txt:'Wpisz kurs',ev:null,evLo:null};
-    var ev=p/100*odds-1, evLo=(lo==null?p:lo)/100*odds-1;
+    var k=odds*(1-C.CFG.TAX);   // w Polsce 12% stawki idzie na podatek, więc realny kurs jest niższy
+    var ev=p/100*k-1, evLo=(lo==null?p:lo)/100*k-1;
     if(n!=null&&n<C.CFG.MIN_GAMES_VALUE) return {cls:'vv-weak',txt:'Za mało meczów ('+n+')',ev:ev,evLo:evLo};
     if(evLo>=C.CFG.VALUE_EV) return {cls:'vv-ok',txt:'Value ✓',ev:ev,evLo:evLo};
     if(ev>=0) return {cls:'vv-weak',txt:'Słabe value',ev:ev,evLo:evLo};
@@ -1337,7 +1348,6 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     return '<span class="tlg" aria-hidden="true"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="img/teams/'+escH(id)+'.png" data-alt="https://a.espncdn.com/i/teamlogos/nba/500/'+escH(id)+'.png"></span>';
   }
   NBA.tLogo=tLogo;
-  function cdf(k,lam){var p=Math.exp(-lam),s=p;for(var i=1;i<=k;i++){p*=lam/i;s+=p}return s}
 
   function render(){
     var hits=0;
@@ -1379,7 +1389,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
       if(pb){
         var bd=[];
         var ij=NBA.injFor(pl.n,pl.id);
-        if(ij) bd.push('<span class="bdg inj'+(ij.s==='Out'?'':' doubt')+'">'+(ij.s==='Out'?'Kontuzja':'Wątpliwy')+(ij.r?' · powrót ok. '+ij.r.split('-').reverse().slice(0,2).join('.'):'')+'</span>');
+        if(ij) bd.push('<span class="bdg inj'+(ij.s==='Out'?'':' doubt')+'">'+(ij.s==='Out'?'Kontuzja':'Wątpliwy')+(ij.r?' · powrót ok. '+escH(ij.r.split('-').reverse().slice(0,2).join('.')):'')+'</span>');
         pb.innerHTML=bd.join('');
       }
     }
@@ -1433,7 +1443,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     var i=0; im.onerror=function(){ if(++i<url.length) im.src=url[i]; }; im.src=url[0];
   }
   /* każdy krok osobno: błąd w jednym (np. niepełne dane gracza) nie zatrzymuje pozostałych */
-  function safe(fn,label){try{fn()}catch(e){if(window.console) console.error('[NBA - Stats] '+label+':',e)}}
+  function safe(fn,label){try{fn()}catch(e){if(window.console) console.error('[NBA - Stats] '+label+':',e); if(NBA.logError) NBA.logError(label+': '+(e&&e.message||e))}}
   /* opts.keep = nie przełączaj pary drużyn (np. gracz otwarty z Top 3 albo jako gwiazda wybranej drużyny) */
   function setPlayer(p,opts){
     if(!p) return; opts=opts||{};
@@ -1635,8 +1645,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     else{
       h+='<span class="vbadge '+v.cls+'">'+CORE.esc(v.txt)+'</span>';
       if(v.ev!==null){
-        var net=c/100*o*(1-CFG.TAX)-1;
-        h+='<span>EV <b class="'+(v.ev>=0?'pos':'neg')+'">'+pct(v.ev)+'</b></span><span class="mute">w najgorszym razie '+pct(v.evLo)+' · po podatku 12%: '+pct(net)+'</span>';
+        h+='<span>EV po podatku <b class="'+(v.ev>=0?'pos':'neg')+'">'+pct(v.ev)+'</b></span><span class="mute">w najgorszym razie '+pct(v.evLo)+'</span>';
       }
     }
     return {html:h,fair:c?(100/c):null,c:c,lo:lo,hi:hi,ng:ng,o:o,bad:!!hint};
@@ -1778,7 +1787,13 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('.bnav button'); if(!b) return; var e=document.getElementById(b.dataset.go); if(e&&NBA.expandCard) NBA.expandCard(e); if(e&&e.scrollIntoView) e.scrollIntoView({behavior:'smooth',block:'start'})});
   var ESPN='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/', AB={GS:'GSW',NY:'NYK',NO:'NOP',SA:'SAS',UTAH:'UTA',WSH:'WAS'}, liveT=null, liveErr=false;
   function abx(x){return AB[x]||x}
-  function jget(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok) throw new Error(r.status); return r.json()})}
+  /* zapytanie do ESPN z limitem czasu: zawieszone połączenie nie zatrzyma odświeżania */
+  function jget(u){
+    var ctl=typeof AbortController==='function'?new AbortController():null, t=ctl?setTimeout(function(){ctl.abort()},CFG.FETCH_TIMEOUT):0;
+    return fetch(u,{cache:'no-store',signal:ctl?ctl.signal:undefined})
+      .then(function(r){if(!r.ok) throw new Error(r.status); return r.json()})
+      .then(function(d){clearTimeout(t); return d},function(e){clearTimeout(t); throw e});
+  }
   function statVal(s,k){return COMBO[k]?COMBO[k].reduce(function(t,x){return t+(s[x]||0)},0):(s[k]||0)}
   function liveFor(p){
     var g=LIVE.games.filter(function(x){return x.home.ab===p.team||x.away.ab===p.team})[0]; if(!g) return null;
@@ -1947,14 +1962,18 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     var g=(LIVE.games||[]).filter(function(x){return !x.off&&(x.home.ab===team||x.away.ab===team)})[0], b=g&&LIVE.box[g.id];
     return (b&&b.starters&&b.starters[team])||null;
   };
+  var polling=false;   // jedno sprawdzanie naraz – starsza odpowiedź nie nadpisze nowszej
   function pollLive(){
-    if(document.hidden){liveT=setTimeout(pollLive,30000); return}
+    if(polling) return;
+    if(document.hidden){clearTimeout(liveT); liveT=setTimeout(pollLive,30000); return}
+    polling=true;
     jget(ESPN+'scoreboard').then(function(d){
       LIVE.games=parseGames(d);
       LIVE.day=(d.day&&d.day.date)||etToday();
       liveErr=false; return loadBoxes();
     }).catch(function(){liveErr=true}).then(function(){
-      renderLiveList(); renderLive();
+      polling=false;
+      try{renderLiveList(); renderLive()}catch(e){if(window.console) console.error('[NBA - Stats] wyniki na żywo:',e)}
       clearTimeout(liveT); liveT=setTimeout(pollLive,LIVE.games.some(function(g){return g.state==='in'})?30000:120000);
     });
   }
@@ -2043,7 +2062,12 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   catch(e){ setPlayer(P[0]); }
   window.addEventListener('load',function(){
     var ap=document.querySelector('.app'); if(ap) ap.classList.add('loading');
+    var stage='net';
     fetch('nba_data.json',{cache:'no-cache'}).then(function(r){if(!r.ok) throw new Error('http'); return r.json()}).then(function(d){
+      /* najpierw sprawdzamy kształt pliku – niczego nie podmieniamy, jeśli jest niepełny */
+      stage='bad';
+      if(!d||!Array.isArray(d.players)||!d.players.length||!d.detail||!d.detail.teams||!Object.keys(d.detail.teams).length) throw new Error('niepełny plik danych');
+      stage='apply';
       // 1. DVP + kontuzje
       DVP=d.dvp||null; DVPX=d.dvpx||null; NBA.INJ=d.injuries||null; NBA.INJID=d.injuries_id||null;
       try{localStorage.setItem("dvpx",JSON.stringify(DVPX)); localStorage.setItem("injid",JSON.stringify(NBA.INJID))}catch(e){}
@@ -2064,12 +2088,15 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
       // 5. odśwież top3 i kupon po wszystkim
       renderSug(); renderSlip(); renderValue();
       if($('loadMsg')) $('loadMsg').textContent='';
-    }).catch(function(){
-      /* brak pliku albo sieci: jasno mówimy, co widać na stronie */
+    }).catch(function(err){
+      /* brak pliku albo sieci, uszkodzony plik albo błąd strony: jasno mówimy, co się stało i co widać */
+      if(stage!=='net'&&window.console) console.error('[NBA - Stats] wczytywanie danych ('+stage+'):',err);
       var lm=$('loadMsg'); if(!lm) return;
       var at=0; try{at=+localStorage.getItem('savedAt')||0}catch(e){}
       var saved=false; try{saved=!!localStorage.getItem('players')}catch(e){}
-      lm.textContent=saved?('Nie udało się pobrać nowych danych – pokazuję zapisane'+(at?' z '+new Date(at).toLocaleString('pl-PL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')+'.'):'Nie udało się pobrać danych – widać tylko dane PRZYKŁADOWE.';
+      var why=stage==='net'?'Nie udało się pobrać nowych danych':stage==='bad'?'Plik danych na serwerze jest niepełny':'Błąd przy wczytywaniu nowych danych';
+      if(stage==='apply') lm.textContent='Błąd przy wczytywaniu nowych danych – część strony może pokazywać starsze dane. Odśwież stronę.';
+      else lm.textContent=saved?(why+' – pokazuję zapisane'+(at?' z '+new Date(at).toLocaleString('pl-PL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')+'.'):(stage==='bad'?'Plik danych na serwerze jest niepełny':'Nie udało się pobrać danych')+' – widać tylko dane PRZYKŁADOWE.';
       lm.classList.add('warnmsg');
     }).then(function(){if(ap) ap.classList.remove('loading')});
     setTimeout(function(){if(ap) ap.classList.remove('loading')},10000);
@@ -2108,7 +2135,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   }
   fill('LAL','MIL');
 
-  function cdf(z){var t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
+  var normCdf=NBA.core.ncdf;   // dystrybuanta rozkładu normalnego
   function mean(a){return a.reduce(function(x,y){return x+y},0)/a.length}
 
   function Chart(el){
@@ -2224,7 +2251,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     var h=$(hd);
     if(h) h.innerHTML='<span class="lh-pre">'+(off?'Skład':'Przewidywany skład')+' – </span><span class="lh-team">'+eh((t&&t.n)||k)+'</span>'+(off?'<span class="lh-chip">oficjalny</span>':'');
     if(el.dataset.sig===sig) return; el.dataset.sig=sig;
-    var outHtml=bf.out.length?'<div class="outl"><span class="injw">\u26A0\uFE0E</span> Poza składem: '+bf.out.map(function(p){var x=injOf(p[0]); return '<b>'+eh(p[0])+'</b>'+(x&&x.r?' (powrót ok. '+x.r.split('-').reverse().slice(0,2).join('.')+')':'')}).join(', ')+'</div>':'';
+    var outHtml=bf.out.length?'<div class="outl"><span class="injw">\u26A0\uFE0E</span> Poza składem: '+bf.out.map(function(p){var x=injOf(p[0]); return '<b>'+eh(p[0])+'</b>'+(x&&x.r?' (powrót ok. '+eh(x.r.split('-').reverse().slice(0,2).join('.'))+')':'')}).join(', ')+'</div>':'';
     el.innerHTML=courtHtml(top,k)+outHtml+top.map(function(p){
       var ini=eh(String(p[0]).split(' ').map(function(w){return w[0]}).slice(0,2).join('')), sure=p[1]/(p[4]||12)>=0.8, id=eh(p[6]||''), ij=injOf(p[0],p[6]);
       return '<div class="pl" data-id="'+id+'" data-n="'+eh(p[0])+'" tabindex="0" role="button" title="Pokaż kartę gracza" aria-label="'+eh(p[0])+' – pokaż kartę gracza"><div class="av" style="background:'+col(k)+'" aria-hidden="true">'+ini+(id?'<img alt="" referrerpolicy="no-referrer" src="img/players/'+id+'.png" data-alt="https://a.espncdn.com/i/headshots/nba/players/full/'+id+'.png">':'')+(ij?'<span class="idot'+(ij.s==='Out'?'':' doubt')+'" title="'+(ij.s==='Out'?'Kontuzja':'Wątpliwy')+'"></span>':'')+'</div>'+
@@ -2267,7 +2294,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   function sdOf(v){var m=mean(v);return Math.max(Math.sqrt(mean(v.map(function(x){return (x-m)*(x-m)}))),6)}
   function bestLine(exp,sd){
     var best=null;
-    for(var k=-5;k<=4;k++){var L=Math.round(exp)+k+0.5, pr=1-cdf((L-exp)/sd);
+    for(var k=-5;k<=4;k++){var L=Math.round(exp)+k+0.5, pr=1-normCdf((L-exp)/sd);
       if(pr>=0.50&&pr<=0.74&&(!best||pr>best.pr)) best={L:L,pr:pr}}
     return best;
   }
@@ -2280,8 +2307,9 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   /* szansa na wygraną drużyny a: różnica punktów ~ rozkład normalny (odchylenie 11–16 pkt, jak w NBA) */
   function winProb(a,b){
     if(!ctx(a,b)) return null;
-    var ex=expPts(a,b), sA=sdOf(T[a].p), sB=sdOf(T[b].p), sd=Math.min(16,Math.max(11,Math.sqrt(sA*sA+sB*sB)));
-    var p=cdf((ex.A-ex.B)/sd); return Math.min(.97,Math.max(.03,p));
+    var C=NBA.core.CFG, ex=expPts(a,b), sA=sdOf(T[a].p), sB=sdOf(T[b].p);
+    var sd=Math.min(C.WIN_SD_MAX,Math.max(C.WIN_SD_MIN,Math.sqrt(sA*sA+sB*sB)));
+    return Math.min(C.WIN_P_MAX,Math.max(C.WIN_P_MIN,normCdf((ex.A-ex.B)/sd)));
   }
   function fillPicks(){
     var a=ta.value, b=tb.value, A=T[a], B=T[b], body=$('#tpBody'), c=ctx(a,b); if(!c||!body) return;
@@ -2290,8 +2318,8 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     var rows=[['Suma meczu',expA+expB,Math.sqrt(sA*sA+sB*sB)],['Punkty '+a,expA,sA],['Punkty '+b,expB,sB]].map(function(r){return {t:r[0],e:r[1],b:bestLine(r[1],r[2])}});
     rows.sort(function(x,y){return (y.b?y.b.pr:-1)-(x.b?x.b.pr:-1)});
     body.innerHTML=rows.map(function(r){
-      return r.b?'<tr><td>'+r.t+'</td><td>'+r.e.toFixed(1)+'</td><td>powyżej '+r.b.L.toFixed(1)+'</td><td class="tpp">'+Math.round(r.b.pr*100)+'%</td></tr>'
-        :'<tr><td>'+r.t+'</td><td>'+r.e.toFixed(1)+'</td><td colspan="2" class="mute">brak typu z wartością</td></tr>';
+      return r.b?'<tr><td>'+eh(r.t)+'</td><td>'+r.e.toFixed(1)+'</td><td>powyżej '+r.b.L.toFixed(1)+'</td><td class="tpp">'+Math.round(r.b.pr*100)+'%</td></tr>'
+        :'<tr><td>'+eh(r.t)+'</td><td>'+r.e.toFixed(1)+'</td><td colspan="2" class="mute">brak typu z wartością</td></tr>';
     }).join('');
   }
   var side1=0;
@@ -2317,7 +2345,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     var box=function(k,t){var rec=t.rec||[0,0]; t.rec=rec; var g=(t.rec[0]+t.rec[1])||1,w=Math.round(t.rec[0]/g*100),c=w===50?'#ffc233':w>50?'var(--hit)':'var(--miss)';
       return '<div class="tcol">'+badge(k)+'<div class="tn">'+eh(t.n||k)+'</div>'+
         '<div class="ring" style="box-shadow:0 0 20px -4px '+c+';--rc:'+c+';--p:'+w+'"><span>'+w+'%<small>winrate</small></span></div>'+
-        '<span class="pill" style="border-color:'+c+';color:'+c+';box-shadow:0 0 16px -2px '+c+'">'+t.rec[0]+'-'+t.rec[1]+'</span>'+restHtml(k)+formDots(k)+'</div>'};
+        '<span class="pill" style="--pc:'+c+';box-shadow:0 0 16px -2px '+c+'">'+t.rec[0]+'-'+t.rec[1]+'</span>'+restHtml(k)+formDots(k)+'</div>'};
     var hd=$('#head'); if(hd) hd.innerHTML=box(a,A)+'<div class="vsc"><div class="vs">VS</div>'+gameDate(a,b)+'</div>'+box(b,B);
     drawTotal(); fillPicks();
     drawTeam();
@@ -2444,7 +2472,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   function renderNext(a){
     var box=$('#nextList'), hd=$('#nextDate'); if(!box) return;
     var SC=(H&&H._schedule)||[]; box.innerHTML='';
-    if(!SC.length){hd.textContent=''; box.innerHTML='<span class="mute">Brak terminarza w danych. Uruchom aktualizację (build_teams_detail.py) i wczytaj nowy plik.</span>'; return}
+    if(!SC.length){hd.textContent=''; box.innerHTML='<span class="mute">Brak terminarza w danych. Pojawi się po najbliższej aktualizacji (co 30 minut).</span>'; return}
     var n=T[a]&&T[a].next, ref=(n&&n.ts)?etDate(n.ts):((n&&n.date)||SC[0].date);
     var d=new Date(ref+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+1); var tgt=d.toISOString().slice(0,10);
     var list=SC.filter(function(g){return g.date===tgt}).sort(function(x,y){return (x.ts||'').localeCompare(y.ts||'')});
@@ -2468,7 +2496,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   $('#tdFile').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();
     r.onload=function(){try{var d=JSON.parse(r.result);if(!d.teams)throw 0;setData(d.teams,d.h2h);lm.textContent='Wczytano drużyn: '+Object.keys(d.teams).length+'.';try{localStorage.setItem('tdetail',r.result)}catch(e){}}catch(e){lm.textContent='Nieprawidłowy plik teams_detail.json.'}};
     r.readAsText(f)};
-  try{var sv=localStorage.getItem('tdetail');if(sv){var d0=JSON.parse(sv);T=d0.teams;H=d0.h2h||{};fill('LAL','MIL')}}catch(e){}
+  try{var sv=localStorage.getItem('tdetail');if(sv){var d0=JSON.parse(sv); if(d0&&d0.teams&&typeof d0.teams==='object'&&Object.keys(d0.teams).length){T=d0.teams;H=d0.h2h||{};fill('LAL','MIL')}}}catch(e){}
   ta.onchange=update; tb.onchange=update; update();
 })();
 /* ===== zwijane karty (tylko telefon) ===== */
