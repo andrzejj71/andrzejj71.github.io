@@ -724,6 +724,16 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 .slips .xwarn b{color:var(--orange)}
 
 /* kalkulator value */
+/* przełącznik „bukmacher pokrywa podatek” */
+.taxsw{position:relative;display:flex;align-items:center;gap:10px;margin:10px 0 2px;padding:9px 12px;font-size:13.5px;line-height:1.3;background:var(--card2);border:1px solid var(--line);border-radius:var(--r-md);cursor:pointer}
+.taxsw input{position:absolute;opacity:0;width:1px;height:1px}
+.taxsw small{display:block;font-size:12px}
+.tsw{position:relative;flex:0 0 auto;width:38px;height:22px;background:var(--line2);border-radius:var(--r-pill)}
+.tsw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;background:#d6d6e0;border-radius:50%}
+.taxsw input:checked+.tsw{background:var(--violet-fill)}
+.taxsw input:checked+.tsw::after{left:19px;background:#fff}
+.taxsw input:focus-visible+.tsw{outline:2px solid var(--vio2);outline-offset:2px}
+
 .vlist{display:grid;gap:10px;margin:12px 0 14px}
 .vempty{padding:10px 2px}
 .vundo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;font-size:13px;border:1px dashed var(--line2);border-radius:var(--r-md)}
@@ -800,6 +810,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 @keyframes adjfade{from{opacity:.35}to{opacity:1}}
 @keyframes livepulse{0%{box-shadow:0 0 0 0 #e0484899}70%{box-shadow:0 0 0 8px #e0484800}100%{box-shadow:0 0 0 0 #e0484800}}
 @media (prefers-reduced-motion:no-preference){
+  .tsw,.tsw::after{transition:background-color .2s,left .2s}
   .card{animation:rise .45s ease both}
   .app.loading .card{animation:none}
   .app.loading .card::after{animation:skel 1s ease-in-out infinite alternate}
@@ -1054,7 +1065,8 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 <section class="card" id="slipCard"><h2 class="sugh">Mój kupon</h2>
 <ol id="slBody" class="legs" aria-label="Typy na kuponie"></ol>
 <div id="slSum" class="slips"></div><button type="button" class="ld" id="slClear">Wyczyść kupon</button></section>
-<section class="card" id="valueCard"><h2 class="sugh">Kalkulator value betów</h2><small class="mute">Kliknij „+ Value” na karcie gracza, a typ trafi tu z szansą z modelu. Wpisz kurs bukmachera: „Value ✓” gdy przewaga (EV) po odliczeniu 12% podatku wynosi co najmniej 3% i pozostaje dodatnia także przy ostrożnej szansie (lekko obniżonej z powodu niepewności), a gracz ma co najmniej 6 meczów; „Słabe value” gdy EV jest dodatnie, ale niepewne; „Brak value” poniżej 0. Typ z kursem dodasz do kuponu przyciskiem „+ Kupon”.</small>
+<section class="card" id="valueCard"><h2 class="sugh">Kalkulator value betów</h2><small class="mute">Kliknij „+ Value” na karcie gracza, a typ trafi tu z szansą z modelu. Wpisz kurs bukmachera: „Value ✓” gdy przewaga (EV) po podatku wynosi co najmniej 1% i nie spada poniżej −4% przy ostrożnej szansie (lekko obniżonej z powodu niepewności), a gracz ma co najmniej 6 meczów; „Słabe value” gdy EV jest dodatnie, ale niepewne; „Na granicy” od −3% do 0; „Brak value” poniżej. Typ z kursem dodasz do kuponu przyciskiem „+ Kupon”.</small>
+<label class="taxsw"><input type="checkbox" id="noTax"><span class="tsw" aria-hidden="true"></span><span>Bukmacher pokrywa podatek za mnie <small class="mute">(gra bez podatku – liczymy bez 12%)</small></span></label>
 <div id="vlList" class="vlist"></div><button type="button" class="ld" id="vlClear">Wyczyść kalkulator</button></section>
 
 
@@ -1107,14 +1119,16 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   /* Wszystkie „magiczne liczby” w jednym miejscu, z opisem. */
   C.CFG={
     MIN_GAMES_VALUE:6,    // poniżej tylu meczów nie dajemy oceny „Value ✓” (za mała próba)
-    VALUE_EV:0.03,        // „Value ✓”: EV po podatku ≥ 3% przy szansie z modelu…
-    VALUE_EV_LO:0,        // …i nadal ≥ 0 przy ostrożnej szansie
-    CAUTION:0.35,         // ostrożna szansa = szansa − 35% drogi do dolnej granicy zakresu
+    VALUE_EV:0.01,        // „Value ✓”: EV po podatku ≥ 1% przy szansie z modelu…
+    VALUE_EV_LO:-0.04,    // …i nie gorsze niż −4% przy ostrożnej szansie
+    EDGE_EV:-0.03,        // od −3% do 0: „Na granicy” (blisko opłacalności, zależy od kursu)
+    CAUTION:0.25,         // ostrożna szansa = szansa − 25% drogi do dolnej granicy zakresu
                           // (pełna dolna granica przy 10 meczach to ok. −13 pkt proc. – zbyt surowo)
     ODDS_MIN:1.01, ODDS_MAX:50,   // akceptowany zakres kursu dziesiętnego
     ADJ_SHRINK:0.5,       // korekta za rywala: bierzemy połowę różnicy względem ligi (dane DVP są rozchwiane)
     ADJ_CAP:0.15,         // …i najwyżej ±15%
-    TAX:0.12,             // podatek od stawki (PL)
+    TAX_RATE:0.12,        // podatek od stawki (PL)
+    TAX:0.12,             // podatek liczony teraz: 0, gdy bukmacher pokrywa podatek za gracza (przełącznik w kalkulatorze)
     BIG_WIN:2280, BIG_TAX:0.10,   // 10% od całej wygranej powyżej 2280 zł
     STAKE:10,             // stała stawka kuponu
     WIN_SD_MIN:11, WIN_SD_MAX:16, // odchylenie różnicy punktów w meczu NBA (szansa na wygraną)
@@ -1163,12 +1177,13 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   /* Ocena value z niepewnością, PO PODATKU: „Value ✓” tylko gdy nawet pesymistyczna szansa daje EV ≥ 5% i próba jest wystarczająca. */
   C.verdict=function(p,lo,odds,n){
     if(p==null||!odds) return {cls:'',txt:'Wpisz kurs',ev:null,evLo:null};
-    var k=odds*(1-C.CFG.TAX);   // w Polsce 12% stawki idzie na podatek, więc realny kurs jest niższy
+    var k=odds*(1-C.CFG.TAX);   // w Polsce 12% stawki idzie na podatek (o ile nie pokrywa go bukmacher), więc realny kurs jest niższy
     var pc=lo==null?p:p-C.CFG.CAUTION*Math.max(0,p-lo);   // ostrożna szansa: lekko w dół, nie do samej dolnej granicy
     var ev=p/100*k-1, evLo=pc/100*k-1;
     if(n!=null&&n<C.CFG.MIN_GAMES_VALUE) return {cls:'vv-weak',txt:'Za mało meczów ('+n+')',ev:ev,evLo:evLo};
     if(ev>=C.CFG.VALUE_EV&&evLo>=C.CFG.VALUE_EV_LO) return {cls:'vv-ok',txt:'Value ✓',ev:ev,evLo:evLo};
     if(ev>=0) return {cls:'vv-weak',txt:'Słabe value',ev:ev,evLo:evLo};
+    if(ev>=C.CFG.EDGE_EV) return {cls:'vv-weak',txt:'Na granicy',ev:ev,evLo:evLo};
     return {cls:'vv-no',txt:'Brak value',ev:ev,evLo:evLo};
   };
   /* Wypłata kuponu z polskim podatkiem */
@@ -1662,7 +1677,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     else{
       h+='<span class="vbadge '+v.cls+'">'+CORE.esc(v.txt)+'</span>';
       if(v.ev!==null){
-        h+='<span>EV po podatku <b class="'+(v.ev>=0?'pos':'neg')+'">'+pct(v.ev)+'</b></span><span class="mute">ostrożnie '+pct(v.evLo)+'</span>';
+        h+='<span>'+(CFG.TAX?'EV po podatku':'EV')+' <b class="'+(v.ev>=0?'pos':'neg')+'">'+pct(v.ev)+'</b></span><span class="mute">ostrożnie '+pct(v.evLo)+'</span>';
       }
     }
     /* kurs, od którego typ zaczyna się opłacać PO podatku 12% (bez podatku byłoby 100/c) */
@@ -1680,7 +1695,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     vals2.forEach(function(x,i){
       var inf=valueRowInfo(x), d=document.createElement('div'); d.className='vrow'; d.dataset.i=i;
       d.innerHTML='<div class="vhead"><div><b></b><small class="mute"></small></div><button type="button" class="x" data-act="del" aria-label="Usuń z kalkulatora">×</button></div>'+
-        '<div class="vmeta"><span class="vt"></span><span>Szansa <b class="vc"></b> <span class="mute vr"></span></span><span class="mute" title="Przy niższym kursie typ traci po odliczeniu 12% podatku">opłaca się od kursu <b class="vf"></b></span></div>'+
+        '<div class="vmeta"><span class="vt"></span><span>Szansa <b class="vc"></b> <span class="mute vr"></span></span><span class="mute" title="Przy niższym kursie typ jest stratny (z uwzględnieniem podatku, jeśli jest liczony)">opłaca się od kursu <b class="vf"></b></span></div>'+
         '<div class="vinp"><label><span class="sr">Kurs bukmachera</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="Kurs, np. 1,85" class="vodds"></label><button type="button" class="addp" data-act="slip">+ Kupon</button></div>'+
         '<div class="vres" aria-live="polite"></div><div class="vmsg" aria-live="polite"></div>';
       d.querySelector('b').textContent=x.n; d.querySelector('small').textContent=x.sub||teamName(x.team);
@@ -1775,8 +1790,8 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     else{
       var ev=cntP===n?prob*odds*(1-CFG.TAX)-1:null, bk=1/odds;
       h+='<div class="srows">'+
-        '<div><span>Podatek 12% od stawki</span><span>−'+money(stake*CFG.TAX)+'</span></div>'+
-        '<div><span>Stawka po podatku</span><span>'+money(pay.net)+'</span></div>'+
+        (CFG.TAX?'<div><span>Podatek '+Math.round(CFG.TAX*100)+'% od stawki</span><span>−'+money(stake*CFG.TAX)+'</span></div>'+
+        '<div><span>Stawka po podatku</span><span>'+money(pay.net)+'</span></div>':'<div><span>Podatek od stawki</span><span>pokrywa bukmacher</span></div>')+
         (pay.big?'<div><span>Podatek 10% (wygrana powyżej 2280 zł)</span><span>−'+money(pay.bigTax)+'</span></div>':'')+
         '<div><span>Czysty zysk</span><span class="'+(pay.profit>=0?'pos':'neg')+'">'+money(pay.profit)+'</span></div>'+
         '</div>';
@@ -1785,7 +1800,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
       h+='<div class="smb">'+
         (ev!==null?'<div class="smr"><span>Łączna szansa wg modelu</span><span class="smt"><i class="m" style="width:'+(prob/mx*100).toFixed(1)+'%"></i></span><b>'+pc1(prob)+'</b></div>':'')+
         '<div class="smr"><span>Szansa wg bukmachera</span><span class="smt"><i class="k" style="width:'+(bk/mx*100).toFixed(1)+'%"></i></span><b>'+pc1(bk)+'</b></div>'+
-        (ev!==null?'<div class="sev '+(ev>=0?'pos':'neg')+'"><span>Value kuponu po podatku</span><b>'+pct(ev)+'</b></div>':'')+
+        (ev!==null?'<div class="sev '+(ev>=0?'pos':'neg')+'"><span>'+(CFG.TAX?'Value kuponu po podatku':'Value kuponu')+'</span><b>'+pct(ev)+'</b></div>':'')+
         '</div>';
     }
     if(linked) h+='<div class="xwarn" role="note"><b>Powiązane typy</b><span>'+linked+' typy dotyczą tego samego meczu. Łączna szansa liczona jak dla niezależnych typów może być zawyżona.</span></div>';
@@ -1800,6 +1815,20 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     var ab=$('addValue');
     if(ab) ab.onclick=function(){addValue(pl,key,line,over); var b=this; b.textContent='Dodano ✓'; setTimeout(function(){b.textContent='+ Value'},1200)};
     var sc=$('slClear'); if(sc) sc.onclick=function(){slip2=[]; saveSlip(); renderSlip()};
+  })();
+  /* przełącznik „gra bez podatku”: zapamiętany w przeglądarce, zmienia ocenę value, kurs opłacalności i kupon */
+  (function(){
+    var cb=$('noTax'), on=false;
+    try{on=localStorage.getItem('noTax')==='1'}catch(e){}
+    function apply(){CFG.TAX=on?0:CFG.TAX_RATE}
+    apply();
+    if(!cb) return;
+    cb.checked=on;
+    cb.addEventListener('change',function(){
+      on=cb.checked; apply();
+      try{localStorage.setItem('noTax',on?'1':'0')}catch(e){}
+      renderValue(); renderSlip();
+    });
   })();
   renderSlip(); renderValue();
   document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('.bnav button'); if(!b) return; var e=document.getElementById(b.dataset.go); if(e&&NBA.expandCard) NBA.expandCard(e); if(e&&e.scrollIntoView) e.scrollIntoView({behavior:'smooth',block:'start'})});
