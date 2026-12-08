@@ -14,9 +14,11 @@ permissions:
   pages: write
   id-token: write
 
+# jedna publikacja naraz; trwającej NIE przerywamy – przerwana publikacja potrafi zablokować następną
+# (tak samo robi oficjalny szablon GitHuba). Kolejne commity czekają, a publikuje się najnowszy.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
