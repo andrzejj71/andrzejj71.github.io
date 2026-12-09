@@ -160,14 +160,14 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 }
 
 /* pola tekstowe */
-.search input,#p2 .sels input,#p2 select,.vodds,.sodds{
+.search input,#p2 .sels input,#p2 select,.vodds,.sodds,.dscbox input{
   width:100%; color:var(--text); background:var(--card2); border:1px solid var(--line2); border-radius:var(--r-md);
 }
 .search input{
   padding:12px 14px 12px 42px; font:600 16px var(--f-ui);
   background:var(--card2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238d8da3' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px 50%/18px;
 }
-.search input:focus-visible,#p2 .sels input:focus-visible,#p2 select:focus-visible,.vodds:focus-visible,.sodds:focus-visible{
+.search input:focus-visible,#p2 .sels input:focus-visible,#p2 select:focus-visible,.vodds:focus-visible,.sodds:focus-visible,.dscbox input:focus-visible{
   outline:2px solid var(--violet); outline-offset:1px; border-color:var(--violet);
 }
 .vodds.bad,.sodds.bad,.vodds.need{border-color:var(--miss)}
@@ -723,6 +723,32 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 .slips .xwarn{display:grid;gap:2px;margin:0;padding:9px 12px 9px 14px;font-size:12.5px;color:var(--text);background:#ff9f4312;border:1px solid #ff9f4340;border-left:3px solid var(--orange);border-radius:var(--r-md)}
 .slips .xwarn b{color:var(--orange)}
 
+/* wysyłanie kuponu na Discord */
+.dsc{display:grid;gap:8px;margin:0 0 12px}
+.dsc-row{display:flex;gap:8px;align-items:stretch}
+.dscb{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; flex:1 1 auto; min-height:42px; padding:9px 14px;
+  font:700 14.5px var(--f-ui); color:#fff; background:linear-gradient(180deg,#7b5df5,var(--violet-fill)); border:1px solid #8f76ff55;
+  border-radius:var(--r-md); box-shadow:0 8px 22px -12px var(--violet); cursor:pointer;
+}
+.dscb:hover:not(:disabled){filter:brightness(1.1)}
+.dscb:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.dscb.sm{flex:0 0 auto;min-height:36px;padding:7px 16px;font-size:13.5px}
+.dscset{display:grid;place-items:center;flex:0 0 42px;width:42px;padding:0;color:var(--mute);background:var(--card2);border:1px solid var(--line);border-radius:var(--r-md);cursor:pointer}
+.dscset:hover,.dscset[aria-expanded="true"]{color:var(--text);border-color:#7c5cff66}
+.dscbox{display:grid;gap:6px;padding:12px;background:var(--card2);border:1px solid var(--line);border-radius:var(--r-md)}
+.dscbox[hidden]{display:none}
+.dscbox label{font:600 12.5px var(--f-ui);color:var(--text)}
+.dscbox input{min-width:0;padding:9px 12px;font:500 14.5px var(--f-ui)}
+.dscbox .dsc-row{align-items:center;margin-top:4px}
+.dscbox .ld{margin:0}
+.dscbox small{font-size:12px;line-height:1.4}
+.dscmsg{font-size:13px;line-height:1.35;color:var(--mute)}
+.dscmsg:empty{display:none}
+.dscmsg.ok{color:var(--hit)}
+.dscmsg.warn{color:var(--amber)}
+.dscmsg.bad{color:var(--miss)}
+
 /* kalkulator value */
 /* przełącznik „bukmacher pokrywa podatek” */
 .taxsw{position:relative;display:flex;align-items:center;gap:10px;margin:10px 0 2px;padding:9px 12px;font-size:13.5px;line-height:1.3;background:var(--card2);border:1px solid var(--line);border-radius:var(--r-md);cursor:pointer}
@@ -1064,7 +1090,21 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 <section class="card" id="topCard"><h2 class="sugh">Top 3 obu drużyn</h2><small class="mute">Średnie z ostatnich meczów w danych: punkty, zbiórki i asysty. <span class="injw">⚠︎</span> = kontuzja, <span class="injw doubt">⚠︎</span> = wątpliwy lub nie zagrał w ostatnim meczu (przyczyny pod tabelą). Kliknij gracza, żeby otworzyć jego kartę na tej statystyce.</small><div id="topBox" style="overflow-x:auto"></div></section>
 <section class="card" id="slipCard"><h2 class="sugh">Mój kupon</h2>
 <ol id="slBody" class="legs" aria-label="Typy na kuponie"></ol>
-<div id="slSum" class="slips"></div><button type="button" class="ld" id="slClear">Wyczyść kupon</button></section>
+<div id="slSum" class="slips"></div>
+<div class="dsc" id="dsc">
+  <div class="dsc-row">
+    <button type="button" class="dscb" id="dscSend"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg><span>Wyślij kupon na Discord</span></button>
+    <button type="button" class="dscset" id="dscSet" aria-expanded="false" aria-controls="dscBox" title="Ustawienia wysyłania na Discord" aria-label="Ustawienia wysyłania na Discord"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.8 7.8 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.4h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.4L6.6 11a7.8 7.8 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
+  </div>
+  <div class="dscbox" id="dscBox" hidden>
+    <label for="dscUrl">Adres webhooka kanału</label>
+    <input id="dscUrl" type="password" autocomplete="off" spellcheck="false" inputmode="url" placeholder="https://discord.com/api/webhooks/…">
+    <div class="dsc-row"><button type="button" class="dscb sm" id="dscSave">Zapisz</button><button type="button" class="ld" id="dscDel">Usuń adres</button></div>
+    <small class="mute">Webhook ustawisz na Discordzie: Ustawienia kanału → Integracje → Webhooki → Nowy webhook → Kopiuj URL. Adres zapisuje się tylko w tej przeglądarce i nie trafia do repozytorium. Kto go zna, może pisać na kanale, więc go nie udostępniaj.</small>
+  </div>
+  <div class="dscmsg" id="dscMsg" role="status" aria-live="polite"></div>
+</div>
+<button type="button" class="ld" id="slClear">Wyczyść kupon</button></section>
 <section class="card" id="valueCard"><h2 class="sugh">Kalkulator value betów</h2><small class="mute">Kliknij „+ Value” na karcie gracza, a typ trafi tu z szansą z modelu. Wpisz kurs bukmachera: „Value ✓” gdy przewaga (EV) po podatku wynosi co najmniej 1% i nie spada poniżej −4% przy ostrożnej szansie (lekko obniżonej z powodu niepewności), a gracz ma co najmniej 6 meczów; „Słabe value” gdy EV jest dodatnie, ale niepewne; „Na granicy” od −3% do 0; „Brak value” poniżej. Typ z kursem dodasz do kuponu przyciskiem „+ Kupon”.</small>
 <label class="taxsw"><input type="checkbox" id="noTax"><span class="tsw" aria-hidden="true"></span><span>Bukmacher pokrywa podatek za mnie <small class="mute">(gra bez podatku – liczymy bez 12%)</small></span></label>
 <div id="vlList" class="vlist"></div><button type="button" class="ld" id="vlClear">Wyczyść kalkulator</button></section>
@@ -1773,14 +1813,22 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     });
     renderSlipSum();
   }
-  function renderSlipSum(){
-    var box=$('slSum'); if(!box) return;
-    if(!slip2.length){box.innerHTML=''; return}
+  /* podsumowanie kuponu – jedno źródło liczb dla strony i dla wiadomości na Discordzie */
+  function slipCalc(){
     var prob=1, odds=1, cntP=0, missing=0, games={}, linked=0;
     slip2.forEach(function(x){var c=legP(x), o=parseOdds(x.odds); if(c!==null){prob*=c/100; cntP++} if(o) odds*=o; else missing++; if(x.g){games[x.g]=(games[x.g]||0)+1}});
     Object.keys(games).forEach(function(g){if(games[g]>1) linked+=games[g]});
-    var n=slip2.length, h='', pay=missing?null:CORE.payout(stake,odds);
-    var nt=n+' '+(n===1?'typ':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'typy':'typów'));
+    var n=slip2.length, pay=missing?null:CORE.payout(stake,odds);
+    return {n:n,prob:prob,odds:odds,cntP:cntP,missing:missing,linked:linked,pay:pay,
+      ev:(!missing&&n&&cntP===n)?prob*odds*(1-CFG.TAX)-1:null, bk:missing?null:1/odds};
+  }
+  function plural(n,a,b,c){return n===1?a:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c)}
+  function renderSlipSum(){
+    var box=$('slSum'); if(!box) return;
+    renderDsc();
+    if(!slip2.length){box.innerHTML=''; return}
+    var S=slipCalc(), prob=S.prob, odds=S.odds, cntP=S.cntP, missing=S.missing, linked=S.linked, n=S.n, h='', pay=S.pay;
+    var nt=n+' '+plural(n,'typ','typy','typów');
     /* bohater kuponu: możliwa wygrana, obok kurs łączny i stawka */
     h+='<div class="shero"><div class="shw"><small>Możliwa wygrana</small><b>'+(missing?'–':money(pay.win))+'</b>'+
        (missing?'':'<span class="'+(pay.profit>=0?'pos':'neg')+'">'+(pay.profit>=0?'+':'')+money(pay.profit)+' · '+pct(pay.profitPct)+'</span>')+'</div>'+
@@ -1788,7 +1836,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
        '<div><small>Stawka</small><b>'+money(stake)+'</b><span class="mute">stała</span></div></div></div>';
     if(missing){h+='<div class="snote">Uzupełnij poprawny kurs (1,01–50) przy '+missing+' '+(missing===1?'typie':'typach')+', żeby policzyć wygraną.</div>'}
     else{
-      var ev=cntP===n?prob*odds*(1-CFG.TAX)-1:null, bk=1/odds;
+      var ev=S.ev, bk=S.bk;
       h+='<div class="srows">'+
         (CFG.TAX?'<div><span>Podatek '+Math.round(CFG.TAX*100)+'% od stawki</span><span>−'+money(stake*CFG.TAX)+'</span></div>'+
         '<div><span>Stawka po podatku</span><span>'+money(pay.net)+'</span></div>':'<div><span>Podatek od stawki</span><span>pokrywa bukmacher</span></div>')+
@@ -1815,6 +1863,88 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     var ab=$('addValue');
     if(ab) ab.onclick=function(){addValue(pl,key,line,over); var b=this; b.textContent='Dodano ✓'; setTimeout(function(){b.textContent='+ Value'},1200)};
     var sc=$('slClear'); if(sc) sc.onclick=function(){slip2=[]; saveSlip(); renderSlip()};
+  })();
+  /* ===== Wysyłanie kuponu na kanał Discord (webhook) =====
+     Adres webhooka jest sekretem: trzymamy go wyłącznie w localStorage tej przeglądarki, nigdy w kodzie. */
+  var DSC_RE=/^https:\/\/(?:(?:canary|ptb)\.)?discord(?:app)?\.com\/api\/(?:v\d+\/)?webhooks\/\d+\/[\w-]+$/;
+  var dscBusy=false, dscLast='', dscArm='';
+  function lsGet(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+  function lsSet(k,v){try{if(v) localStorage.setItem(k,v); else localStorage.removeItem(k)}catch(e){}}
+  function dscMsg(t,cls){var m=$('dscMsg'); if(m){m.textContent=t||''; m.className='dscmsg'+(cls?' '+cls:'')}}
+  function mdEsc(t){return String(t==null?'':t).replace(/([\\*_~`|>])/g,'\\$1').replace(/@/g,'@\u200b')}
+  function slipSig(){return JSON.stringify(slip2.map(function(x){return [x.id||x.n,x.k,x.line,x.over,String(x.odds)]}))}
+  function renderDsc(){
+    var b=$('dscSend'); if(!b) return;
+    var S=slipCalc(), hook=lsGet('dscHook');
+    b.disabled=dscBusy||!S.n||!!S.missing;
+    b.title=!S.n?'Kupon jest pusty':S.missing?'Uzupełnij kursy wszystkich typów':!hook?'Najpierw ustaw adres webhooka (zębatka obok)':'';
+    if(dscArm&&dscArm!==slipSig()) dscArm='';
+  }
+  function dscPayload(){
+    var S=slipCalc(), lines=[], max=20;
+    slip2.slice(0,max).forEach(function(x,i){
+      var fp=x.type!=='team'?findP(x):null, tm=x.type==='team'?x.team:(fp&&fp.team)||x.team||'';
+      var sub=x.sub||(tm?teamName(tm):''), c=legP(x), o=parseOdds(x.odds);
+      lines.push('**'+(i+1)+'. '+mdEsc(x.n)+'**'+(sub?' · '+mdEsc(sub):'')+'\n'+mdEsc(typeTxt(x))+' · kurs **'+(o?o.toFixed(2).replace('.',','):'–')+'**'+(c!==null?' · szansa '+c+'%':''));
+    });
+    if(slip2.length>max) lines.push('… i '+(slip2.length-max)+' '+plural(slip2.length-max,'typ','typy','typów')+' więcej');
+    if(S.linked) lines.push('⚠️ '+S.linked+' typy dotyczą tego samego meczu – łączna szansa może być zawyżona.');
+    var f=[
+      {name:'Kurs łączny',value:'**'+S.odds.toFixed(2).replace('.',',')+'**',inline:true},
+      {name:'Stawka',value:money(stake),inline:true},
+      {name:'Możliwa wygrana',value:'**'+money(S.pay.win)+'**',inline:true}
+    ];
+    if(S.ev!==null){
+      f.push({name:'Szansa wg modelu',value:pc1(S.prob),inline:true});
+      f.push({name:'Szansa wg bukmachera',value:pc1(S.bk),inline:true});
+      f.push({name:CFG.TAX?'Value po podatku':'Value',value:(S.ev>=0?'🟢 ':'🔴 ')+pct(S.ev),inline:true});
+    }
+    var e={title:'🏀 Kupon NBA – '+S.n+' '+plural(S.n,'typ','typy','typów'),
+      description:lines.join('\n\n').slice(0,4000), color:S.ev!==null&&S.ev>=0?0x1fae74:0x6d4df2, fields:f,
+      footer:{text:'NBA - Stats'+(CFG.TAX?' · podatek 12% wliczony':' · gra bez podatku')},
+      timestamp:new Date().toISOString()};
+    if(/^https:/.test(location.href)) e.url=location.origin+location.pathname;
+    return {username:'NBA - Stats',embeds:[e],allowed_mentions:{parse:[]}};
+  }
+  function dscSend(){
+    if(dscBusy) return;
+    var hook=lsGet('dscHook'), S=slipCalc();
+    if(!S.n||S.missing){renderDsc(); return}
+    if(!hook){dscOpen(true); dscMsg('Wklej adres webhooka kanału i zapisz – potem wyślij kupon.','warn'); return}
+    var sig=slipSig();
+    if(sig===dscLast&&dscArm!==sig){dscArm=sig; dscMsg('Ten kupon został już wysłany. Kliknij jeszcze raz, żeby wysłać go ponownie.','warn'); return}
+    dscBusy=true; dscArm=''; renderDsc(); dscMsg('Wysyłanie…');
+    var ctl=typeof AbortController==='function'?new AbortController():null, t=ctl?setTimeout(function(){ctl.abort()},CFG.FETCH_TIMEOUT):0;
+    fetch(hook+'?wait=true',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dscPayload()),signal:ctl?ctl.signal:undefined})
+      .then(function(r){
+        if(r.ok){dscLast=sig; dscMsg('Wysłano kupon na Discord ✓','ok'); return}
+        if(r.status===429) return r.json().catch(function(){return {}}).then(function(j){dscMsg('Discord chwilowo ogranicza wysyłanie – spróbuj za '+Math.max(1,Math.ceil(j.retry_after||5))+' s.','bad')});
+        if(r.status===401||r.status===404) dscMsg('Discord nie zna tego webhooka (usunięty albo błędny adres). Wklej nowy adres w ustawieniach.','bad');
+        else dscMsg('Discord odrzucił wiadomość (błąd '+r.status+').','bad');
+      })
+      .catch(function(e){dscMsg(e&&e.name==='AbortError'?'Discord nie odpowiedział w ciągu 10 s – spróbuj ponownie.':'Brak połączenia z Discordem – sprawdź internet i spróbuj ponownie.','bad')})
+      .then(function(){clearTimeout(t); dscBusy=false; renderDsc()});
+  }
+  function dscOpen(v){
+    var box=$('dscBox'), btn=$('dscSet'); if(!box||!btn) return;
+    box.hidden=!v; btn.setAttribute('aria-expanded',v?'true':'false');
+    if(v){$('dscUrl').value=lsGet('dscHook'); $('dscUrl').focus()}
+  }
+  (function(){
+    var sb=$('dscSend'), st=$('dscSet'), sv=$('dscSave'), dl=$('dscDel');
+    if(!sb) return;
+    sb.addEventListener('click',dscSend);
+    st.addEventListener('click',function(){dscOpen($('dscBox').hidden)});
+    sv.addEventListener('click',function(){
+      var u=$('dscUrl').value.trim().replace(/\?.*$/,'');
+      if(!DSC_RE.test(u)){dscMsg('To nie wygląda na adres webhooka Discorda (https://discord.com/api/webhooks/…).','bad'); return}
+      lsSet('dscHook',u);
+      dscOpen(false); dscMsg('Zapisano. Możesz wysłać kupon.','ok'); renderDsc();
+    });
+    dl.addEventListener('click',function(){lsSet('dscHook',''); $('dscUrl').value=''; dscMsg('Usunięto adres webhooka z tej przeglądarki.'); renderDsc()});
+    $('dscUrl').addEventListener('keydown',function(e){if(e.key==='Enter') sv.click()});
+    lsSet('dscName','');   // podpis został usunięty – sprzątamy stary zapis
+    renderDsc();
   })();
   /* przełącznik „gra bez podatku”: zapamiętany w przeglądarce, zmienia ocenę value, kurs opłacalności i kupon */
   (function(){
