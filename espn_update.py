@@ -33,6 +33,9 @@ IMG_LOGO_W = 200     # szerokość zapisywanych logo drużyn
 LAST_N = 10          # ile ostatnich meczów na wykresach
 LAST_LINEUP = 12     # z ilu ostatnich meczów liczymy starty i minuty
 MIN_EACH = 1         # minimalna suma sezonowa punktów, zbiórek i asyst
+BOX_VERSION = 2      # wersja zapisu box score (2 = pełne statystyki: rzuty, przechwyty, bloki, straty, +/-, DNP)
+BACKFILL_PER_RUN = 300   # ile meczów z historii (uzupełnianie/poprzednie sezony) pobieramy w jednym przebiegu
+PAST_SEASONS = 2     # ile poprzednich sezonów trzymamy z pełnymi statystykami (backtest, kalibracja, korelacje)
 ABM = {"NY": "NYK", "GS": "GSW", "SA": "SAS", "NO": "NOP", "UTAH": "UTA", "WSH": "WAS"}   # ESPN -> skróty NBA
 GROUP = {"PG": "G", "SG": "G", "G": "G", "SF": "F", "PF": "F", "F": "F", "C": "C"}
 
@@ -58,34 +61,8 @@ def norm(text):
     return re.sub(r"[^a-z ]", "", plain.lower()).strip()
 
 
-def _nth_sunday(year, month, n):
-    """Data n-tej niedzieli miesiąca (1 = pierwsza)."""
-    d = datetime(year, month, 1)
-    d += timedelta(days=(6 - d.weekday()) % 7)
-    return d + timedelta(weeks=n - 1)
-
-
-def et_offset_hours(d_utc):
-    """Przesunięcie czasu wschodniego USA względem UTC: −4 h w czasie letnim, −5 h w zimowym.
-    Reguła USA: od 2. niedzieli marca 2:00 (7:00 UTC) do 1. niedzieli listopada 2:00 (6:00 UTC).
-    Liczone ręcznie, żeby nie wymagać pakietu tzdata (na Windows zoneinfo bez niego nie działa)."""
-    naive = d_utc.replace(tzinfo=None)
-    start = _nth_sunday(naive.year, 3, 2) + timedelta(hours=7)
-    end = _nth_sunday(naive.year, 11, 1) + timedelta(hours=6)
-    return -4 if start <= naive < end else -5
-
-
-def et_date(ts):
-    """Data meczu w czasie wschodnim USA (ET), z uwzględnieniem czasu letniego."""
-    if len(str(ts)) <= 10:          # sama data bez godziny – nic do przeliczania
-        return str(ts)[:10]
-    try:
-        d = datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
-    except Exception:
-        return str(ts)[:10]
-    if d.tzinfo is not None:
-        d = d.astimezone(timezone.utc)
-    return (d + timedelta(hours=et_offset_hours(d))).strftime("%Y-%m-%d")
+# czas wschodni USA – jedna implementacja dla skryptu i modelu (model/timeutil.py)
+from model.timeutil import _nth_sunday, et_offset_hours, et_date  # noqa: E402,F401
 
 
 def season_year(now=None):
@@ -196,27 +173,57 @@ def num(x, default=0.0):
         return default
 
 
-def parse_box(js):
-    players = []
+def made_att(x):
+    """'5-10' -> (5, 10); brak danych -> (0, 0)."""
+    m = re.match(r"\s*(\d+)\s*-\s*(\d+)", str(x or ""))
+    return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+
+
+# kolumny ESPN (etykiety) -> nasze klucze; kolejność kolumn ESPN bywa różna, więc szukamy po etykiecie
+BOX_SIMPLE = {"MIN": "min", "PTS": "pts", "REB": "reb", "AST": "ast", "STL": "stl", "BLK": "blk", "TO": "to",
+              "OREB": "or", "DREB": "dr", "PF": "pf", "+/-": "pm"}
+BOX_PAIRS = {"FG": ("fgm", "fga"), "3PT": ("tpm", "tpa"), "FT": ("ftm", "fta")}
+
+
+def parse_box(js, with_dnp=False):
+    """Statystyki graczy z podsumowania meczu ESPN. Z with_dnp=True zwraca też listę graczy,
+    którzy byli w protokole, ale nie zagrali (DNP – decyzja trenera, kontuzja, nieaktywni)."""
+    players, dnp = [], []
     for tm in (js.get("boxscore") or {}).get("players", []):
         ab = tri((tm.get("team") or {}).get("abbreviation", ""))
         for st in tm.get("statistics", []):
-            labels = st.get("labels") or []
-            idx = {k: labels.index(k) for k in ("MIN", "PTS", "REB", "AST", "3PT") if k in labels}
+            labels = [str(x).upper() for x in (st.get("labels") or [])]
+            idx = {k: labels.index(k) for k in list(BOX_SIMPLE) + list(BOX_PAIRS) if k in labels}
             for a in st.get("athletes", []):
                 ath, stats = a.get("athlete") or {}, a.get("stats") or []
-                if not ath.get("id") or not stats:
+                if not ath.get("id"):
+                    continue
+                if not stats or a.get("didNotPlay"):
+                    dnp.append({"id": str(ath["id"]), "n": ath.get("displayName", ""), "t": ab,
+                                "r": str(a.get("reason") or ("nieaktywny" if a.get("active") is False else ""))[:60]})
                     continue
 
                 def val(k):
                     i = idx.get(k)
                     return stats[i] if i is not None and i < len(stats) else "0"
 
-                players.append({"id": str(ath["id"]), "n": ath.get("displayName", ""), "t": ab,
-                                "pos": (ath.get("position") or {}).get("abbreviation", ""), "st": bool(a.get("starter")),
-                                "min": num(val("MIN")), "pts": int(num(val("PTS"))), "reb": int(num(val("REB"))),
-                                "ast": int(num(val("AST"))), "tpm": int(num(val("3PT")))})
-    return players
+                row = {"id": str(ath["id"]), "n": ath.get("displayName", ""), "t": ab,
+                       "pos": (ath.get("position") or {}).get("abbreviation", ""), "st": bool(a.get("starter"))}
+                for lab, key in BOX_SIMPLE.items():
+                    v = num(val(lab))
+                    row[key] = v if key == "min" else int(v)
+                for lab, (km, ka) in BOX_PAIRS.items():
+                    row[km], row[ka] = made_att(val(lab))
+                players.append(row)
+    return (players, dnp) if with_dnp else players
+
+
+def box_record(ev, js):
+    """Rekord meczu do zapisu w data/games*.json (albo None, gdy ESPN nie dał jeszcze statystyk)."""
+    players, dnp = parse_box(js, with_dnp=True)
+    if not players:
+        return None
+    return {"ts": ev["ts"], "h": ev["home"], "a": ev["away"], "p": players, "dnp": dnp, "v": BOX_VERSION}
 
 
 def ingest(events, year, store):
@@ -227,11 +234,61 @@ def ingest(events, year, store):
         js = get(f"{SITE}/summary", {"event": ev["id"]})
         if not js:
             continue
-        players = parse_box(js)
-        if players:
-            store[ev["id"]] = {"ts": ev["ts"], "h": ev["home"], "a": ev["away"], "p": players}
+        rec = box_record(ev, js)
+        if rec:
+            store[ev["id"]] = rec
             new += 1
     return new
+
+
+def backfill(events, year, store, budget=BACKFILL_PER_RUN, sleep=0.1):
+    """Stopniowe uzupełnianie historii, najwyżej `budget` zapytań na przebieg:
+    1) mecze bieżącego sezonu zapisane w starym formacie (bez przechwytów, bloków, strat…) – od najnowszych,
+    2) mecze PAST_SEASONS poprzednich sezonów -> data/games_<sezon>.json.
+    Po 10 nieudanych zapytaniach z rzędu przerywa (ESPN ma problem – spróbujemy w następnym przebiegu)."""
+    done = {"upgraded": 0, "past": 0, "failed": 0}
+    fails_in_row = 0
+
+    def fetch(ev):
+        nonlocal fails_in_row
+        js = get(f"{SITE}/summary", {"event": ev["id"]})
+        time.sleep(sleep)
+        rec = box_record(ev, js) if js else None
+        if rec is None:
+            fails_in_row += 1
+            done["failed"] += 1
+        else:
+            fails_in_row = 0
+        return rec
+
+    todo = [gid for gid, g in store.items() if g.get("v", 1) < BOX_VERSION and gid in events]
+    todo.sort(key=lambda gid: store[gid]["ts"], reverse=True)
+    for gid in todo:
+        if budget <= 0 or fails_in_row >= 10:
+            return done
+        budget -= 1
+        rec = fetch(events[gid])
+        if rec:
+            store[gid] = rec
+            done["upgraded"] += 1
+    for yr in range(year - 1, year - 1 - PAST_SEASONS, -1):
+        path = HERE / "data" / f"games_{yr}.json"
+        past = read_json(path, {}) or {}
+        evs = sorted((e for e in events.values() if e["season"] == yr and e["done"] and e["id"] not in past),
+                     key=lambda e: e["ts"], reverse=True)
+        changed = False
+        for ev in evs:
+            if budget <= 0 or fails_in_row >= 10:
+                break
+            budget -= 1
+            rec = fetch(ev)
+            if rec:
+                past[ev["id"]] = rec
+                done["past"] += 1
+                changed = True
+        if changed:
+            write_json(path, past)
+    return done
 
 
 def athlete_id(ath):
@@ -370,6 +427,81 @@ def nba_extra(year):
                     counts[name][1] += 1 if full else 0
         quarters_pct[ab] = {name: round(100 * f / n) for name, (n, f) in counts.items()}
     return {"q": quarters_pct, "top": top}
+
+
+def roster_now(store):
+    """pid -> (nazwa, drużyna) z ostatniego meczu gracza w bieżącym sezonie."""
+    out = {}
+    for g in sorted(store.values(), key=lambda g: g["ts"]):
+        for p in g.get("p", []):
+            out[p["id"]] = (p.get("n", ""), p.get("t", ""))
+    return out
+
+
+def http_bytes(url):
+    try:
+        r = requests.get(url, headers=HEADERS, timeout=20)
+        return r.content if r.status_code == 200 else None
+    except Exception:
+        return None
+
+
+def update_injuries(events, store, year, inj_name, inj_id, now=None):
+    """Łączy raport ESPN z oficjalnym raportem NBA (PDF), zapisuje statusy przed meczami i rozlicza,
+    czy gracze z danym statusem zagrali (z tego liczona jest szansa gry). Zwraca (po nazwisku, po id, scalone)."""
+    from model import injuries as INJ
+    now = now or datetime.now(timezone.utc)
+    roster = roster_now(store)
+    nba_rows, url = INJ.fetch_nba_report(http_bytes, now)
+    print(f"Raport kontuzji NBA: {'wpisów ' + str(len(nba_rows)) + ' (' + url.rsplit('/', 1)[-1] + ')' if nba_rows else 'niedostępny – tylko ESPN'}")
+    merged = INJ.merge(inj_id, nba_rows, roster)
+    # strona: wpisy po id i po nazwisku; „Available” to nie kontuzja – nie pokazujemy
+    by_id = {}
+    for pid, m in merged.items():
+        if m["s"] in ("Available", ""):
+            continue
+        base = dict((inj_id or {}).get(pid) or {})
+        name, team = roster.get(pid, ("", ""))
+        base.update({"s": m["s"], "src": m["src"], "d": m["d"] or base.get("d", ""), "id": pid})
+        base.setdefault("r", "")
+        base.setdefault("t", base.get("t") or team)
+        by_id[pid] = base
+    by_name = {}
+    for key, e in (inj_name or {}).items():
+        pid = e.get("id")
+        if pid and pid in merged and merged[pid]["s"] in ("Available", ""):
+            continue
+        by_name[key] = by_id.get(pid, e) if pid else e
+    for pid, e in by_id.items():
+        nm = roster.get(pid, ("", ""))[0]
+        if nm and norm(nm) not in by_name:
+            by_name[norm(nm)] = e
+    # dziennik statusów przed meczami i rozliczenie po meczach
+    upcoming = {e["id"]: {"ts": e["ts"], "h": e["home"]["ab"], "a": e["away"]["ab"]}
+                for e in events.values() if e.get("season") == year and not e.get("done")}
+    log_path, out_path = HERE / "data" / "injury_log.json", HERE / "data" / "injury_outcomes.json"
+    log = read_json(log_path, {}) or {}
+    outcomes = read_json(out_path, {}) or {}
+    INJ.log_statuses(log, upcoming, merged, roster, now)
+    INJ.settle(log, outcomes, store)
+    write_json(log_path, INJ.prune(log))
+    write_json(out_path, outcomes)
+    INJ.set_outcomes(outcomes)
+    return by_name, by_id, merged
+
+
+def write_projections(events, store, year, merged):
+    """Prognozy modelu na najbliższe mecze -> projections.json (parametry z ostatniego testu historycznego)."""
+    from model import project
+    ev = read_json(HERE / "model_eval.json", {}) or {}
+    try:
+        data = project.build_projections(HERE, year, events, merged, params=ev.get("parametry"),
+                                         disp=ev.get("rozklad"), calib=ev.get("kalibracja_mapa"))
+    except Exception as e:                      # prognozy nie mogą zablokować aktualizacji danych
+        print(f"Prognozy modelu: błąd ({type(e).__name__}: {e}) – zostaje poprzedni projections.json")
+        return
+    project.write(HERE, data)
+    print(f"Prognozy modelu: {len(data['gracze'])} graczy w {len(data['mecze'])} meczach")
 
 
 def season_games(store, events, year):
@@ -569,6 +701,7 @@ def download_images(data, teams):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--images", action="store_true")
+    ap.add_argument("--no-backfill", action="store_true", help="bez uzupełniania historii (szybki przebieg)")
     ap.add_argument("--probe", action="store_true")
     ap.add_argument("--nba", action="store_true", help="dodatkowo odśwież dane z nba.com (nba_api): 4 kwarty i top 3 w H2H")
     args = ap.parse_args()
@@ -598,6 +731,11 @@ def run(args, year):
     new = ingest(events, year, store)
     write_json(store_path, store)
     print(f"Nowe mecze z box score: {new}, zapisanych łącznie: {len(store)}")
+    if not args.no_backfill:
+        bf = backfill(events, year, store)
+        write_json(store_path, store)
+        print(f"Historia: uzupełniono {bf['upgraded']} meczów sezonu, dociągnięto {bf['past']} z poprzednich sezonów"
+              f"{', nieudane: ' + str(bf['failed']) if bf['failed'] else ''}.")
     if not season_games(store, events, year):
         sys.exit("Brak statystyk meczów tego sezonu. Uruchom z --probe, żeby sprawdzić odpowiedź ESPN.")
     extra_path = HERE / "data" / "nba_extra.json"
@@ -612,6 +750,7 @@ def run(args, year):
         prev = read_json(HERE / "nba_data.json", {}) or {}
         inj_name, inj_id = prev.get("injuries") or {}, prev.get("injuries_id") or {}
         print("Nie pobrano listy kontuzji z ESPN – zostawiam poprzednią.")
+    inj_name, inj_id, merged = update_injuries(events, store, year, inj_name, inj_id)
     data = build(teams, events, store, year, inj_name, extra, inj_id)
     if not data["players"] or not data["detail"]["teams"]:
         raise EspnDown("po przeliczeniu brak graczy albo drużyn")
@@ -619,6 +758,7 @@ def run(args, year):
     write_json(HERE / "players_log.json", logs)
     write_json(HERE / "nba_data.json", data)
     print(f"Zapisano nba_data.json: graczy {len(data['players'])}, drużyn {len(data['detail']['teams'])}, kontuzji {len(data['injuries'])}")
+    write_projections(events, store, year, merged)
     if args.images:
         download_images(data, teams)
         print("Zdjęcia i loga: gotowe.")
