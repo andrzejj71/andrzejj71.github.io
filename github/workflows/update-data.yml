@@ -1,1 +1,63 @@
+name: Aktualizacja danych NBA (ESPN)
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write      # żeby po zapisaniu danych uruchomić publikację strony
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobierz repozytorium
+        uses: actions/checkout@v4
+      - name: Ustaw Pythona
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Zainstaluj zależności
+        run: pip install "requests==2.32.*" "pillow==11.*" "pdfplumber==0.11.*"
+      - name: Testy (skrypt i obliczenia strony)
+        run: |
+          python -m unittest discover tests
+          node tests/test_core.js
+      - name: Test historyczny modelu (raz na dobę)
+        # dobór parametrów i kalibracja na danych sprzed testowanych meczów; błąd nie blokuje aktualizacji danych
+        continue-on-error: true
+        run: python -m model.evaluate --if-older 20
+      - name: Zaktualizuj dane i pobierz zdjęcia
+        run: python espn_update.py --images
+      - name: Zapisz dane i zdjęcia w repozytorium
+        id: save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A nba_data.json players_log.json projections.json model_eval.json data img
+          if git diff --cached --quiet; then
+            echo "Bez zmian w danych."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "Aktualizacja danych NBA i zdjęć"
+          # jeśli w międzyczasie ktoś wgrał zmiany, dociągamy je i próbujemy ponownie
+          for i in 1 2 3; do
+            if git push; then echo "pushed=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+            sleep 5
+            git pull --rebase
+          done
+          echo "Nie udało się wysłać zmian po 3 próbach."
+          exit 1
+      - name: Opublikuj stronę z nowymi danymi
+        if: steps.save.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref "${{ github.ref_name }}"
 
