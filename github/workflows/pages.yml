@@ -1,1 +1,54 @@
+name: Publikacja strony (GitHub Pages)
+
+# Publikuje stronę bez Jekylla i bez pobierania obrazu Dockera,
+# więc nie wywala się na błędach "Docker pull failed".
+on:
+  push:
+    branches: [main, master]
+  # uruchamiane przez workflow aktualizacji tylko wtedy, gdy zapisał nowe dane
+  # (commity bota nie uruchamiają "push"); można też ręcznie
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# jedna publikacja naraz; trwającej NIE przerywamy – przerwana publikacja potrafi zablokować następną
+# (tak samo robi oficjalny szablon GitHuba). Kolejne commity czekają, a publikuje się najnowszy.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Pobierz repozytorium
+        uses: actions/checkout@v4
+
+      - name: Przygotuj pliki strony
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+          for f in nba_data.json players_log.json projections.json model_eval.json debug.html favicon.png; do
+            [ -f "$f" ] && cp "$f" _site/ || true
+          done
+          [ -d img ] && cp -r img _site/ || true
+          touch _site/.nojekyll
+
+      - name: Skonfiguruj Pages
+        uses: actions/configure-pages@v5
+
+      - name: Wyślij pliki strony
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Opublikuj
+        id: deployment
+        uses: actions/deploy-pages@v4
 
