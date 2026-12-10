@@ -139,5 +139,80 @@ class Build(unittest.TestCase):
             self.assertAlmostEqual(sum(vals) / len(vals), 1.0, places=2)
 
 
+def espn_summary():
+    """Fragment odpowiedzi ESPN /summary (układ kolumn jak w sezonie 2025-26)."""
+    labels = ["MIN", "PTS", "FG", "3PT", "FT", "REB", "AST", "TO", "STL", "BLK", "OREB", "DREB", "PF", "+/-"]
+    return {"boxscore": {"players": [{"team": {"abbreviation": "GS"}, "statistics": [{"labels": labels, "athletes": [
+        {"athlete": {"id": "1", "displayName": "Alfa", "position": {"abbreviation": "PG"}}, "starter": True,
+         "stats": ["34", "27", "9-18", "4-9", "5-6", "6", "8", "3", "2", "1", "1", "5", "2", "+7"]},
+        {"athlete": {"id": "2", "displayName": "Beta", "position": {"abbreviation": "C"}}, "starter": False,
+         "didNotPlay": True, "reason": "DNP-COACH'S DECISION", "stats": []},
+        {"athlete": {"id": "3", "displayName": "Gamma"}, "active": False, "stats": []}]}]}]}}
+
+
+class ParseBox(unittest.TestCase):
+    def test_pelne_statystyki(self):
+        players, dnp = E.parse_box(espn_summary(), with_dnp=True)
+        self.assertEqual(len(players), 1)
+        a = players[0]
+        self.assertEqual((a["t"], a["min"], a["pts"], a["reb"], a["ast"]), ("GSW", 34.0, 27, 6, 8))
+        self.assertEqual((a["fgm"], a["fga"], a["tpm"], a["tpa"], a["ftm"], a["fta"]), (9, 18, 4, 9, 5, 6))
+        self.assertEqual((a["stl"], a["blk"], a["to"], a["or"], a["dr"], a["pf"], a["pm"]), (2, 1, 3, 1, 5, 2, 7))
+        self.assertTrue(a["st"])
+        self.assertEqual([(d["id"], d["r"]) for d in dnp], [("2", "DNP-COACH'S DECISION"), ("3", "nieaktywny")])
+
+    def test_stary_uklad_kolumn(self):
+        js = espn_summary()
+        st = js["boxscore"]["players"][0]["statistics"][0]
+        order = ["MIN", "FG", "3PT", "FT", "OREB", "DREB", "REB", "AST", "STL", "BLK", "TO", "PF", "+/-", "PTS"]
+        old = dict(zip(st["labels"], st["athletes"][0]["stats"]))
+        st["labels"], st["athletes"][0]["stats"] = order, [old[k] for k in order]
+        a = E.parse_box(js)[0]
+        self.assertEqual((a["pts"], a["tpm"], a["to"], a["pm"]), (27, 4, 3, 7))
+
+    def test_rekord_meczu_ma_wersje(self):
+        ev = {"ts": "2026-11-01T00:00Z", "home": {"ab": "GSW", "score": 110}, "away": {"ab": "LAL", "score": 100}}
+        rec = E.box_record(ev, espn_summary())
+        self.assertEqual(rec["v"], E.BOX_VERSION)
+        self.assertEqual(len(rec["dnp"]), 2)
+        self.assertIsNone(E.box_record(ev, {"boxscore": {"players": []}}))
+
+
+class Backfill(PodmianaGet):
+    def setUp(self):
+        super().setUp()
+        import tempfile
+        self._here = E.HERE
+        self.tmp = tempfile.TemporaryDirectory()
+        E.HERE = Path(self.tmp.name)
+
+    def tearDown(self):
+        super().tearDown()
+        E.HERE = self._here
+        self.tmp.cleanup()
+
+    def test_limit_i_kolejnosc(self):
+        ev = lambda i, yr, ts: {"id": str(i), "ts": ts, "season": yr, "done": True,
+                                "home": {"ab": "GSW", "score": 1}, "away": {"ab": "LAL", "score": 0}}
+        events = {"1": ev(1, 2027, "2026-11-01T00:00Z"), "2": ev(2, 2027, "2026-11-05T00:00Z"),
+                  "3": ev(3, 2026, "2026-01-01T00:00Z"), "4": ev(4, 2026, "2026-02-01T00:00Z")}
+        store = {"1": {"ts": "2026-11-01T00:00Z", "p": [{"id": "x"}]}, "2": {"ts": "2026-11-05T00:00Z", "p": [{"id": "x"}]}}
+        asked = []
+        E.get = lambda url, params=None, tries=3: asked.append(params["event"]) or espn_summary()
+        done = E.backfill(events, 2027, store, budget=3, sleep=0)
+        self.assertEqual(asked, ["2", "1", "4"])          # najpierw stare rekordy sezonu (od najnowszych), potem historia
+        self.assertEqual((done["upgraded"], done["past"]), (2, 1))
+        self.assertEqual(store["2"]["v"], E.BOX_VERSION)
+        self.assertIn("4", E.read_json(E.HERE / "data" / "games_2026.json"))
+
+    def test_przerywa_po_serii_bledow(self):
+        events = {str(i): {"id": str(i), "ts": f"2026-01-{i:02d}T00:00Z", "season": 2026, "done": True,
+                           "home": {"ab": "A", "score": 1}, "away": {"ab": "B", "score": 0}} for i in range(1, 25)}
+        calls = []
+        E.get = lambda url, params=None, tries=3: calls.append(1) and None
+        E.backfill(events, 2027, {}, budget=100, sleep=0)
+        self.assertEqual(len(calls), 10)
+
+
 if __name__ == "__main__":
     unittest.main()

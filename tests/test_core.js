@@ -68,4 +68,20 @@ t('zegar meczu', () => {
   assert.strictEqual(C.gameMinutes(0, '').elapsed, 0);
 });
 t('escapowanie', () => { assert.strictEqual(C.esc('<b a="1">\'&'), '&lt;b a=&quot;1&quot;&gt;&#39;&amp;'); });
+t('prognoza modelu z projections.json', () => {
+  // P(X≤k) od k0=10: 10->0.1, 11->0.3, 12->0.6, 13->0.9, 14->1.0
+  const st = { mu: 12, se: 1, k0: 10, cdf: [0.1, 0.3, 0.6, 0.9, 1.0] };
+  assert.strictEqual(C.cdfAt(st, 5), 0); assert.strictEqual(C.cdfAt(st, 99), 1);
+  near(C.pjOver(st, 11.5), 0.7, 1e-9, 'P(X>11,5)'); near(C.pjOver(st, 9.5), 1, 1e-9, 'poniżej k0');
+  const r = C.pjModel(st, 11.5, true, null);
+  near(r.p, 0.7, 1e-9, 'over'); near(r.lo, 0.4, 1e-9, 'linia +se'); near(r.hi, 0.9, 1e-9, 'linia −se');
+  const u = C.pjModel(st, 11.5, false, null);
+  near(u.p, 0.3, 1e-9, 'under'); assert.ok(u.lo <= u.p && u.p <= u.hi);
+  // kalibracja: 70% modelu -> 62% (interpolacja między punktami mapy), poza zakresem – wartość skrajna
+  const map = [[0.3, 0.32], [0.5, 0.5], [0.8, 0.66]];
+  near(C.calib(map, 0.7), 0.5 + 0.16 * (0.2 / 0.3), 1e-9, 'interpolacja');
+  near(C.calib(map, 0.95), 0.66, 1e-9, 'górna granica'); near(C.calib(map, 0.1), 0.32, 1e-9, 'dolna granica');
+  near(C.pjModel(st, 11.5, true, map).p, C.calib(map, 0.7), 1e-9, 'skalibrowane over');
+  assert.strictEqual(C.calib([], 0.42), 0.42);
+});
 console.log(`\n${ok} testów OK`);
