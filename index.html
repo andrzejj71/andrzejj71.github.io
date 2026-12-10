@@ -1199,6 +1199,31 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     var se=n>1?Math.sqrt(v/n):m;
     return {pOver:over(m),lo:over(Math.max(m-se,0)),hi:over(m+se),m:m,sd:Math.sqrt(v),n:n};
   };
+  /* ===== prognoza modelu z projections.json (liczona w GitHub Actions) =====
+     st = {mu, se, k0, cdf}: cdf[i] = P(X ≤ k0+i); poniżej k0 ≈ 0, za końcem listy ≈ 1 */
+  C.cdfAt=function(st,k){
+    if(!st||!st.cdf||!st.cdf.length) return null;
+    var i=Math.floor(k)-(st.k0||0);
+    if(i<0) return 0; if(i>=st.cdf.length) return 1;
+    return st.cdf[i];
+  };
+  C.pjOver=function(st,line){var c=C.cdfAt(st,Math.floor(line)); return c===null?null:Math.max(0,Math.min(1,1-c))};
+  /* mapa kalibracji (regresja izotoniczna z testu historycznego): [[p_modelu, p_rzeczywiste], …] rosnąco */
+  C.calib=function(map,p){
+    if(!map||!map.length||p==null) return p;
+    if(p<=map[0][0]) return map[0][1];
+    var L=map[map.length-1]; if(p>=L[0]) return L[1];
+    for(var i=1;i<map.length;i++){var a=map[i-1],b=map[i]; if(p<=b[0]) return b[0]>a[0]?a[1]+(b[1]-a[1])*(p-a[0])/(b[0]-a[0]):b[1]}
+    return p;
+  };
+  /* szansa over/under z prognozy: skalibrowana, z zakresem (średnia ± błąd standardowy = przesunięcie linii) */
+  C.pjModel=function(st,line,over,map){
+    var po=C.pjOver(st,line); if(po===null) return null;
+    var se=st.se||0, a=C.pjOver(st,line+se), b=C.pjOver(st,line-se);
+    var cal=function(x){return C.calib(map,x)};
+    var pO=cal(po), lo=cal(a), hi=cal(b);
+    return over?{p:pO,lo:lo,hi:hi}:{p:1-pO,lo:1-hi,hi:1-lo};
+  };
   /* rozkład normalny – sumy punktów drużyn (duże liczby) */
   C.ncdf=function(z){var t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
   C.normalModel=function(vals,line){
@@ -1347,6 +1372,11 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
      z zakresem niepewności (średnia ± błąd standardowy) */
   function modelP(p,k,ln,ov){
     var d=p&&p.s&&(p.s[k]||comboOf(p,k)); if(!d||!d[2]||!d[2].length) return null;
+    var g=ADJ_ON?pjFor(p,k):null;
+    if(g){
+      var r=NBA.core.pjModel(g.stats[k],ln,ov,NBA.PJ.kalibracja), pc=function(x){return Math.round(x*100)};
+      if(r) return {p:pc(r.p),lo:pc(r.lo),hi:pc(r.hi),m:mn(d[2]),mm:g.stats[k].mu,adj:null,n:g.ns,src:'model',pj:g};
+    }
     var v=d[2], adj=ADJ_ON?oppFactor(p,k):null, cm=NBA.core.countModel(v,ln,adj?adj.f:1); if(!cm) return null;
     var pr=function(x){return Math.round(x*100)};
     return {p:pr(ov?cm.pOver:1-cm.pOver), lo:pr(ov?cm.lo:1-cm.hi), hi:pr(ov?cm.hi:1-cm.lo), m:mn(v), mm:cm.m, adj:adj, n:cm.n};
@@ -1358,6 +1388,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     var cb=$('adjChk'); if(cb.checked!==ADJ_ON) cb.checked=ADJ_ON;
     var a=mp&&mp.adj, txt;
     if(!ADJ_ON) txt='<span class="mute">Szansa liczona z samej średniej ostatnich meczów.</span>';
+    else if(mp&&mp.src==='model') txt=pjText(mp);
     else if(!a) txt='<span class="mute">Brak danych o obronie najbliższego rywala – szansa z samej średniej.</span>';
     else{
       var pc=Math.round((a.f-1)*100), lab=pc>=3?'<b class="pos">łatwy rywal</b>':pc<=-3?'<b class="neg">trudny rywal</b>':'<b>przeciętny rywal</b>';
@@ -1370,12 +1401,36 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     }
     renderAdj._anim=false;
   }
+  function pjText(mp){
+    var g=mp.pj, f=[], n2=function(x){return x.toFixed(2).replace('.',',')};
+    var rv=g.rywal&&(COMBO[key]||[key]).map(function(x){return g.rywal[x]}).filter(function(x){return x}), rf=rv&&rv.length?rv.reduce(function(a,b){return a+b},0)/rv.length:1;
+    if(Math.abs(rf-1)>=0.01) f.push('rywal ×'+n2(rf));
+    if(Math.abs(g.pace-1)>=0.01) f.push('tempo ×'+n2(g.pace));
+    if(g.b2b) f.push('back-to-back');
+    if(g.fx_min&&g.fx_min.powrot) f.push('powrót po przerwie');
+    if(g.absent&&g.absent.length) f.push('bez: '+g.absent.slice(0,2).join(', '));
+    return '<span>Model: <b style="color:var(--text)">'+mp.mm.toFixed(1).replace('.',',')+'</b> · ok. <b style="color:var(--text)">'+Math.round(g.min[0])+' min</b> (±'+Math.round(g.min[1])+') vs '+escH(teamName(g.opp))+'</span>'+
+      '<span class="mute">'+(f.length?escH(f.join(' · '))+' · ':'')+'jakość danych: '+escH(g.ql)+'</span>';
+  }
   document.addEventListener('change',function(e){
     if(e.target&&e.target.id==='adjChk'){ADJ_ON=e.target.checked; renderAdj._anim=true; try{localStorage.setItem('adjOn',ADJ_ON?'1':'0')}catch(x){} render(); if(typeof renderValue==='function') renderValue(); if(typeof renderSlip==='function') renderSlip()}
   });
   /* ===== minuty i historia przeciw rywalowi ===== */
   function ddmm(iso){var a=String(iso||'').split('-'); return a.length===3?a[2]+'.'+a[1]:String(iso||'')}
   function lgVal(row,k){return (COMBO[k]||[k]).reduce(function(s,x){return s+(+row[LGI[x]]||0)},0)}
+  /* prognozy modelu: projections.json (GitHub Actions, co 30 min); brak pliku = stary model z ostatnich meczów */
+  NBA.PJ=null;
+  function loadPJ(){
+    return fetch('projections.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(d){
+      if(d&&d.gracze&&typeof d.gracze==='object'){NBA.PJ=d; try{render()}catch(e){} if(typeof renderValue==='function') try{renderValue()}catch(e){}}
+    }).catch(function(){});
+  }
+  function pjFor(p,k){
+    var P=NBA.PJ, g=P&&p&&P.gracze[p.id];
+    if(!g||!g.stats||!g.stats[k]) return null;
+    if(p.team&&g.t!==p.team) return null;          // gracz zmienił drużynę – prognoza nieaktualna
+    return g;
+  }
   /* log sezonu: osobny plik players_log.json, wczytywany przy pierwszej potrzebie (nie przy starcie strony) */
   var LOG=null, logState='idle';
   function ensureLog(){
@@ -1438,7 +1493,8 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     if(rb){
       var few=mp&&mp.n<NBA.core.CFG.MIN_GAMES_VALUE;
       rb.innerHTML=mp?('<span>Zakres niepewności: <b>'+mp.lo+'–'+mp.hi+'%</b></span><span class="mute">z '+mp.n+' '+(mp.n===1?'meczu':'meczów')+(mp.hi-mp.lo>=20?' · duży rozrzut wyników':'')+'</span>'+
-        (few?'<span class="xwarn">⚠︎ Mała próba – szansa mało wiarygodna, kalkulator nie da oceny „Value ✓”.</span>':'')):'';
+        (few?'<span class="xwarn">⚠︎ Mała próba – szansa mało wiarygodna, kalkulator nie da oceny „Value ✓”.</span>':'')+
+        (mp.pj&&mp.pj.play<1?'<span class="xwarn">⚠︎ Status: '+escH(mp.pj.status)+(mp.pj.src?' ('+escH(mp.pj.src)+')':'')+' – szansa gry ok. '+Math.round(mp.pj.play*100)+'%. Szansa powyżej zakłada, że zagra.</span>':'')):'';
       rb.classList.toggle('few',!!few);
     }
     var rg=$('ring'); if(rg&&mp) rg.title='Szansa wg modelu: '+mp.p+'% (zakres '+mp.lo+'–'+mp.hi+'%)';
@@ -2240,6 +2296,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   window.addEventListener('load',function(){
     var ap=document.querySelector('.app'); if(ap) ap.classList.add('loading');
     var stage='net';
+    loadPJ();
     fetch('nba_data.json',{cache:'no-cache'}).then(function(r){if(!r.ok) throw new Error('http'); return r.json()}).then(function(d){
       /* najpierw sprawdzamy kształt pliku – niczego nie podmieniamy, jeśli jest niepełny */
       stage='bad';
