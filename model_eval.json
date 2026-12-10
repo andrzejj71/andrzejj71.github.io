@@ -1,0 +1,561 @@
+{
+ "wersja_modelu": "2.0",
+ "utworzono": "2026-12-10T18:05:53Z",
+ "mecze": 342,
+ "okres": [
+  "2026-10-20",
+  "2026-12-08"
+ ],
+ "okres_testu": [
+  "2026-11-21",
+  "2026-12-08"
+ ],
+ "parametry": {
+  "prior_min": 40.0,
+  "hl_rate": 80.0,
+  "beta_def": 0.5,
+  "use_tm": 0.0
+ },
+ "rozklad": {
+  "pts": "nb",
+  "reb": "nb",
+  "ast": "nb",
+  "tpm": "nb"
+ },
+ "test": {
+  "ast": {
+   "n": 1646,
+   "trafienia": 0.432,
+   "brier_nowy": 0.23555,
+   "brier_stary": 0.24116,
+   "logloss_nowy": 0.664,
+   "logloss_stary": 0.68314,
+   "logscore_nowy": 1.8831,
+   "logscore_stary": 1.9203,
+   "sr_szansa_nowy": 0.431,
+   "sr_szansa_stary": 0.4273
+  },
+  "pa": {
+   "n": 1646,
+   "trafienia": 0.4471,
+   "brier_nowy": 0.24359,
+   "brier_stary": 0.24558,
+   "logloss_nowy": 0.68045,
+   "logloss_stary": 0.68422,
+   "logscore_nowy": 3.3039,
+   "logscore_stary": 3.3394,
+   "sr_szansa_nowy": 0.4445,
+   "sr_szansa_stary": 0.4455
+  },
+  "pr": {
+   "n": 1646,
+   "trafienia": 0.4496,
+   "brier_nowy": 0.24635,
+   "brier_stary": 0.24663,
+   "logloss_nowy": 0.68621,
+   "logloss_stary": 0.68636,
+   "logscore_nowy": 3.3846,
+   "logscore_stary": 3.4442,
+   "sr_szansa_nowy": 0.4469,
+   "sr_szansa_stary": 0.4475
+  },
+  "pra": {
+   "n": 1646,
+   "trafienia": 0.4605,
+   "brier_nowy": 0.24854,
+   "brier_stary": 0.24835,
+   "logloss_nowy": 0.69105,
+   "logloss_stary": 0.68981,
+   "logscore_nowy": 3.4706,
+   "logscore_stary": 3.527,
+   "sr_szansa_nowy": 0.4518,
+   "sr_szansa_stary": 0.4525
+  },
+  "pts": {
+   "n": 1646,
+   "trafienia": 0.4374,
+   "brier_nowy": 0.24316,
+   "brier_stary": 0.24552,
+   "logloss_nowy": 0.67935,
+   "logloss_stary": 0.68414,
+   "logscore_nowy": 3.2093,
+   "logscore_stary": 3.2452,
+   "sr_szansa_nowy": 0.4379,
+   "sr_szansa_stary": 0.4376
+  },
+  "ra": {
+   "n": 1646,
+   "trafienia": 0.4672,
+   "brier_nowy": 0.24189,
+   "brier_stary": 0.24797,
+   "logloss_nowy": 0.67679,
+   "logloss_stary": 0.68912,
+   "logscore_nowy": 2.5888,
+   "logscore_stary": 2.63,
+   "sr_szansa_nowy": 0.453,
+   "sr_szansa_stary": 0.4509
+  },
+  "reb": {
+   "n": 1646,
+   "trafienia": 0.452,
+   "brier_nowy": 0.23836,
+   "brier_stary": 0.24478,
+   "logloss_nowy": 0.66967,
+   "logloss_stary": 0.68259,
+   "logscore_nowy": 2.234,
+   "logscore_stary": 2.2738,
+   "sr_szansa_nowy": 0.4511,
+   "sr_szansa_stary": 0.4434
+  },
+  "tpm": {
+   "n": 1646,
+   "trafienia": 0.3676,
+   "brier_nowy": 0.21104,
+   "brier_stary": 0.21738,
+   "logloss_nowy": 0.60427,
+   "logloss_stary": 0.62018,
+   "logscore_nowy": 1.4503,
+   "logscore_stary": 1.4791,
+   "sr_szansa_nowy": 0.3819,
+   "sr_szansa_stary": 0.3732
+  }
+ },
+ "walidacja": {
+  "ast": {
+   "n": 2399,
+   "trafienia": 0.4639,
+   "brier_nowy": 0.24221,
+   "brier_stary": 0.24843,
+   "logloss_nowy": 0.67747,
+   "logloss_stary": 0.69086,
+   "logscore_nowy": 1.9179,
+   "logscore_stary": 1.96,
+   "sr_szansa_nowy": 0.4393,
+   "sr_szansa_stary": 0.4238
+  },
+  "pa": {
+   "n": 2399,
+   "trafienia": 0.4727,
+   "brier_nowy": 0.24988,
+   "brier_stary": 0.25012,
+   "logloss_nowy": 0.69322,
+   "logloss_stary": 0.69345,
+   "logscore_nowy": 3.3457,
+   "logscore_stary": 3.4193,
+   "sr_szansa_nowy": 0.4601,
+   "sr_szansa_stary": 0.4459
+  },
+  "pr": {
+   "n": 2399,
+   "trafienia": 0.4594,
+   "brier_nowy": 0.247,
+   "brier_stary": 0.24875,
+   "logloss_nowy": 0.68735,
+   "logloss_stary": 0.6907,
+   "logscore_nowy": 3.4199,
+   "logscore_stary": 3.4932,
+   "sr_szansa_nowy": 0.4602,
+   "sr_szansa_stary": 0.4491
+  },
+  "pra": {
+   "n": 2399,
+   "trafienia": 0.4694,
+   "brier_nowy": 0.2494,
+   "brier_stary": 0.24999,
+   "logloss_nowy": 0.69233,
+   "logloss_stary": 0.69318,
+   "logscore_nowy": 3.5095,
+   "logscore_stary": 3.5884,
+   "sr_szansa_nowy": 0.465,
+   "sr_szansa_stary": 0.4525
+  },
+  "pts": {
+   "n": 2399,
+   "trafienia": 0.4739,
+   "brier_nowy": 0.24792,
+   "brier_stary": 0.25069,
+   "logloss_nowy": 0.68906,
+   "logloss_stary": 0.69467,
+   "logscore_nowy": 3.2512,
+   "logscore_stary": 3.3171,
+   "sr_szansa_nowy": 0.4519,
+   "sr_szansa_stary": 0.4379
+  },
+  "ra": {
+   "n": 2399,
+   "trafienia": 0.4523,
+   "brier_nowy": 0.24071,
+   "brier_stary": 0.24748,
+   "logloss_nowy": 0.67432,
+   "logloss_stary": 0.68815,
+   "logscore_nowy": 2.6009,
+   "logscore_stary": 2.663,
+   "sr_szansa_nowy": 0.4588,
+   "sr_szansa_stary": 0.4506
+  },
+  "reb": {
+   "n": 2399,
+   "trafienia": 0.4285,
+   "brier_nowy": 0.23951,
+   "brier_stary": 0.24569,
+   "logloss_nowy": 0.67194,
+   "logloss_stary": 0.68471,
+   "logscore_nowy": 2.2453,
+   "logscore_stary": 2.2873,
+   "sr_szansa_nowy": 0.4467,
+   "sr_szansa_stary": 0.4382
+  },
+  "tpm": {
+   "n": 2399,
+   "trafienia": 0.3997,
+   "brier_nowy": 0.21982,
+   "brier_stary": 0.22451,
+   "logloss_nowy": 0.62699,
+   "logloss_stary": 0.66951,
+   "logscore_nowy": 1.4894,
+   "logscore_stary": 1.5147,
+   "sr_szansa_nowy": 0.3899,
+   "sr_szansa_stary": 0.3717
+  }
+ },
+ "kalibracja_test_nowy": [
+  {
+   "od": 0,
+   "do": 0.3,
+   "n": 1043,
+   "trafienia": 266,
+   "skutecznosc": 0.255,
+   "sr_szansa": 0.2381
+  },
+  {
+   "od": 0.3,
+   "do": 0.4,
+   "n": 3639,
+   "trafienia": 1335,
+   "skutecznosc": 0.3669,
+   "sr_szansa": 0.3592
+  },
+  {
+   "od": 0.4,
+   "do": 0.45,
+   "n": 2717,
+   "trafienia": 1178,
+   "skutecznosc": 0.4336,
+   "sr_szansa": 0.4256
+  },
+  {
+   "od": 0.45,
+   "do": 0.5,
+   "n": 2396,
+   "trafienia": 1170,
+   "skutecznosc": 0.4883,
+   "sr_szansa": 0.4733
+  },
+  {
+   "od": 0.5,
+   "do": 0.55,
+   "n": 1672,
+   "trafienia": 878,
+   "skutecznosc": 0.5251,
+   "sr_szansa": 0.5234
+  },
+  {
+   "od": 0.55,
+   "do": 0.6,
+   "n": 937,
+   "trafienia": 507,
+   "skutecznosc": 0.5411,
+   "sr_szansa": 0.5728
+  },
+  {
+   "od": 0.6,
+   "do": 0.65,
+   "n": 453,
+   "trafienia": 267,
+   "skutecznosc": 0.5894,
+   "sr_szansa": 0.6211
+  },
+  {
+   "od": 0.65,
+   "do": 0.7,
+   "n": 180,
+   "trafienia": 106,
+   "skutecznosc": 0.5889,
+   "sr_szansa": 0.672
+  },
+  {
+   "od": 0.7,
+   "do": 0.8,
+   "n": 116,
+   "trafienia": 66,
+   "skutecznosc": 0.569,
+   "sr_szansa": 0.7354
+  },
+  {
+   "od": 0.8,
+   "do": 1.0,
+   "n": 15,
+   "trafienia": 10,
+   "skutecznosc": 0.6667,
+   "sr_szansa": 0.8383
+  }
+ ],
+ "kalibracja_test_stary": [
+  {
+   "od": 0,
+   "do": 0.3,
+   "n": 431,
+   "trafienia": 100,
+   "skutecznosc": 0.232,
+   "sr_szansa": 0.1763
+  },
+  {
+   "od": 0.3,
+   "do": 0.4,
+   "n": 2176,
+   "trafienia": 775,
+   "skutecznosc": 0.3562,
+   "sr_szansa": 0.3669
+  },
+  {
+   "od": 0.4,
+   "do": 0.45,
+   "n": 4696,
+   "trafienia": 2044,
+   "skutecznosc": 0.4353,
+   "sr_szansa": 0.4279
+  },
+  {
+   "od": 0.45,
+   "do": 0.5,
+   "n": 4379,
+   "trafienia": 2112,
+   "skutecznosc": 0.4823,
+   "sr_szansa": 0.4707
+  },
+  {
+   "od": 0.5,
+   "do": 0.55,
+   "n": 1264,
+   "trafienia": 631,
+   "skutecznosc": 0.4992,
+   "sr_szansa": 0.5175
+  },
+  {
+   "od": 0.55,
+   "do": 0.6,
+   "n": 222,
+   "trafienia": 121,
+   "skutecznosc": 0.545,
+   "sr_szansa": 0.5674
+  }
+ ],
+ "kalibracja_test_po_korekcie": [
+  {
+   "od": 0,
+   "do": 0.3,
+   "n": 946,
+   "trafienia": 234,
+   "skutecznosc": 0.2474,
+   "sr_szansa": 0.2321
+  },
+  {
+   "od": 0.3,
+   "do": 0.4,
+   "n": 2026,
+   "trafienia": 695,
+   "skutecznosc": 0.343,
+   "sr_szansa": 0.3463
+  },
+  {
+   "od": 0.4,
+   "do": 0.45,
+   "n": 4144,
+   "trafienia": 1720,
+   "skutecznosc": 0.4151,
+   "sr_szansa": 0.4201
+  },
+  {
+   "od": 0.45,
+   "do": 0.5,
+   "n": 2846,
+   "trafienia": 1392,
+   "skutecznosc": 0.4891,
+   "sr_szansa": 0.4791
+  },
+  {
+   "od": 0.5,
+   "do": 0.55,
+   "n": 1488,
+   "trafienia": 775,
+   "skutecznosc": 0.5208,
+   "sr_szansa": 0.517
+  },
+  {
+   "od": 0.55,
+   "do": 0.6,
+   "n": 1126,
+   "trafienia": 623,
+   "skutecznosc": 0.5533,
+   "sr_szansa": 0.5775
+  },
+  {
+   "od": 0.6,
+   "do": 0.65,
+   "n": 592,
+   "trafienia": 344,
+   "skutecznosc": 0.5811,
+   "sr_szansa": 0.6162
+  }
+ ],
+ "kalibracja_ocena": {
+  "nowy_surowy": {
+   "brier": 0.23856,
+   "logloss": 0.66897
+  },
+  "nowy_skalibrowany": {
+   "brier": 0.23812,
+   "logloss": 0.66765
+  },
+  "stary": {
+   "brier": 0.24217,
+   "logloss": 0.67744
+  }
+ },
+ "kalibracja_mapa": [
+  [
+   0.0886,
+   0.013
+  ],
+  [
+   0.1694,
+   0.1721
+  ],
+  [
+   0.2063,
+   0.2344
+  ],
+  [
+   0.236,
+   0.2683
+  ],
+  [
+   0.2562,
+   0.2692
+  ],
+  [
+   0.2724,
+   0.2846
+  ],
+  [
+   0.2843,
+   0.2986
+  ],
+  [
+   0.2982,
+   0.3157
+  ],
+  [
+   0.3154,
+   0.3269
+  ],
+  [
+   0.3278,
+   0.3539
+  ],
+  [
+   0.3404,
+   0.3542
+  ],
+  [
+   0.3531,
+   0.3609
+  ],
+  [
+   0.3589,
+   0.3758
+  ],
+  [
+   0.3627,
+   0.3814
+  ],
+  [
+   0.3729,
+   0.3962
+  ],
+  [
+   0.3823,
+   0.3979
+  ],
+  [
+   0.3905,
+   0.4094
+  ],
+  [
+   0.3989,
+   0.4171
+  ],
+  [
+   0.4125,
+   0.4198
+  ],
+  [
+   0.4242,
+   0.4216
+  ],
+  [
+   0.4303,
+   0.4236
+  ],
+  [
+   0.437,
+   0.4503
+  ],
+  [
+   0.4402,
+   0.4517
+  ],
+  [
+   0.4462,
+   0.4679
+  ],
+  [
+   0.4663,
+   0.4741
+  ],
+  [
+   0.484,
+   0.4862
+  ],
+  [
+   0.4988,
+   0.5045
+  ],
+  [
+   0.5229,
+   0.5149
+  ],
+  [
+   0.5375,
+   0.525
+  ],
+  [
+   0.5571,
+   0.5482
+  ],
+  [
+   0.5846,
+   0.5823
+  ],
+  [
+   0.6356,
+   0.5969
+  ],
+  [
+   0.7515,
+   0.6163
+  ]
+ ],
+ "kalibracja_n": 32360,
+ "czas_s": 35.5
+}
