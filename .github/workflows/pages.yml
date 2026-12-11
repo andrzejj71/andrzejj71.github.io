@@ -43,12 +43,16 @@ jobs:
       - name: Skonfiguruj Pages
         uses: actions/configure-pages@v5
 
+      # osobna nazwa paczki dla każdej próby: po „Re-run” stare paczki z tego samego przebiegu
+      # nie mylą publikacji („Multiple artifacts named github-pages were unexpectedly found”)
       - name: Wyślij pliki strony
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+          name: github-pages-${{ github.run_attempt }}
 
       - name: Opublikuj
         id: deployment
         uses: actions/deploy-pages@v4
-
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
