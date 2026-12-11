@@ -6,8 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  actions: write      # żeby po zapisaniu danych uruchomić publikację strony
+  contents: write     # zapis danych; stronę publikuje potem sama GitHub Pages (z gałęzi main)
 
 concurrency:
   group: update-data
@@ -55,9 +54,3 @@ jobs:
           done
           echo "Nie udało się wysłać zmian po 3 próbach."
           exit 1
-      - name: Opublikuj stronę z nowymi danymi
-        if: steps.save.outputs.pushed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run pages.yml --ref "${{ github.ref_name }}"
-
