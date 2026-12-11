@@ -34,7 +34,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html _site/
-          for f in nba_data.json players_log.json projections.json model_eval.json debug.html favicon.png; do
+          for f in nba_data.json players_log.json projections.json model_eval.json model_stats.json debug.html favicon.png; do
             [ -f "$f" ] && cp "$f" _site/ || true
           done
           [ -d img ] && cp -r img _site/ || true
