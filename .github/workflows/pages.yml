@@ -2,11 +2,10 @@ name: Publikacja strony (GitHub Pages)
 
 # Publikuje stronę bez Jekylla i bez pobierania obrazu Dockera,
 # więc nie wywala się na błędach "Docker pull failed".
+# Stronę publikuje wbudowana publikacja GitHub Pages z gałęzi main („pages-build-deployment”) –
+# uruchamia się sama po każdym commicie, także po commitach bota z danymi.
+# Ten workflow zostaje tylko jako zapasowy, do ręcznego uruchomienia (Settings → Pages → Source: GitHub Actions).
 on:
-  push:
-    branches: [main, master]
-  # uruchamiane przez workflow aktualizacji tylko wtedy, gdy zapisał nowe dane
-  # (commity bota nie uruchamiają "push"); można też ręcznie
   workflow_dispatch:
 
 permissions:
