@@ -9,6 +9,7 @@ Uruchomienie: python -m model.evaluate  (zapisuje model_eval.json)
 """
 import json
 import math
+import random
 import sys
 import time
 from collections import defaultdict, deque
@@ -31,12 +32,19 @@ def value(row, key):
     return None if any(v is None for v in vals) else sum(vals)
 
 
-def walk(games, params, start_idx, stats=EVAL_STATS, disp_by_stat=None):
-    """Zwraca listę ocen: (indeks meczu, statystyka, p_model, p_stary, trafienie, logp_model, logp_stary)."""
+SLIP_STATS = ["pts", "reb", "ast", "tpm"]
+PAIRS_PER_GAME = 8
+
+
+def walk(games, params, start_idx, stats=EVAL_STATS, disp_by_stat=None, slips=None):
+    """Zwraca listę ocen: (indeks meczu, statystyka, p_model, p_stary, trafienie, logp_model, logp_stary).
+    slips (lista) – dopisywane są pary typów z tego samego meczu: (indeks, kategoria, ρ, n, p1, p2, oba_weszły)."""
+    rng = random.Random(7)
     E = Engine(params)
     if disp_by_stat:
         E.disp_by_stat = dict(disp_by_stat)
     last10 = defaultdict(lambda: deque(maxlen=10))     # (pid, sezon) -> ostatnie mecze (stary model)
+    slips_legs = {}
     out = []
     for gi, g in enumerate(games):
         if gi >= start_idx:
@@ -51,6 +59,7 @@ def walk(games, params, start_idx, stats=EVAL_STATS, disp_by_stat=None):
                 home = ab == g["home"]
                 ctx = {"team": ab, "opp": teams[ab], "home": home, "b2b": g["b2b"].get(ab, False),
                        "margin": E.expected_margin(ab, teams[ab], home), "absent": E.known_absent(ab, rows)}
+                legs = slips_legs.setdefault(gi, []) if slips is not None else None
                 for r in rows:
                     hist = last10[(r["id"], g["season"])]
                     if len(hist) < MIN_PREV:
@@ -79,6 +88,18 @@ def walk(games, params, start_idx, stats=EVAL_STATS, disp_by_stat=None):
                         lp_new = math.log(max(pmf[x] if x < len(pmf) else 0.0, 1e-6))
                         lp_old = math.log(max(dist.baseline_pmf_at(vals, x), 1e-6))
                         out.append((gi, key, p_new, p_old, 1 if x > line else 0, lp_new, lp_old))
+                        if legs is not None and key in SLIP_STATS:
+                            legs.append((r["id"], ab, key, p_new, 1 if x > line else 0))
+            if slips is not None:
+                legs = slips_legs.pop(gi, [])
+                if len(legs) >= 2:
+                    for _ in range(PAIRS_PER_GAME):
+                        a, b = rng.sample(legs, 2)
+                        if a[0] == b[0] and a[2] == b[2]:
+                            continue
+                        cat = "P" if a[0] == b[0] else ("T" if a[1] == b[1] else "O")
+                        rho, n = E.gcorr_get(cat, a[2], b[2])
+                        slips.append((gi, cat, rho, n, a[3], b[3], a[4] * b[4]))
         E.update(g)
         for r in g["players"]:
             if r.get("min", 0) > 0:
@@ -118,6 +139,108 @@ def calib_table(rows, which=2, edges=(0, .3, .4, .45, .5, .55, .6, .65, .7, .8, 
             out.append({"od": lo, "do": min(hi, 1.0), "n": len(rs), "trafienia": hits,
                         "skutecznosc": round(hits / len(rs), 4), "sr_szansa": round(sum(r[which] for r in rs) / len(rs), 4)})
     return out
+
+
+def slip_report(pairs, calib_map=None):
+    """Kupony z dwóch typów z tego samego meczu: szansa „niezależna” (mnożenie) kontra z korelacją (kopuła)."""
+    if not pairs:
+        return None
+    cal = (lambda p: calibration.isotonic_apply(calib_map, p)) if calib_map else (lambda p: p)
+    ind, cor, ys = [], [], []
+    by_cat = defaultdict(lambda: [[], [], []])
+    for _, cat, rho, n, p1, p2, y in pairs:
+        p1, p2 = cal(p1), cal(p2)
+        a, b = p1 * p2, calibration.both_hit(p1, p2, rho)
+        ind.append(a)
+        cor.append(b)
+        ys.append(y)
+        by_cat[cat][0].append(a)
+        by_cat[cat][1].append(b)
+        by_cat[cat][2].append(y)
+
+    def m(ps, ys_):
+        return {"n": len(ys_), "sr_szansa": round(sum(ps) / len(ps), 4), "trafienia": round(sum(ys_) / len(ys_), 4),
+                "brier": round(calibration.brier(ps, ys_), 5), "logloss": round(calibration.logloss(ps, ys_), 5)}
+    out = {"niezalezne": m(ind, ys), "z_korelacja": m(cor, ys), "wg_kategorii": {}}
+    for cat, (a, b, y) in by_cat.items():
+        out["wg_kategorii"][cat] = {"niezalezne": m(a, y), "z_korelacja": m(b, y)}
+    return out
+
+
+def strategies(test_rows, pairs, calib_map, odds=1.87, tax=0.12):
+    """Proste strategie na historii (część testowa). ROI liczone przy ZAŁOŻONYM stałym kursie – nie ma
+    historycznych kursów bukmacherów, więc to symulacja, a nie wynik prawdziwych zakładów."""
+    cal = (lambda p: calibration.isotonic_apply(calib_map, p)) if calib_map else (lambda p: p)
+    out = []
+    for thr in (0.55, 0.6, 0.65):
+        sel = [r for r in test_rows if r[1] in SLIP_STATS and cal(r[2]) >= thr]
+        if not sel:
+            continue
+        hits = sum(r[4] for r in sel)
+        roi = (hits * odds * (1 - tax) - len(sel)) / len(sel)
+        out.append({"nazwa": f"Pojedyncze typy z szansą ≥ {int(thr * 100)}%", "n": len(sel),
+                    "sr_szansa": round(sum(cal(r[2]) for r in sel) / len(sel), 4), "trafienia": round(hits / len(sel), 4),
+                    "roi_przy_kursie": odds, "roi": round(roi, 4)})
+    for thr in (0.55, 0.6):
+        sel = [x for x in pairs if cal(x[4]) >= thr and cal(x[5]) >= thr]
+        if not sel:
+            continue
+        hits = sum(x[6] for x in sel)
+        pc = [calibration.both_hit(cal(x[4]), cal(x[5]), x[2]) for x in sel]
+        odds2 = odds * odds
+        roi = (hits * odds2 * (1 - tax) - len(sel)) / len(sel)
+        out.append({"nazwa": f"Kupony 2 typy z jednego meczu, oba ≥ {int(thr * 100)}%", "n": len(sel),
+                    "sr_szansa": round(sum(pc) / len(pc), 4), "trafienia": round(hits / len(sel), 4),
+                    "roi_przy_kursie": round(odds2, 2), "roi": round(roi, 4)})
+    return out
+
+
+def per_stat_calibration(valid, test):
+    """Dla każdej statystyki: mapa izotoniczna i Platt dopasowane na walidacji; wybór lepszej na walidacji
+    (kroswalidacja w czasie: pierwsza połowa dopasowuje, druga ocenia), raport na teście."""
+    out = {}
+    stats = sorted({r[1] for r in valid})
+    for st in stats:
+        v = [r for r in valid if r[1] == st]
+        t = [r for r in test if r[1] == st]
+        if len(v) < 400 or len(t) < 100:
+            continue
+        half = len(v) // 2
+        fit_a, chk_a = v[:half], v[half:]
+        iso_a = calibration.isotonic_fit([r[2] for r in fit_a], [r[4] for r in fit_a], min_bin=150)
+        pl_a = calibration.platt_fit([r[2] for r in fit_a], [r[4] for r in fit_a])
+        ys = [r[4] for r in chk_a]
+        ll_raw = calibration.logloss([r[2] for r in chk_a], ys)
+        ll_iso = calibration.logloss([calibration.isotonic_apply(iso_a, r[2]) for r in chk_a], ys)
+        ll_pl = calibration.logloss([calibration.platt_apply(pl_a, r[2]) for r in chk_a], ys)
+        method = min((ll_raw, "brak"), (ll_iso, "isotonic"), (ll_pl, "platt"))[1]
+        iso = calibration.isotonic_fit([r[2] for r in v], [r[4] for r in v], min_bin=150)
+        pl = calibration.platt_fit([r[2] for r in v], [r[4] for r in v])
+        f = {"isotonic": lambda p: calibration.isotonic_apply(iso, p), "platt": lambda p: calibration.platt_apply(pl, p),
+             "brak": lambda p: p}[method]
+        yt = [r[4] for r in t]
+        raw = [r[2] for r in t]
+        out[st] = {"metoda": method, "n_walidacja": len(v), "n_test": len(t),
+                   "test_surowy": {"brier": round(calibration.brier(raw, yt), 5), "logloss": round(calibration.logloss(raw, yt), 5)},
+                   "test_skalibrowany": {"brier": round(calibration.brier([f(p) for p in raw], yt), 5),
+                                         "logloss": round(calibration.logloss([f(p) for p in raw], yt), 5)}}
+    return out
+
+
+def live_maps(rows, per_stat):
+    """Mapy kalibracji na żywo (dopasowane na całej historii ocen) w jednym formacie [[p, p_skalib.], …]:
+    metoda wybrana dla statystyki na walidacji; Platt zapisany jako gęsta tabela punktów."""
+    maps = {}
+    for st, info in per_stat.items():
+        rs = [r for r in rows if r[1] == st]
+        if info["metoda"] == "isotonic":
+            maps[st] = [[a, b] for a, b, _ in calibration.isotonic_fit([r[2] for r in rs], [r[4] for r in rs], min_bin=150)]
+        elif info["metoda"] == "platt":
+            ab = calibration.platt_fit([r[2] for r in rs], [r[4] for r in rs])
+            maps[st] = [[x / 50, round(calibration.platt_apply(ab, x / 50), 4)] for x in range(1, 50)]
+        else:
+            maps[st] = []                     # bez korekty – surowa szansa była najlepsza
+    return maps
 
 
 def objective(rows):
@@ -176,7 +299,8 @@ def main(root=".", year=None):
     split_idx = start_idx + int((len(games) - start_idx) * VALID_SHARE)
     print(f"Mecze: {len(games)} ({games[0]['date']} – {games[-1]['date']}), ocena od {start_idx}, test od {split_idx}")
     params, disp, sc = tune(games, start_idx, split_idx)
-    rows, _ = walk(games, params, start_idx, EVAL_STATS, disp)
+    pairs = []
+    rows, E_end = walk(games, params, start_idx, EVAL_STATS, disp, slips=pairs)
     test = [r for r in rows if r[0] >= split_idx]
     valid = [r for r in rows if r[0] < split_idx]
     # kalibracja: dopasowana na walidacji, oceniona na teście (nigdy na tych samych prognozach)
@@ -200,6 +324,11 @@ def main(root=".", year=None):
         "kalibracja_test_nowy": calib_table(test, 2), "kalibracja_test_stary": calib_table(test, 3),
         "kalibracja_test_po_korekcie": calib_table(test_cal, 2), "kalibracja_ocena": calib_eval,
         "kalibracja_mapa": [[a, b] for a, b, _ in iso_live], "kalibracja_n": len(rows),
+        "kalibracja_wg_statystyki": (pst := per_stat_calibration(valid, test)),
+        "kalibracja_mapy_stat": live_maps(rows, pst),
+        "kupony_test": slip_report([x for x in pairs if x[0] >= split_idx], iso_v),
+        "strategie_test": strategies(test, [x for x in pairs if x[0] >= split_idx], iso_v),
+        "kalibracja_wykres_test": calib_table(test_cal, 2, edges=tuple(i / 20 for i in range(21))[:-1] + (1.0001,)),
         "czas_s": round(time.time() - t0, 1),
     }
     Path(root, "model_eval.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")

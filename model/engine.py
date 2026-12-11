@@ -27,6 +27,9 @@ DEFAULT_PARAMS = {
     "k_tm": 6.0,           # ściąganie wpływu nieobecności (w meczach bez danego kolegi)
     "disp": "nb",          # rozkład: "nb" (ujemny dwumianowy) albo "pois" – osobno dla statystyk w disp_by_stat
 }
+CORR_STATS = ["pts", "reb", "ast", "tpm", "stl", "blk", "to"]
+CORR_MIN = 15.0            # korelacje szacujemy dla graczy rotacji (przewidywane ≥ 15 min)
+CORR_K = 300.0             # ściąganie korelacji do 0: ρ·n/(n+300)
 MIN_GAMES = 3              # poniżej tylu meczów gracza nie prognozujemy
 CORE_MIN = 15.0            # kolega „ważny” dla rotacji: średnio ≥ 15 min
 LEAGUE_PACE0 = 99.0        # wartość startowa tempa ligi (posiadania na 48 min), zastępowana danymi
@@ -145,7 +148,8 @@ class PlayerState:
 
 
 class TeamState:
-    __slots__ = ("ab", "count", "last_date", "pace", "pd", "allowed", "allowed_m", "core", "season", "played_prev")
+    __slots__ = ("ab", "count", "last_date", "pace", "pd", "allowed", "allowed_m", "core", "season", "played_prev",
+                 "off", "dfn")
 
     def __init__(self, ab):
         self.ab = ab
@@ -158,6 +162,8 @@ class TeamState:
         self.core = {}          # pid -> średnie minuty (EW) graczy rotacji
         self.season = None
         self.played_prev = set()  # kto zagrał w poprzednim meczu drużyny
+        self.off = EW()           # punkty zdobyte
+        self.dfn = EW()           # punkty stracone
 
 
 class League:
@@ -175,6 +181,11 @@ class League:
         self.disp = {s: [0.0, 0.0, 0] for s in STATS}        # Σμ², Σ(r²-μ), n  (rozrzut ponad Poissona)
         self.minres = {True: EW(), False: EW()}             # rozrzut minut: podstawowi / rezerwowi
         self.corr = defaultdict(lambda: [0.0, 0.0, 0.0, 0.0, 0.0, 0])  # para -> Σa, Σb, Σa², Σb², Σab, n
+        # korelacje BEZWARUNKOWYCH odchyleń od prognozy przedmeczowej (zawierają wahania minut i tempa meczu):
+        # (kategoria, a, b): P – ten sam gracz, T – koledzy z drużyny, O – rywale, PT/PO – gracz vs punkty
+        # własnej drużyny / rywala, TT – punkty obu drużyn
+        self.gcorr = defaultdict(lambda: [0.0, 0.0, 0.0, 0.0, 0.0, 0])
+        self.team_res = EW()                   # kwadrat błędu prognozy punktów drużyny
 
 
 class Engine:
@@ -234,6 +245,45 @@ class Engine:
         a = self.team(team).pd.mean(0.0) or 0.0
         b = self.team(opp).pd.mean(0.0) or 0.0
         return (a - b) / 2.0 + (ha / 2.0 if home else -ha / 2.0)
+
+    def team_points(self, team, opp, home):
+        """Oczekiwane punkty drużyny (atak drużyny i obrona rywala) i odchylenie z błędów prognoz."""
+        L = self.league
+        lg = L.home_margin  # tylko jako znacznik dostępności danych
+        a, b = self.team(team), self.team(opp)
+        base = 112.0
+        off = a.off.mean(base)
+        dfn = b.dfn.mean(base)
+        ha = (L.home_margin.mean(0.0) or 0.0) / 2.0 if L.home_margin.w >= 30 else 0.0
+        mu = (off + dfn) / 2.0 + (ha / 2.0 if home else -ha / 2.0)
+        v = L.team_res.mean(None)
+        sd = math.sqrt(v) if v and L.team_res.w > 30 else 12.0
+        return mu, sd
+
+    def gcorr_get(self, cat, a, b):
+        """(ρ ściągnięte do 0, liczba par). Kolejność a/b bez znaczenia dla kategorii symetrycznych."""
+        if cat in ("P", "T", "O") and b < a:
+            a, b = b, a
+        sa, sb, saa, sbb, sab, n = self.league.gcorr[(cat, a, b)]
+        if n < 30:
+            return 0.0, n
+        va = saa / n - (sa / n) ** 2
+        vb = sbb / n - (sb / n) ** 2
+        if va <= 1e-9 or vb <= 1e-9:
+            return 0.0, n
+        rho = (sab / n - sa / n * sb / n) / math.sqrt(va * vb)
+        return max(-0.95, min(0.95, rho)) * n / (n + CORR_K), n
+
+    def _gadd(self, cat, a, b, za, zb):
+        if cat in ("P", "T", "O") and b < a:
+            a, b, za, zb = b, a, zb, za
+        c = self.league.gcorr[(cat, a, b)]
+        c[0] += za
+        c[1] += zb
+        c[2] += za * za
+        c[3] += zb * zb
+        c[4] += za * zb
+        c[5] += 1
 
     def phi(self, s):
         """Parametr rozrzutu (size) dla statystyki, szacowany z danych; None = Poisson."""
@@ -424,6 +474,13 @@ class Engine:
         teams = {g["home"]: g["away"], g["away"]: g["home"]}
         scores = {g["home"]: g["hs"], g["away"]: g["as"]}
         # --- pomiary względem prognozy sprzed meczu (zanim stan się zmieni) ---
+        zgame = {}          # drużyna -> [(pid, {stat: z})]  bezwarunkowe odchylenia graczy rotacji
+        zteam = {}          # drużyna -> z punktów drużyny
+        for ab in rows_by_team:
+            mu_t, sd_t = self.team_points(ab, teams[ab], ab == g["home"])
+            if self.team(ab).off.w >= 3 and self.team(teams[ab]).dfn.w >= 3:
+                zteam[ab] = (scores[ab] - mu_t) / sd_t
+                L.team_res.add((scores[ab] - mu_t) ** 2, self.d_league)
         for ab, rows in rows_by_team.items():
             opp = teams[ab]
             T = self.team(ab)
@@ -481,8 +538,47 @@ class Engine:
                         c[3] += b * b
                         c[4] += a * b
                         c[5] += 1
+                # bezwarunkowe odchylenie od prognozy przedmeczowej (minuty też są niepewne)
+                if mu_m >= CORR_MIN:
+                    zu = {}
+                    for s in CORR_STATS:
+                        v, rt = r.get(s), pm["rates"].get(s)
+                        if v is None or rt is None:
+                            continue
+                        mu = rt * mu_m
+                        if mu < 0.3:
+                            continue
+                        ph = self.phi(s)
+                        var = mu + (mu * mu / ph if ph else 0.0) + (rt * sd_m) ** 2
+                        zu[s] = (v - mu) / math.sqrt(var)
+                    if zu:
+                        zgame.setdefault(ab, []).append((r["id"], zu))
                 # błąd minut gracza (indywidualny)
                 ps.res2.add((r["min"] - mu_m) ** 2, self.d_min)
+        # korelacje w obrębie meczu: ten sam gracz, koledzy, rywale, gracz–punkty drużyn, drużyna–drużyna
+        for ab, lst in zgame.items():
+            opp = teams[ab]
+            for i, (pid, zu) in enumerate(lst):
+                ks = list(zu)
+                for x in range(len(ks)):
+                    for y in range(x + 1, len(ks)):
+                        self._gadd("P", ks[x], ks[y], zu[ks[x]], zu[ks[y]])
+                for pid2, zv in lst[i + 1:]:
+                    for a_, za in zu.items():
+                        for b_, zb in zv.items():
+                            self._gadd("T", a_, b_, za, zb)
+                if ab < opp:
+                    for pid2, zv in zgame.get(opp, []):
+                        for a_, za in zu.items():
+                            for b_, zb in zv.items():
+                                self._gadd("O", a_, b_, za, zb)
+                for a_, za in zu.items():
+                    if ab in zteam:
+                        self._gadd("PT", a_, "pts", za, zteam[ab])
+                    if opp in zteam:
+                        self._gadd("PO", a_, "pts", za, zteam[opp])
+        if len(zteam) == 2:
+            self._gadd("TT", "pts", "pts", zteam[g["home"]], zteam[g["away"]])
 
         # --- aktualizacja stanu drużyn ---
         for ab, rows in rows_by_team.items():
@@ -492,6 +588,8 @@ class Engine:
                 if T.season is not None:
                     T.pace.scale(self.p["season_carry"])
                     T.pd.scale(self.p["season_carry"])
+                    T.off.scale(self.p["season_carry"])
+                    T.dfn.scale(self.p["season_carry"])
                     for gg in "GFC":
                         for s in STATS:
                             T.allowed[gg][s].scale(self.p["season_carry"])
@@ -501,6 +599,8 @@ class Engine:
             if pace:
                 T.pace.add(pace, self.d_team)
             T.pd.add(scores[ab] - scores[opp], self.d_team)
+            T.off.add(scores[ab], self.d_team)
+            T.dfn.add(scores[opp], self.d_team)
             # co drużyna `opp` oddała pozycjom tej drużyny -> zapisujemy u rywala
             O = self.team(opp)
             sums = {gg: {s: [0.0, 0.0] for s in STATS} for gg in "GFC"}

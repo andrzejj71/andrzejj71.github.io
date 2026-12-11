@@ -1,4 +1,5 @@
 """Testy modelu (etap 1): rozkłady, silnik bez danych z przyszłości, kalibracja, raport kontuzji NBA."""
+import json
 import math
 import sys
 import unittest
@@ -167,6 +168,78 @@ class RaportNBA(unittest.TestCase):
         self.assertEqual(out, {"Questionable": [1, 1], "Doubtful": [1, 0]})
         self.assertTrue(log["g1"]["_done"])
         self.assertEqual(injuries.settle(log, out, {"g1": {"p": []}}), {"Questionable": [1, 1], "Doubtful": [1, 0]})
+
+
+class ZapisPrognoz(unittest.TestCase):
+    """Etap 3: prognoza zapisana przed meczem, zamrożona po starcie, rozliczona po wyniku."""
+
+    def setUp(self):
+        import tempfile
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def proj(self, ts):
+        cdf = [0.1, 0.3, 0.6, 0.9, 1.0]          # P(X ≤ 20..24)
+        return {"v": "2.0", "kalibracja": [], "kalibracja_stat": {},
+                "mecze": {"g1": {"ts": ts, "d": "2026-12-10", "h": "AAA", "a": "BBB"}},
+                "gracze": {"1": {"n": "Alfa", "t": "AAA", "g": "g1", "opp": "BBB", "min": [32.0, 4.0], "play": 1.0,
+                                 "status": "", "q": 80, "stats": {"pts": {"mu": 22.0, "se": 1.0, "k0": 20, "cdf": cdf}}}}}
+
+    def rows(self):
+        return {"1": [{"pts": 21}] * 10}         # linia jak na stronie: 21 + 0,5
+
+    def test_zapis_przed_meczem_i_zamrozenie(self):
+        from model import project
+        before = datetime(2026, 12, 10, 20, 0, tzinfo=timezone.utc)
+        n = project.log_predictions(self.root, self.proj("2026-12-11T00:30Z"), self.rows(), before)
+        self.assertEqual(n, 1)
+        book = json.loads((self.root / "predictions" / "2026-12-10.json").read_text())
+        mu, line, p_raw, p_cal = book["g1"]["gracze"]["1"]["s"]["pts"]
+        self.assertEqual(line, 21.5)
+        self.assertAlmostEqual(p_raw, 0.7)       # P(X > 21,5) = 1 − P(X ≤ 21) = 1 − 0,3
+        after = datetime(2026, 12, 11, 1, 0, tzinfo=timezone.utc)
+        project.freeze_started(self.root, after)
+        changed = self.proj("2026-12-11T00:30Z")
+        changed["gracze"]["1"]["stats"]["pts"]["cdf"] = [0.5, 0.6, 0.7, 0.9, 1.0]
+        self.assertEqual(project.log_predictions(self.root, changed, self.rows(), after), 0)   # po starcie: nic
+        book2 = json.loads((self.root / "predictions" / "2026-12-10.json").read_text())
+        self.assertEqual(book2["g1"]["gracze"]["1"]["s"]["pts"][2], 0.7)
+
+    def test_rozliczenie(self):
+        from model import project
+        now = datetime(2026, 12, 10, 20, 0, tzinfo=timezone.utc)
+        project.log_predictions(self.root, self.proj("2026-12-11T00:30Z"), self.rows(), now)
+        st = project.model_stats(self.root, {}, now)
+        self.assertEqual((st["zapisane"], st["rozliczone"], st["oczekujace"]), (1, 0, 1))
+        store = {"g1": {"p": [{"id": "1", "min": 30, "pts": 25}]}}
+        st = project.model_stats(self.root, store, now)
+        self.assertEqual(st["rozliczone"], 1)
+        self.assertEqual(st["razem"]["trafienia"], 1.0)
+        self.assertAlmostEqual(st["razem"]["brier"], 0.09, places=4)
+        # gracz nie zagrał -> nie liczymy (zakład zwracany)
+        st = project.model_stats(self.root, {"g1": {"p": [{"id": "1", "min": 0, "pts": 0}]}}, now)
+        self.assertEqual(st["rozliczone"], 0)
+
+
+class Korelacje(unittest.TestCase):
+    def test_korelacje_z_danych_i_sciaganie(self):
+        E = engine.Engine()
+        for g in season(12):
+            E.update(g)
+        rho, n = E.gcorr_get("P", "pts", "reb")
+        self.assertLessEqual(abs(rho), 0.95 * n / (n + engine.CORR_K) + 1e-9)
+        self.assertEqual(E.gcorr_get("T", "reb", "pts"), E.gcorr_get("T", "pts", "reb"))
+        E2 = engine.Engine()
+        self.assertEqual(E2.gcorr_get("O", "pts", "pts"), (0.0, 0))   # brak par -> 0
+
+    def test_para_typow_kopula(self):
+        self.assertAlmostEqual(C.both_hit(0.6, 0.5, 0.0), 0.3)
+        self.assertAlmostEqual(C.both_hit(0.5, 0.5, 0.5), 1 / 3, places=4)
+        self.assertLess(C.both_hit(0.5, 0.5, -0.5), 0.25)
+        self.assertAlmostEqual(C.nppf(0.975), 1.959964, places=5)
 
 
 if __name__ == "__main__":

@@ -494,14 +494,27 @@ def write_projections(events, store, year, merged):
     """Prognozy modelu na najbliższe mecze -> projections.json (parametry z ostatniego testu historycznego)."""
     from model import project
     ev = read_json(HERE / "model_eval.json", {}) or {}
+    now = datetime.now(timezone.utc)
     try:
         data = project.build_projections(HERE, year, events, merged, params=ev.get("parametry"),
-                                         disp=ev.get("rozklad"), calib=ev.get("kalibracja_mapa"))
+                                         disp=ev.get("rozklad"), calib=ev.get("kalibracja_mapa"), now=now,
+                                         calib_stat=ev.get("kalibracja_mapy_stat"))
     except Exception as e:                      # prognozy nie mogą zablokować aktualizacji danych
         print(f"Prognozy modelu: błąd ({type(e).__name__}: {e}) – zostaje poprzedni projections.json")
         return
     project.write(HERE, data)
     print(f"Prognozy modelu: {len(data['gracze'])} graczy w {len(data['mecze'])} meczach")
+    # zapis prognoz przed meczami (zamrażane po rozpoczęciu) i rozliczenie z wynikami
+    try:
+        project.freeze_started(HERE, now)
+        n = project.log_predictions(HERE, data, data["_rows"], now)
+        bt = {k: ev.get(k) for k in ("utworzono", "okres_testu", "test", "kalibracja_ocena", "kalibracja_wykres_test",
+                                     "kupony_test", "strategie_test", "parametry", "rozklad", "kalibracja_wg_statystyki")}
+        stats = project.model_stats(HERE, store, now, bt)
+        write_json(HERE / "model_stats.json", stats)
+        print(f"Zapis prognoz: {n} meczów; rozliczone prognozy: {stats['rozliczone']}, oczekujące: {stats['oczekujace']}")
+    except Exception as e:
+        print(f"Zapis/rozliczenie prognoz: błąd ({type(e).__name__}: {e})")
 
 
 def season_games(store, events, year):
@@ -548,9 +561,16 @@ def build(teams, events, store, year, injuries, extra=None, injuries_id=None):
         for key in ("pts", "reb", "ast", "tpm"):
             v = [r[key] for r in recent]
             stats[key] = [int(mean(v)) + 0.5, max(max(v) + 2, 6), v]
+        # przechwyty, bloki, straty – tylko gdy wszystkie ostatnie mecze mają pełny zapis (box score v2)
+        for key in ("stl", "blk", "to"):
+            if all(r.get(key) is not None for r in recent):
+                v = [r[key] for r in recent]
+                stats[key] = [int(mean(v)) + 0.5, max(max(v) + 2, 4), v]
         grp = GROUP.get(last["pos"], "F")
-        # pełny log sezonu: [data ET, rywal (@ = wyjazd), pkt, zb., as., trójki, minuty, drużyna gracza w tym meczu]
-        lg = [[et_date(r["ts"]), ("" if r["home"] else "@") + r["opp"], r["pts"], r["reb"], r["ast"], r["tpm"], round(r["min"]), r["t"]]
+        # pełny log sezonu: [data ET, rywal (@ = wyjazd), pkt, zb., as., trójki, minuty, drużyna gracza w tym meczu,
+        #                    przechwyty, bloki, straty (None w starych zapisach)]
+        lg = [[et_date(r["ts"]), ("" if r["home"] else "@") + r["opp"], r["pts"], r["reb"], r["ast"], r["tpm"], round(r["min"]), r["t"],
+               r.get("stl"), r.get("blk"), r.get("to")]
               for r in rows if r.get("min", 0) > 0]
         players.append({"id": pid, "n": last["n"], "ini": "".join(w[0] for w in last["n"].split()[:2]).upper(),
                         "team": last["t"], "pos": grp, "opp": None, "time": "", "home": False, "real": "espn.com",

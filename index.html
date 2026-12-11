@@ -723,6 +723,84 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 .slips .xwarn{display:grid;gap:2px;margin:0;padding:9px 12px 9px 14px;font-size:12.5px;color:var(--text);background:#ff9f4312;border:1px solid #ff9f4340;border-left:3px solid var(--orange);border-radius:var(--r-md)}
 .slips .xwarn b{color:var(--orange)}
 
+/* prognoza modelu na karcie gracza */
+.pjb{margin:10px 0 4px;padding:12px 14px;background:var(--card2);border:1px solid var(--line);border-radius:var(--r-md)}
+.pjb[hidden]{display:none}
+.pjb-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-bottom:8px}
+.pjb-h b{font:700 14px var(--f-ui)}
+.qtag{padding:2px 9px;font:600 12px var(--f-ui);border:1px solid currentColor;border-radius:var(--r-pill)}
+.qtag.q4{color:var(--hit)}
+.qtag.q3{color:#8fd19e}
+.qtag.q2{color:var(--amber)}
+.qtag.q1{color:var(--miss)}
+.pjb dl{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:0}
+.pjb dl>div{min-width:0}
+.pjb dt{font-size:11.5px;color:var(--mute)}
+.pjb dd{margin:1px 0 0;font:600 13.5px/1.3 var(--f-ui);color:var(--text);overflow-wrap:anywhere}
+.pjb .xwarn{margin:8px 0 0}
+
+/* symulacja kuponu */
+.smc{display:grid;gap:9px;padding:12px;background:#7c5cff0d;border:1px solid #7c5cff33;border-radius:var(--r-md)}
+.smc-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px}
+.smc-h .mute{font-size:12px}
+.smc-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.smc-g>div{display:grid}
+.smc-g small{font:600 11.5px var(--f-ui);color:var(--mute)}
+.smc-g b{font:800 26px/1.1 var(--f-num);font-variant-numeric:tabular-nums}
+.smc-g>div:first-child b{color:var(--vio2)}
+.smc-g span{font-size:11.5px}
+.smc-r{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.smc-r span{color:var(--mute)}
+.smc-l small{font:600 11.5px var(--f-ui);color:var(--mute)}
+.smc-l ul{display:grid;gap:4px;margin:4px 0 0;padding:0;list-style:none}
+.smc-l li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;font-size:12.5px}
+.smc-l li .mute{grid-column:1/-1;font-size:11px}
+.smc-w{display:grid;gap:4px;margin:0;padding:8px 10px 8px 26px;font-size:12px;line-height:1.35;color:var(--amber);background:#ffc2330d;border:1px solid #ffc23333;border-radius:var(--r-sm)}
+.smc-bb{display:grid;gap:4px;font-size:12.5px}
+.smc-bb input{width:100%;padding:8px 10px;color:var(--text);background:var(--card);border:1px solid var(--line2);border-radius:var(--r-md);font:700 15px var(--f-ui)}
+.smc-bb input.bad{border-color:var(--miss)}
+.smc-n{margin:0;font-size:11.5px}
+.slact{display:flex;flex-wrap:wrap;gap:8px}
+.slact .ld{margin:0}
+
+/* kalkulator value: rynek */
+.vinp2{display:grid;gap:4px;margin-top:6px;font-size:12.5px}
+.vinp2 input{width:100%;padding:8px 12px;color:var(--text);background:var(--card2);border:1px solid var(--line2);border-radius:var(--r-md);font:600 15px var(--f-ui)}
+.vinp2 input.bad{border-color:var(--miss)}
+.vmk{display:flex;flex-wrap:wrap;gap:4px 14px;width:100%;margin-top:4px;padding-top:6px;font-size:12.5px;border-top:1px dashed var(--line)}
+
+/* statystyki modelu */
+.msh{margin:16px 0 6px;font:700 14.5px var(--f-ui);color:var(--text)}
+.msk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.msk>div{display:grid;padding:10px 12px;background:var(--card2);border:1px solid var(--line);border-radius:var(--r-md)}
+.msk small{font:600 11.5px var(--f-ui);color:var(--mute)}
+.msk b{font:800 22px/1.15 var(--f-num);font-variant-numeric:tabular-nums}
+.msk span{font-size:11.5px}
+.mst{width:100%;margin-top:6px;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.mst th{padding:5px 6px;text-align:left;font:600 11.5px var(--f-ui);color:var(--mute);border-bottom:1px solid var(--line2)}
+.mst td{padding:5px 6px;border-bottom:1px solid var(--line)}
+.mst th:not(:first-child),.mst td:not(:first-child){text-align:right}
+.xs{font-size:11.5px;line-height:1.4}
+.calsvg{display:block;width:100%;max-width:420px;margin:6px auto 0}
+.calsvg .cg{stroke:var(--line);stroke-width:1}
+.calsvg .cd{stroke:var(--mute);stroke-width:1.2;stroke-dasharray:4 4}
+.calsvg .cl{fill:none;stroke:var(--vio2);stroke-width:2}
+.calsvg .cp{fill:var(--violet);stroke:var(--card);stroke-width:1.5}
+.calsvg .ct{font:500 10px var(--f-ui);fill:var(--mute)}
+.calsvg .cx{font:600 10.5px var(--f-ui);fill:var(--mute)}
+.ledl{display:grid;gap:6px;margin:10px 0 0;padding:0;list-style:none}
+.ledl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:9px 11px;background:var(--card2);border:1px solid var(--line);border-radius:var(--r-md)}
+.ledl li>div{display:grid;gap:1px;min-width:0}
+.ledl li>div span{font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ledt{padding:2px 9px;font:700 11.5px var(--f-ui);border:1px solid currentColor;border-radius:var(--r-pill);color:var(--mute)}
+.ledt.won{color:var(--hit)}
+.ledt.lost{color:var(--miss)}
+.ledt.open{color:var(--vio2)}
+.ledm{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.ledm .ld{margin:0;padding:5px 10px;font-size:12.5px}
+.ledio{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.ledio .ld{margin:0;cursor:pointer}
+
 /* wysyłanie kuponu na Discord */
 .dsc{display:grid;gap:8px;margin:0 0 12px}
 .dsc-row{display:flex;gap:8px;align-items:stretch}
@@ -1006,6 +1084,8 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 }
 
 @media (max-width:360px){
+  .pjb dl{grid-template-columns:1fr}
+  .smc-g b{font-size:22px}
   .lego small{display:none}
   .leg{column-gap:6px}
   .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -1048,6 +1128,9 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     <button data-k="pa" aria-pressed="false">Pkt+As</button>
     <button data-k="ra" aria-pressed="false">Zb+As</button>
     <button data-k="pra" aria-pressed="false">Pkt+Zb+As</button>
+    <button data-k="stl" aria-pressed="false" hidden>Przechwyty</button>
+    <button data-k="blk" aria-pressed="false" hidden>Bloki</button>
+    <button data-k="to" aria-pressed="false" hidden>Straty</button>
   </div>
   <div class="modes" role="group" aria-label="Kierunek i kupon">
     <button id="over" aria-pressed="true">Powyżej</button>
@@ -1064,6 +1147,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   <div class="trend" id="trendBox"></div>
   <div class="adj" id="adjBox"></div>
   <div class="rng" id="rngBox" aria-live="polite"></div>
+  <div class="pjb" id="pjBox" hidden></div>
   <div id="liveBox"></div>
   <div class="panel">
     <div class="box avg"><div class="num" id="avg">5.5</div><div class="mute" id="avgLbl" style="font-size:12px">średnia, ostatnie 5</div></div>
@@ -1104,7 +1188,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   </div>
   <div class="dscmsg" id="dscMsg" role="status" aria-live="polite"></div>
 </div>
-<button type="button" class="ld" id="slClear">Wyczyść kupon</button></section>
+<div class="slact"><button type="button" class="ld" id="slSave">Zapisz w dzienniku</button><button type="button" class="ld" id="slClear">Wyczyść kupon</button></div><div class="dscmsg" id="slSaveMsg" role="status" aria-live="polite"></div></section>
 <section class="card" id="valueCard"><h2 class="sugh">Kalkulator value betów</h2><small class="mute">Kliknij „+ Value” na karcie gracza, a typ trafi tu z szansą z modelu. Wpisz kurs bukmachera: „Value ✓” gdy przewaga (EV) po podatku wynosi co najmniej 1% i nie spada poniżej −4% przy ostrożnej szansie (lekko obniżonej z powodu niepewności), a gracz ma co najmniej 6 meczów; „Słabe value” gdy EV jest dodatnie, ale niepewne; „Na granicy” od −3% do 0; „Brak value” poniżej. Typ z kursem dodasz do kuponu przyciskiem „+ Kupon”.</small>
 <label class="taxsw"><input type="checkbox" id="noTax"><span class="tsw" aria-hidden="true"></span><span>Bukmacher pokrywa podatek za mnie <small class="mute">(gra bez podatku – liczymy bez 12%)</small></span></label>
 <div id="vlList" class="vlist"></div><button type="button" class="ld" id="vlClear">Wyczyść kalkulator</button></section>
@@ -1134,6 +1218,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 
   </section>
 <section class="card" id="cmpCard"><h2 class="sugh">Porównanie drużyn</h2><small class="mute">Radar: atak i obrona jako miejsce wśród drużyn w danych, forma z ostatnich meczów, winrate sezonu i odpoczynek.</small><div id="cmpBox"></div></section>
+<section class="card" id="modelCard"><h2 class="sugh">Statystyki modelu</h2><small class="mute">Czy szanse z modelu sprawdzają się w rzeczywistości: prognozy zapisane przed meczami i rozliczone po nich oraz test na historii.</small><div id="msBox"><p class="mute">Wczytywanie…</p></div><div id="ledBox"></div></section>
 </div>
 <div class="col"><section class="card" id="cardLineups">
   <h2 id="la">Przewidywany skład</h2>
@@ -1224,6 +1309,106 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     var pO=cal(po), lo=cal(a), hi=cal(b);
     return over?{p:pO,lo:lo,hi:hi}:{p:1-pO,lo:1-hi,hi:1-lo};
   };
+  /* ===== Rynek: kurs na typ i (opcjonalnie) kurs na typ przeciwny =====
+     szansa z kursu = 1/kurs; marża = 1/k1 + 1/k2 − 1; szansa bez marży = (1/k1) / (1/k1 + 1/k2);
+     próg rentowności po podatku = 1 / (kurs · (1 − podatek)). */
+  C.market=function(o1,o2,tax){
+    if(!o1) return null;
+    var t=tax==null?C.CFG.TAX:tax, a=1/o1, out={implied:a,breakeven:1/(o1*(1-t)),margin:null,fair:null};
+    if(o2){var b=1/o2; out.margin=a+b-1; out.fair=a/(a+b)}
+    return out;
+  };
+  /* ===== Kupon: zależności między typami i symulacja Monte Carlo (etap 2) =====
+     Każdy typ to zmienna ukryta N(0,1); typ wchodzi, gdy zmienna przekroczy próg wynikający z jego szansy
+     (kopuła Gaussa) – szansa pojedynczego typu zostaje dokładnie taka, jak w kalkulatorze, a zależności
+     między typami biorą się z korelacji oszacowanych na historii meczów (projections.json → korelacje). */
+  C.nppf=function(p){
+    p=Math.min(Math.max(p,1e-12),1-1e-12);
+    var a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],
+        b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],
+        c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],
+        d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416], q, r, x;
+    if(p<0.02425){q=Math.sqrt(-2*Math.log(p)); x=(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+    else if(p>1-0.02425){q=Math.sqrt(-2*Math.log(1-p)); x=-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+    else{q=p-0.5; r=q*q; x=(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}
+    return x;
+  };
+  /* rozkład Cholesky'ego macierzy n×n (tablica płaska); null, gdy macierz nie jest dodatnio określona */
+  C.cholesky=function(A,n){
+    var L=new Float64Array(n*n);
+    for(var i=0;i<n;i++) for(var j=0;j<=i;j++){
+      var s=A[i*n+j]; for(var k=0;k<j;k++) s-=L[i*n+k]*L[j*n+k];
+      if(i===j){if(s<=1e-10) return null; L[i*n+i]=Math.sqrt(s)} else L[i*n+j]=s/L[j*n+j];
+    }
+    return L;
+  };
+  /* symulacja: spec={n, R (płaska n×n), legs:[{w:[[indeks, waga],…], sign:±1, thr}], N, seed}
+     Gdy korelacje nie tworzą spójnej macierzy, są stopniowo ściągane do zera (shrink w wyniku). */
+  C.mcSlip=function(spec){
+    var n=spec.n, R=spec.R, N=spec.N||100000, legs=spec.legs, shrink=1, L=null, A=new Float64Array(n*n), i, j, k;
+    while(true){
+      for(i=0;i<n;i++) for(j=0;j<n;j++) A[i*n+j]=i===j?1:R[i*n+j]*shrink;
+      L=C.cholesky(A,n); if(L||shrink<0.05) break; shrink*=0.9;
+    }
+    if(!L){for(i=0;i<n;i++) for(j=0;j<n;j++) A[i*n+j]=i===j?1:0; L=C.cholesky(A,n); shrink=0}
+    /* normalizacja sum (np. punkty+zbiórki+asysty) do wariancji 1 przy tej macierzy */
+    var norm=legs.map(function(lg){var v=0; lg.w.forEach(function(a){lg.w.forEach(function(b){v+=a[1]*b[1]*A[a[0]*n+b[0]]})}); return Math.sqrt(Math.max(v,1e-12))});
+    var s0=(spec.seed>>>0)||123456789, s1=362436069, z=new Float64Array(n), x=new Float64Array(n), all=0, hits=new Array(legs.length).fill(0), spare=null;
+    function rnd(){var t=s0^(s0<<11); s0=s1; s1=(s1^(s1>>>19))^(t^(t>>>8)); return ((s1>>>0)+0.5)/4294967296}
+    function gauss(){if(spare!==null){var v=spare; spare=null; return v} var u=rnd(), w=rnd(), r=Math.sqrt(-2*Math.log(u)); spare=r*Math.sin(6.283185307179586*w); return r*Math.cos(6.283185307179586*w)}
+    for(var it=0;it<N;it++){
+      for(i=0;i<n;i++) z[i]=gauss();
+      for(i=0;i<n;i++){var acc=0; for(k=0;k<=i;k++) acc+=L[i*n+k]*z[k]; x[i]=acc}
+      var ok=true;
+      for(j=0;j<legs.length;j++){
+        var lg=legs[j], v=0; for(k=0;k<lg.w.length;k++) v+=lg.w[k][1]*x[lg.w[k][0]];
+        if(lg.sign*v/norm[j]>lg.thr) hits[j]++; else ok=false;
+      }
+      if(ok) all++;
+    }
+    var p=all/N;
+    return {p:p,se:Math.sqrt(p*(1-p)/N),N:N,hits:hits.map(function(h){return h/N}),shrink:shrink};
+  };
+  /* budowa zmiennych i macierzy korelacji dla typów kuponu
+     legs: [{kind:'player'|'team'|'game', pid, team, g, comps:[{s:'pts', sd:6.1}], teams:[ab,…], p, over}]
+     corr: projections.korelacje ({P,T,O: {"a|b":[ρ,n]}, PT/PO: {a:[ρ,n]}, TT:[ρ,n], min_n}) */
+  C.slipSpec=function(legs,corr,N,seed){
+    var vars=[], idx={}, info=[], weak=[];
+    function vid(key,meta){if(!(key in idx)){idx[key]=vars.length; vars.push(meta)} return idx[key]}
+    var L=legs.map(function(lg){
+      var w=[];
+      if(lg.kind==='player') lg.comps.forEach(function(c){w.push([vid('p:'+lg.pid+':'+c.s,{t:'p',pid:lg.pid,team:lg.team,g:lg.g,s:c.s,name:lg.name}),c.sd||1])});
+      else (lg.teams||[lg.team]).forEach(function(t){w.push([vid('t:'+lg.g+':'+t,{t:'t',team:t,g:lg.g}),1])});
+      var p=Math.min(Math.max(lg.p,0.0005),0.9995);
+      return {w:w,sign:lg.over===false?-1:1,thr:C.nppf(1-p)};
+    });
+    function get(tab,a,b){if(!tab) return null; return tab[a+'|'+b]||tab[b+'|'+a]||null}
+    function rho(A,B){
+      if(!A.g||A.g!==B.g) return null;
+      var r=null, cat='';
+      if(A.t==='p'&&B.t==='p'){
+        if(A.pid===B.pid){r=corr&&get(corr.P,A.s,B.s); cat='ten sam gracz'}
+        else if(A.team===B.team){r=corr&&get(corr.T,A.s,B.s); cat='koledzy z drużyny'}
+        else{r=corr&&get(corr.O,A.s,B.s); cat='rywale'}
+      } else if(A.t==='t'&&B.t==='t'){r=corr&&corr.TT; cat='punkty obu drużyn'}
+      else{
+        var P=A.t==='p'?A:B, T=A.t==='p'?B:A;
+        r=corr&&(P.team===T.team?corr.PT:corr.PO)&&(P.team===T.team?corr.PT:corr.PO)[P.s]; cat=P.team===T.team?'gracz i punkty jego drużyny':'gracz i punkty rywala';
+      }
+      return {r:r,cat:cat};
+    }
+    var n=vars.length, R=new Float64Array(n*n), minN=(corr&&corr.min_n)||300;
+    for(var i=0;i<n;i++) for(var j=0;j<n;j++){
+      if(i===j){R[i*n+j]=1; continue}
+      if(j<i){R[i*n+j]=R[j*n+i]; continue}
+      var q=rho(vars[i],vars[j]); if(!q) continue;
+      if(!q.r){weak.push({a:vars[i],b:vars[j],cat:q.cat,n:0}); continue}
+      R[i*n+j]=q.r[0];
+      info.push({a:vars[i],b:vars[j],cat:q.cat,r:q.r[0],n:q.r[1]});
+      if(q.r[1]<minN) weak.push({a:vars[i],b:vars[j],cat:q.cat,n:q.r[1]});
+    }
+    return {spec:{n:n,R:R,legs:L,N:N||100000,seed:seed||20261210},info:info,weak:weak,vars:vars};
+  };
   /* rozkład normalny – sumy punktów drużyn (duże liczby) */
   C.ncdf=function(z){var t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
   C.normalModel=function(vals,line){
@@ -1288,7 +1473,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 (function(){
   'use strict';
   var NBA=window.NBA=window.NBA||{};
-  var K={pts:["Punkty","punktów"],reb:["Zbiórki","zbiórek"],ast:["Asysty","asyst"],tpm:["Rzuty za 3","trójek"],pr:["Punkty + zbiórki","pkt+zb."],pa:["Punkty + asysty","pkt+as."],pra:["Punkty + zbiórki + asysty","pkt+zb.+as."],ra:["Zbiórki + asysty","zb.+as."]};
+  var K={pts:["Punkty","punktów"],reb:["Zbiórki","zbiórek"],ast:["Asysty","asyst"],tpm:["Rzuty za 3","trójek"],pr:["Punkty + zbiórki","pkt+zb."],pa:["Punkty + asysty","pkt+as."],pra:["Punkty + zbiórki + asysty","pkt+zb.+as."],ra:["Zbiórki + asysty","zb.+as."],stl:["Przechwyty","przechwytów"],blk:["Bloki","bloków"],to:["Straty","strat"]};
   var COMBO={pr:['pts','reb'],pa:['pts','ast'],pra:['pts','reb','ast'],ra:['reb','ast']};
   function comboOf(p,k){
     var parts=COMBO[k]; if(!parts) return null;
@@ -1351,7 +1536,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     var l=document.createElement('span'); lbl.appendChild(l); lbls.push(l);
   }
   /* ===== model szansy z korektą za rywala ===== */
-  var LGI={pts:2,reb:3,ast:4,tpm:5};
+  var LGI={pts:2,reb:3,ast:4,tpm:5,stl:8,blk:9,to:10};
   function posGrp(p){var x=String(p&&p.pos||''); if(/^[GFC]$/i.test(x)) return x.toUpperCase(); var n=nrmN(x); return /srodk|center/.test(n)?'C':/skrzyd|forward/.test(n)?'F':'G'}
   function nextOppOf(p){var raw=(NBA.p2&&NBA.p2.nextRaw)?NBA.p2.nextRaw(p.team):null; return (raw&&raw.opp)||p.opp||null}
   function oppFactor(p,k){
@@ -1401,6 +1586,32 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     }
     renderAdj._anim=false;
   }
+  /* panel „Prognoza modelu”: średnie, trafienia linii w sezonie, minuty, wpływ rywala i składu, jakość danych */
+  function renderPJ(mp){
+    var el=$('pjBox'); if(!el) return;
+    if(!mp||mp.src!=='model'){el.hidden=true; el.innerHTML=''; return}
+    var g=mp.pj, a=g.avg&&g.avg[key], f1=function(x){return x==null?'–':Number(x).toFixed(1).replace('.',',')};
+    var lg=logOf(pl), hit='', rows=[];
+    if(lg&&lg.length){
+      var vs=lg.map(function(r){return lgVal(r,key)}).filter(function(v){return v!=null&&!isNaN(v)});
+      if(vs.length){var hh=vs.filter(function(v){return over?v>line:v<line}).length; hit=hh+'/'+vs.length+' ('+Math.round(hh/vs.length*100)+'%)'}
+    } else if(lg===undefined) hit='wczytywanie…';
+    var rf=(COMBO[key]||[key]).map(function(x){return g.rywal&&g.rywal[x]}).filter(function(x){return x}), rv=rf.length?rf.reduce(function(s,x){return s+x},0)/rf.length:1;
+    var kd=(COMBO[key]||[key]).map(function(x){return g.koledzy&&g.koledzy[x]}).filter(function(x){return x}), kv=kd.length?kd.reduce(function(s,x){return s+x},0)/kd.length:1;
+    var pc=function(x){var v=Math.round((x-1)*100); return v===0?'bez zmian':(v>0?'+':'')+v+'%'};
+    rows.push(['Średnia sezonu',f1(a&&a[0])],['Ostatnie 5 / 10 / 15',a?f1(a[1])+' / '+f1(a[2])+' / '+f1(a[3]):'–'],['Dom / wyjazd',a?f1(a[4])+' / '+f1(a[5]):'–'],
+      ['Przeciw '+(g.opp||'rywalowi'),a&&a[7]?f1(a[6])+' ('+a[7]+' '+(a[7]===1?'mecz':'mecze')+')':'brak meczów'],
+      ['Linia '+line.toFixed(1).replace('.',',')+' w sezonie',hit||'–'],
+      ['Przewidywane minuty',Math.round(g.min[0])+' (±'+Math.round(g.min[1])+')'+(g.b2b?' · back-to-back':'')+(g.fx_min&&g.fx_min.powrot?' · powrót':'')],
+      ['Wynik wg modelu',f1(mp.mm)+' · szansa '+mp.p+'% (zakres '+mp.lo+'–'+mp.hi+'%)'],
+      ['Wpływ rywala',pc(rv)+(Math.abs(g.pace-1)>=0.01?' · tempo '+pc(g.pace):'')],
+      ['Skład i kontuzje',(g.status?escH(g.status)+' (szansa gry '+Math.round(g.play*100)+'%)':'zdrowy')+(g.absent&&g.absent.length?' · bez: '+escH(g.absent.slice(0,3).join(', '))+(Math.abs(kv-1)>=0.01?' ('+pc(kv)+')':''):'')]);
+    var qcls=g.q>=80?'q4':g.q>=60?'q3':g.q>=40?'q2':'q1';
+    el.innerHTML='<div class="pjb-h"><b>Prognoza modelu</b><span class="qtag '+qcls+'">jakość danych: '+escH(g.ql)+' · '+g.q+'/100</span></div>'+
+      '<dl>'+rows.map(function(r){return '<div><dt>'+escH(r[0])+'</dt><dd>'+r[1]+'</dd></div>'}).join('')+'</dl>'+
+      (g.q<40?'<p class="xwarn">⚠︎ Słaba jakość danych – wysoka szansa może być złudna.</p>':'');
+    el.hidden=false;
+  }
   function pjText(mp){
     var g=mp.pj, f=[], n2=function(x){return x.toFixed(2).replace('.',',')};
     var rv=g.rywal&&(COMBO[key]||[key]).map(function(x){return g.rywal[x]}).filter(function(x){return x}), rf=rv&&rv.length?rv.reduce(function(a,b){return a+b},0)/rv.length:1;
@@ -1417,7 +1628,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   });
   /* ===== minuty i historia przeciw rywalowi ===== */
   function ddmm(iso){var a=String(iso||'').split('-'); return a.length===3?a[2]+'.'+a[1]:String(iso||'')}
-  function lgVal(row,k){return (COMBO[k]||[k]).reduce(function(s,x){return s+(+row[LGI[x]]||0)},0)}
+  function lgVal(row,k){var t=0, miss=false; (COMBO[k]||[k]).forEach(function(x){var v=row[LGI[x]]; if(v==null) miss=true; else t+=(+v||0)}); return miss?null:t}
   /* prognozy modelu: projections.json (GitHub Actions, co 30 min); brak pliku = stary model z ostatnich meczów */
   NBA.PJ=null;
   function loadPJ(){
@@ -1436,7 +1647,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   function ensureLog(){
     if(logState!=='idle') return; logState='loading';
     fetch('players_log.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(d){LOG=(d&&typeof d==='object')?d:{}; logState='done'})
-      .catch(function(){LOG={}; logState='done'}).then(function(){var mb=$('minBox'); if(mb) mb.dataset.sig=''; try{render()}catch(e){}});
+      .catch(function(){LOG={}; logState='done'}).then(function(){var mb=$('minBox'); if(mb) mb.dataset.sig=''; try{render()}catch(e){} try{renderLedger()}catch(e){}});
   }
   /* zwraca log gracza, null gdy brak, undefined gdy jeszcze się wczytuje (starsze dane mogą mieć log w samym graczu) */
   function logOf(p){if(!p) return null; if(p.lg) return p.lg; if(logState==='done') return (LOG&&LOG[p.id])||null; ensureLog(); return undefined}
@@ -1457,7 +1668,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     var rows=[], src;
     var lgv=logOf(pl);
     /* po wymianie: mecze w barwach innej drużyny są oznaczone */
-    if(lgv&&lgv.length){src='w tym sezonie'; lgv.forEach(function(r){if(String(r[1]).replace('@','')===opp) rows.push({d:ddmm(r[0]),h:String(r[1]).charAt(0)!=='@',v:lgVal(r,key),m:+r[6]||null,t:(r[7]&&r[7]!==pl.team)?r[7]:''})})}
+    if(lgv&&lgv.length){src='w tym sezonie'; lgv.forEach(function(r){if(String(r[1]).replace('@','')===opp&&lgVal(r,key)!=null) rows.push({d:ddmm(r[0]),h:String(r[1]).charAt(0)!=='@',v:lgVal(r,key),m:+r[6]||null,t:(r[7]&&r[7]!==pl.team)?r[7]:''})})}
     else{src='w ostatnich '+vals.length+' meczach'; (pl.o||[]).forEach(function(o,i){if(String(o).replace('@','')===opp&&vals[i]!==undefined) rows.push({d:'mecz '+(i+1),h:String(o).charAt(0)!=='@',v:vals[i],m:null})})}
     var head='<div class="xh">Przeciw '+escH(teamName(opp))+' <span class="mute">· '+src+'</span></div>';
     if(!rows.length){el.innerHTML=head+'<div class="mute xs">Nie grał jeszcze z tym rywalem '+src+'.</div>'; return}
@@ -1497,6 +1708,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
         (mp.pj&&mp.pj.play<1?'<span class="xwarn">⚠︎ Status: '+escH(mp.pj.status)+(mp.pj.src?' ('+escH(mp.pj.src)+')':'')+' – szansa gry ok. '+Math.round(mp.pj.play*100)+'%. Szansa powyżej zakłada, że zagra.</span>':'')):'';
       rb.classList.toggle('few',!!few);
     }
+    safe(function(){renderPJ(mp)},'prognoza modelu');
     var rg=$('ring'); if(rg&&mp) rg.title='Szansa wg modelu: '+mp.p+'% (zakres '+mp.lo+'–'+mp.hi+'%)';
     var rgE=$('ring'); if(rgE){var stE=rgE.parentNode; (stE||rgE).style.setProperty('--rc',over?'var(--hit)':'var(--miss)'); rgE.style.setProperty('--p',p); if(stE) stE.classList.toggle('under',!over)}
     $('lineVal').textContent=line.toFixed(1);
@@ -1589,6 +1801,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
       if($('recBar')) $('recBar').style.width=pct+'%';
       if($('recTxt')) $('recTxt').textContent=rc?w+' zwycięstw, '+lo+' porażek'+(T[p.team]&&T[p.team].l10?' (ostatnie 10: '+T[p.team].l10+')':''):(p.recNote||'');
     },'bilans');
+    safe(function(){document.querySelectorAll('.tabs button[data-k="stl"],.tabs button[data-k="blk"],.tabs button[data-k="to"]').forEach(function(b){b.hidden=!(p.s&&p.s[b.dataset.k])})},'zakładki');
     safe(function(){
       /* jeśli gracz nie ma danych dla bieżącej zakładki, przejdź na punkty */
       var k=key; if(!(p.s[k]||comboOf(p,k))) k=p.s.pts?'pts':Object.keys(p.s)[0]||key;
@@ -1713,7 +1926,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   try{document.fonts&&document.fonts.ready.then(alignTop3)}catch(e){}
   $('topBox').addEventListener('click',function(e){var b=e.target.closest('.tpb'); if(b&&NBA.openPlayer) NBA.openPlayer(b.dataset.n,b.dataset.id,b.dataset.k)});
   function showTab(){}
-  var UNITS={pts:'pkt',reb:'zb.',ast:'as.',tpm:'trójek',pr:'pkt+zb.',pa:'pkt+as.',ra:'zb.+as.',pra:'pkt+zb.+as.'};
+  var UNITS={pts:'pkt',reb:'zb.',ast:'as.',tpm:'trójek',pr:'pkt+zb.',pa:'pkt+as.',ra:'zb.+as.',pra:'pkt+zb.+as.',stl:'przech.',blk:'bloków',to:'strat'};
   /* ===== wspólne: szansa modelu, kursy, podatek (liczby i stałe w NBA.core) ===== */
   var CORE=NBA.core, CFG=CORE.CFG, parseOdds=CORE.parseOdds;
   /* gracz po id; po nazwisku tylko przy dokładnym dopasowaniu (bez szukania fragmentu – to dopasowywało złych graczy) */
@@ -1761,8 +1974,9 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     vals2=[it]; saveVal(); renderValue(); return true;
   }
   function addValue(p,k,ln,ov){
-    var mp=legModel(p,k,ln,ov);
-    return putValue({id:p.id||'',n:p.n,team:p.team,k:k,line:ln,over:ov,p:mp?mp.p:null,lo:mp?mp.lo:null,ng:mp?mp.n:null,g:gameKeyOf(p),odds:''});
+    var mp=legModel(p,k,ln,ov), pj=mp&&mp.pj, gm=pj&&NBA.PJ&&NBA.PJ.mecze[pj.g];
+    return putValue({id:p.id||'',n:p.n,team:p.team,k:k,line:ln,over:ov,p:mp?mp.p:null,lo:mp?mp.lo:null,hi:mp?mp.hi:null,ng:mp?mp.n:null,g:gameKeyOf(p),odds:'',
+      src:mp&&mp.src||'stary',q:pj?pj.q:null,ql:pj?pj.ql:'',play:pj?pj.play:1,status:pj?pj.status:'',d:gm?gm.d:'',gid:pj?pj.g:''});
   }
   NBA.addValueItem=function(it){return putValue(it)};
   function valueRowInfo(x){
@@ -1774,6 +1988,18 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
       h+='<span class="vbadge '+v.cls+'">'+CORE.esc(v.txt)+'</span>';
       if(v.ev!==null){
         h+='<span>'+(CFG.TAX?'EV po podatku':'EV')+' <b class="'+(v.ev>=0?'pos':'neg')+'">'+pct(v.ev)+'</b></span><span class="mute">ostrożnie '+pct(v.evLo)+'</span>';
+      }
+      /* rynek: szansa z kursu (bez marży, gdy jest kurs przeciwny), próg rentowności, przewaga modelu */
+      var mk=o?CORE.market(o,parseOdds(x.odds2)):null;
+      if(mk&&c!=null){
+        var mp=mk.fair!=null?mk.fair:mk.implied, edge=c/100-mp;
+        h+='<div class="vmk">'+
+          '<span>Rynek <b>'+pc1(mp)+'</b>'+(mk.fair!=null?' <span class="mute">bez marży (marża '+pc1(mk.margin)+')</span>':' <span class="mute">z marżą – wpisz kurs przeciwny, by ją usunąć</span>')+'</span>'+
+          '<span>Próg rentowności <b>'+pc1(mk.breakeven)+'</b></span>'+
+          '<span>Przewaga modelu <b class="'+(edge>=0?'pos':'neg')+'">'+(edge>=0?'+':'')+(edge*100).toFixed(1).replace('.',',')+' pkt</b></span>'+
+          (x.odds0&&o&&Math.abs(o-x.odds0)>=0.005?'<span class="mute">Kurs: '+String(x.odds0).replace('.',',')+' → '+String(o).replace('.',',')+' ('+(o>x.odds0?'+':'')+(((o/x.odds0)-1)*100).toFixed(1).replace('.',',')+'%)</span>':'')+
+          (x.ql?'<span class="mute">Jakość danych: '+CORE.esc(x.ql)+(x.play<1?' · '+CORE.esc(x.status)+' (szansa gry '+Math.round(x.play*100)+'%)':'')+'</span>':'')+
+          '</div>';
       }
     }
     /* kurs, od którego typ zaczyna się opłacać PO podatku 12% (bez podatku byłoby 100/c) */
@@ -1793,6 +2019,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
       d.innerHTML='<div class="vhead"><div><b></b><small class="mute"></small></div><button type="button" class="x" data-act="del" aria-label="Usuń z kalkulatora">×</button></div>'+
         '<div class="vmeta"><span class="vt"></span><span>Szansa <b class="vc"></b> <span class="mute vr"></span></span><span class="mute" title="Przy niższym kursie typ jest stratny (z uwzględnieniem podatku, jeśli jest liczony)">opłaca się od kursu <b class="vf"></b></span></div>'+
         '<div class="vinp"><label><span class="sr">Kurs bukmachera</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="Kurs, np. 1,85" class="vodds"></label><button type="button" class="addp" data-act="slip">+ Kupon</button></div>'+
+        '<label class="vinp2"><span>Kurs na typ przeciwny <small class="mute">(opcjonalnie – marża i szansa rynku bez marży)</small></span><input type="text" inputmode="decimal" autocomplete="off" placeholder="np. 1,95" class="vodds2"></label>'+
         '<div class="vres" aria-live="polite"></div><div class="vmsg" aria-live="polite"></div>';
       d.querySelector('b').textContent=x.n; d.querySelector('small').textContent=x.sub||teamName(x.team);
       d.querySelector('.vt').textContent=typeTxt(x);
@@ -1800,6 +2027,8 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
       d.querySelector('.vr').textContent=(inf.c!=null&&inf.lo!=null&&inf.hi!=null)?'(zakres '+inf.lo+'–'+inf.hi+'%'+(inf.ng?', '+inf.ng+' meczów':'')+')':'';
       d.querySelector('.vf').textContent=inf.fair?inf.fair.toFixed(2).replace('.',','):'–';
       var oi=d.querySelector('.vodds'); oi.value=x.odds||''; oi.classList.toggle('bad',inf.bad);
+      var o2=d.querySelector('.vodds2'); o2.value=x.odds2||''; o2.classList.toggle('bad',!!(x.odds2&&!parseOdds(x.odds2)));
+      d.querySelector('.vinp2 span').firstChild.textContent='Kurs na '+(x.over===false?'powyżej':'poniżej')+' tej linii ';
       d.querySelector('.vres').innerHTML=inf.html;
       box.appendChild(d);
     });
@@ -1807,7 +2036,8 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   /* dodanie do kuponu: blokada sprzecznych typów, ostrzeżenie o tym samym meczu */
   function addToSlip(x){
     var lm=liveChance(x), leg={id:x.id||'',n:x.n,team:x.team,k:x.k,line:x.line,over:x.over,
-      p:lm?lm.p:x.p, lo:lm?lm.lo:x.lo, ng:lm?lm.n:x.ng, g:x.g||'', odds:parseOdds(x.odds), at:Date.now()};
+      p:lm?lm.p:x.p, lo:lm?lm.lo:x.lo, ng:lm?lm.n:x.ng, g:x.g||'', odds:parseOdds(x.odds), at:Date.now(),
+      src:x.src||'', q:x.q==null?null:x.q, ql:x.ql||'', play:x.play==null?1:x.play, status:x.status||'', d:x.d||'', gid:x.gid||''};
     if(x.type==='team'){leg.type='team'; leg.label=x.label; leg.sub=x.sub}
     var same=slip2.filter(function(s){return sameLeg(s,leg)})[0];
     if(same){same.odds=leg.odds; saveSlip(); renderSlip(); return {ok:true,msg:'Zaktualizowano kurs w kuponie.'}}
@@ -1820,8 +2050,11 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   (function(){
     var box=$('vlList'); if(!box) return;
     box.addEventListener('input',function(e){
-      var inp=e.target.closest('.vodds'); if(!inp) return; var row=inp.closest('.vrow'), x=vals2[+row.dataset.i]; if(!x) return;
-      x.odds=inp.value; saveVal(); var inf=valueRowInfo(x), r=row.querySelector('.vres'); if(r) r.innerHTML=inf.html; inp.classList.toggle('bad',inf.bad);
+      var inp=e.target.closest('.vodds,.vodds2'); if(!inp) return; var row=inp.closest('.vrow'), x=vals2[+row.dataset.i]; if(!x) return;
+      if(inp.classList.contains('vodds2')){x.odds2=inp.value; inp.classList.toggle('bad',!!(inp.value.trim()&&!parseOdds(inp.value)))}
+      else{x.odds=inp.value; if(parseOdds(inp.value)&&!x.odds0) x.odds0=parseOdds(inp.value)}
+      saveVal(); var inf=valueRowInfo(x), r=row.querySelector('.vres'); if(r) r.innerHTML=inf.html;
+      if(!inp.classList.contains('vodds2')) inp.classList.toggle('bad',inf.bad);
     });
     box.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.closest('.vodds')){var b=e.target.closest('.vrow').querySelector('[data-act="slip"]'); if(b) b.click()}});
     box.addEventListener('click',function(e){
@@ -1878,10 +2111,92 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     return {n:n,prob:prob,odds:odds,cntP:cntP,missing:missing,linked:linked,pay:pay,
       ev:(!missing&&n&&cntP===n)?prob*odds*(1-CFG.TAX)-1:null, bk:missing?null:1/odds};
   }
+  /* ===== Monte Carlo kuponu (Web Worker, 100 000 przebiegów) ===== */
+  var MC={sig:'',res:null,info:null,weak:null,busy:false,err:''}, mcWorker=null, mcSeq=0;
+  function pjVar(st){
+    if(!st||!st.cdf) return null;
+    var prev=0, v=0, mu=st.mu;
+    st.cdf.forEach(function(c,i){var k=(st.k0||0)+i, pm=c-prev; prev=c; v+=(k-mu)*(k-mu)*pm});
+    return v>0?v:null;
+  }
+  function mcLegs(){
+    return slip2.map(function(x){
+      var p=legP(x); p=p==null?0.5:p/100;
+      if(x.type==='team'){
+        var gm=String(x.g||''), tms=gm.split('-').filter(Boolean);
+        if(/^gtot_/.test(x.k||'')) return {kind:'game',teams:tms.length===2?tms:[x.team],g:gm,p:p,over:x.over!==false,name:x.n};
+        return {kind:'team',team:x.team,g:gm,p:p,over:x.over!==false,name:x.n};
+      }
+      var g=NBA.PJ&&NBA.PJ.gracze[x.id], comps=(COMBO[x.k]||[x.k]).map(function(c){
+        var v=g&&g.stats&&g.stats[c]?pjVar(g.stats[c]):null;
+        if(v==null){var pp=findP(x), vals=pp&&pp.s&&pp.s[c]&&pp.s[c][2]; if(vals&&vals.length>1){var m=mn(vals); v=vals.reduce(function(a,b){return a+(b-m)*(b-m)},0)/(vals.length-1)}}
+        return {s:c,sd:Math.sqrt(Math.max(v||1,0.25))};
+      });
+      return {kind:'player',pid:x.id||x.n,team:x.team,g:x.g||'',comps:comps,p:p,over:x.over!==false,name:x.n};
+    });
+  }
+  function mcSig(){return JSON.stringify([slip2.map(function(x){return [x.id||x.n,x.k,x.line,x.over,x.p,x.g]}),NBA.PJ&&NBA.PJ.utworzono])}
+  function mcRun(){
+    if(slip2.length<2){MC={sig:'',res:null,info:null,weak:null,busy:false,err:''}; return}
+    var sig=mcSig(); if(sig===MC.sig&&(MC.res||MC.busy)) return;
+    var corr=NBA.PJ&&NBA.PJ.korelacje||null, built=CORE.slipSpec(mcLegs(),corr,100000,20261210), seq=++mcSeq;
+    MC={sig:sig,res:null,info:built.info,weak:built.weak,vars:built.vars,busy:true,err:'',corr:!!corr};
+    function done(res){if(seq!==mcSeq) return; MC.res=res; MC.busy=false; renderSlipSum()}
+    MC.done=done;
+    try{
+      if(typeof Worker==='function'&&typeof Blob==='function'&&window.URL){
+        if(!mcWorker){
+          var src='var C={};C.cholesky='+CORE.cholesky.toString()+';C.mcSlip='+CORE.mcSlip.toString()+';onmessage=function(e){postMessage({seq:e.data.seq,res:C.mcSlip(e.data.spec)})};';
+          mcWorker=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+          mcWorker.onmessage=function(e){if(e.data&&e.data.seq===mcSeq&&MC.done) MC.done(e.data.res)};
+          mcWorker.onerror=function(){mcWorker=null; MC.busy=false; MC.err='worker'; renderSlipSum()};
+        }
+        mcWorker.postMessage({seq:seq,spec:built.spec});
+      } else {
+        built.spec.N=20000;                 // bez Web Workera: mniej przebiegów, żeby nie zablokować strony
+        setTimeout(function(){done(CORE.mcSlip(built.spec))},0);
+      }
+    }catch(e){MC.busy=false; MC.err=String(e&&e.message||e)}
+  }
+  function mcVarName(v){
+    if(v.t==='t') return 'pkt '+v.team;
+    var u={pts:'pkt',reb:'zb.',ast:'as.',tpm:'trójki',stl:'przech.',blk:'bloki',to:'straty'}[v.s]||v.s;
+    var leg=slip2.filter(function(x){return (x.id||x.n)===v.pid})[0];
+    return (leg?leg.n.split(' ').slice(-1)[0]:'gracz')+' '+u;
+  }
+  function mcHtml(S,missing){
+    var ind=S.cntP===S.n?S.prob:null, h='<div class="smc"><div class="smc-h"><b>Symulacja Monte Carlo</b>';
+    if(MC.busy||!MC.res){h+='<span class="mute">liczę…</span></div></div>'; return h}
+    var R=MC.res, sd=R.se*100;
+    h+='<span class="mute">'+R.N.toLocaleString('pl-PL')+' przebiegów</span></div>';
+    h+='<div class="smc-g"><div><small>Szansa kuponu z zależnościami</small><b>'+pc1(R.p)+'</b><span class="mute">± '+sd.toFixed(1).replace('.',',')+' pkt (błąd symulacji)</span></div>'+
+       (ind!==null?'<div><small>Gdyby typy były niezależne</small><b>'+pc1(ind)+'</b><span class="mute">iloczyn szans</span></div>':'')+'</div>';
+    var qs=slip2.map(function(x){return x.q}).filter(function(q){return typeof q==='number'}), qmin=qs.length?Math.min.apply(null,qs):null;
+    var ql=qmin==null?'nieznana (typy bez prognozy modelu)':qmin>=80?'bardzo dobra':qmin>=60?'dobra':qmin>=40?'średnia':'słaba';
+    h+='<div class="smc-r"><span>Jakość danych kuponu</span><b>'+ql+'</b></div>';
+    var rel=(MC.info||[]).filter(function(x){return Math.abs(x.r)>=0.03}).sort(function(a,b){return Math.abs(b.r)-Math.abs(a.r)});
+    if(rel.length){
+      h+='<div class="smc-l"><small>Wykryte zależności</small><ul>'+rel.slice(0,5).map(function(x){
+        return '<li><span>'+escH(mcVarName(x.a))+' ↔ '+escH(mcVarName(x.b))+'</span><b class="'+(x.r>0?'pos':'neg')+'">ρ '+(x.r>0?'+':'')+x.r.toFixed(2).replace('.',',')+'</b><span class="mute">'+escH(x.cat)+', '+x.n.toLocaleString('pl-PL')+' par</span></li>'}).join('')+'</ul></div>';
+    } else if(slip2.some(function(x,i){return slip2.some(function(y,j){return j!==i&&x.g&&x.g===y.g})})) h+='<div class="smc-r"><span>Zależności</span><b>słabe (|ρ| < 0,03)</b></div>';
+    var warn=[];
+    if(!MC.corr) warn.push('Brak oszacowanych korelacji (projections.json) – typy liczone jak niezależne.');
+    if(MC.weak&&MC.weak.length) warn.push('Część zależności oszacowano na małej próbie albo wcale ('+MC.weak.slice(0,2).map(function(w){return escH(w.cat)+(w.n?' – '+w.n+' par':' – brak danych')}).join('; ')+'). Wynik orientacyjny.');
+    if(R.shrink<1) warn.push('Korelacje trzeba było osłabić do '+Math.round(R.shrink*100)+'%, żeby były spójne.');
+    var seenW={}; slip2.forEach(function(x){if(x.play!=null&&x.play<1&&!seenW[x.id||x.n]&&(seenW[x.id||x.n]=1)) warn.push(escH(x.n)+': status '+escH(x.status||'niepewny')+' – szansa gry ok. '+Math.round(x.play*100)+'%. Jeśli nie zagra, typ zwykle jest zwracany.')});
+    var old=slip2.filter(function(x){return x.type!=='team'&&x.src!=='model'}).length;
+    if(old) warn.push(old+' '+plural(old,'typ','typy','typów')+' bez prognozy nowego modelu – szansa ze średniej ostatnich meczów.');
+    if(warn.length) h+='<ul class="smc-w">'+warn.map(function(w){return '<li>'+w+'</li>'}).join('')+'</ul>';
+    var sig=mcSig(), bb=lsGet('bbOdds:'+sig);
+    h+='<label class="smc-bb"><span>Kurs Bet Buildera <small class="mute">(jeśli bukmacher podał inny niż iloczyn)</small></span><input type="text" inputmode="decimal" id="bbOdds" placeholder="np. 3,40" value="'+escH(bb)+'" data-sig="'+escH(sig)+'"></label>';
+    h+='<p class="mute smc-n">Value to przewaga w długim okresie, a nie gwarancja wygranej.</p></div>';
+    return h;
+  }
   function plural(n,a,b,c){return n===1?a:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c)}
   function renderSlipSum(){
     var box=$('slSum'); if(!box) return;
     renderDsc();
+    mcRun();
     if(!slip2.length){box.innerHTML=''; return}
     var S=slipCalc(), prob=S.prob, odds=S.odds, cntP=S.cntP, missing=S.missing, linked=S.linked, n=S.n, h='', pay=S.pay;
     var nt=n+' '+plural(n,'typ','typy','typów');
@@ -1899,16 +2214,24 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
         (pay.big?'<div><span>Podatek 10% (wygrana powyżej 2280 zł)</span><span>−'+money(pay.bigTax)+'</span></div>':'')+
         '<div><span>Czysty zysk</span><span class="'+(pay.profit>=0?'pos':'neg')+'">'+money(pay.profit)+'</span></div>'+
         '</div>';
+      /* szansa kuponu: z symulacji (zależności), a gdy jej brak – iloczyn szans */
+      var mcP=(n>1&&MC.res&&MC.sig===mcSig())?MC.res.p:null;
+      if(mcP!==null&&ev!==null){prob=mcP; ev=CORE.payout(stake,odds).win/stake*prob-1}
+      var bbO=parseOdds(lsGet('bbOdds:'+mcSig()));
+      if(bbO){bk=1/bbO; if(ev!==null) ev=CORE.payout(stake,bbO).win/stake*prob-1}
       /* model kontra bukmacher: dwa paski w tej samej skali */
       var mx=Math.max(ev!==null?prob:0,bk)||1;
       h+='<div class="smb">'+
-        (ev!==null?'<div class="smr"><span>Łączna szansa wg modelu</span><span class="smt"><i class="m" style="width:'+(prob/mx*100).toFixed(1)+'%"></i></span><b>'+pc1(prob)+'</b></div>':'')+
-        '<div class="smr"><span>Szansa wg bukmachera</span><span class="smt"><i class="k" style="width:'+(bk/mx*100).toFixed(1)+'%"></i></span><b>'+pc1(bk)+'</b></div>'+
+        (ev!==null?'<div class="smr"><span>'+(mcP!==null?'Szansa kuponu (symulacja)':'Łączna szansa wg modelu')+'</span><span class="smt"><i class="m" style="width:'+(prob/mx*100).toFixed(1)+'%"></i></span><b>'+pc1(prob)+'</b></div>':'')+
+        '<div class="smr"><span>'+(bbO?'Szansa wg kursu Bet Buildera':'Szansa wg bukmachera')+'</span><span class="smt"><i class="k" style="width:'+(bk/mx*100).toFixed(1)+'%"></i></span><b>'+pc1(bk)+'</b></div>'+
         (ev!==null?'<div class="sev '+(ev>=0?'pos':'neg')+'"><span>'+(CFG.TAX?'Value kuponu po podatku':'Value kuponu')+'</span><b>'+pct(ev)+'</b></div>':'')+
         '</div>';
     }
-    if(linked) h+='<div class="xwarn" role="note"><b>Powiązane typy</b><span>'+linked+' typy dotyczą tego samego meczu. Łączna szansa liczona jak dla niezależnych typów może być zawyżona.</span></div>';
+    if(n>1) h+=mcHtml(S,missing);
+    else if(linked) h+='<div class="xwarn" role="note"><b>Powiązane typy</b><span>'+linked+' typy dotyczą tego samego meczu.</span></div>';
+    var keepBB=document.activeElement&&document.activeElement.id==='bbOdds';
     box.innerHTML=h;
+    if(keepBB){var bi=$('bbOdds'); if(bi){bi.focus(); var l=bi.value.length; try{bi.setSelectionRange(l,l)}catch(e){}}}
   }
   (function(){
     var body=$('slBody');
@@ -1919,6 +2242,12 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     var ab=$('addValue');
     if(ab) ab.onclick=function(){addValue(pl,key,line,over); var b=this; b.textContent='Dodano ✓'; setTimeout(function(){b.textContent='+ Value'},1200)};
     var sc=$('slClear'); if(sc) sc.onclick=function(){slip2=[]; saveSlip(); renderSlip()};
+    var sm=$('slSum');
+    if(sm) sm.addEventListener('input',function(e){
+      var t=e.target; if(!t||t.id!=='bbOdds') return;
+      lsSet('bbOdds:'+t.dataset.sig,t.value.trim()); t.classList.toggle('bad',!!t.value.trim()&&!parseOdds(t.value));
+      clearTimeout(sm._t); sm._t=setTimeout(renderSlipSum,350);
+    });
   })();
   /* ===== Wysyłanie kuponu na kanał Discord (webhook) =====
      Adres webhooka jest sekretem: trzymamy go wyłącznie w localStorage tej przeglądarki, nigdy w kodzie. */
@@ -1973,7 +2302,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     var ctl=typeof AbortController==='function'?new AbortController():null, t=ctl?setTimeout(function(){ctl.abort()},CFG.FETCH_TIMEOUT):0;
     fetch(hook+'?wait=true',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dscPayload()),signal:ctl?ctl.signal:undefined})
       .then(function(r){
-        if(r.ok){dscLast=sig; dscMsg('Wysłano kupon na Discord ✓','ok'); return}
+        if(r.ok){dscLast=sig; ledAdd(); dscMsg('Wysłano kupon na Discord ✓ (zapisany też w dzienniku)','ok'); return}
         if(r.status===429) return r.json().catch(function(){return {}}).then(function(j){dscMsg('Discord chwilowo ogranicza wysyłanie – spróbuj za '+Math.max(1,Math.ceil(j.retry_after||5))+' s.','bad')});
         if(r.status===401||r.status===404) dscMsg('Discord nie zna tego webhooka (usunięty albo błędny adres). Wklej nowy adres w ustawieniach.','bad');
         else dscMsg('Discord odrzucił wiadomość (błąd '+r.status+').','bad');
@@ -2002,6 +2331,163 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     lsSet('dscName','');   // podpis został usunięty – sprzątamy stary zapis
     renderDsc();
   })();
+  /* ===== Dziennik zakładów (w tej przeglądarce; eksport/import pliku przenosi go na inne urządzenie) ===== */
+  var LED=[]; try{LED=JSON.parse(localStorage.getItem('betLog')||'[]')}catch(e){} if(!Array.isArray(LED)) LED=[];
+  function saveLed(){try{localStorage.setItem('betLog',JSON.stringify(LED))}catch(e){}}
+  function ledSig(legs){return JSON.stringify(legs.map(function(x){return [x.id||x.n,x.k,x.line,x.over,x.odds,x.d]}))}
+  function ledAdd(){
+    var S=slipCalc(); if(!S.n||S.missing) return {ok:false,msg:S.n?'Uzupełnij kursy wszystkich typów.':'Kupon jest pusty.'};
+    var legs=slip2.map(function(x){return {n:x.n,id:x.id||'',team:x.team,k:x.k,line:x.line,over:x.over,p:x.p,odds:x.odds,d:x.d||'',type:x.type||'',g:x.g||''}});
+    var sig=ledSig(legs); if(LED.some(function(e){return e.sig===sig})) return {ok:true,msg:'Ten kupon jest już w dzienniku.'};
+    var mcP=(S.n>1&&MC.res&&MC.sig===mcSig())?MC.res.p:(S.cntP===S.n?S.prob:null), bb=parseOdds(lsGet('bbOdds:'+mcSig()));
+    LED.unshift({id:Date.now(),at:new Date().toISOString(),sig:sig,legs:legs,odds:bb||S.odds,stake:stake,p:mcP,p_ind:S.cntP===S.n?S.prob:null,tax:CFG.TAX,st:'open'});
+    saveLed(); renderLedger(); return {ok:true,msg:'Zapisano kupon w dzienniku (karta „Statystyki modelu”).'};
+  }
+  /* rozliczenie: typy graczy z dziennika meczów (players_log.json); gracz bez meczu w tym dniu = zwrot typu */
+  function ledGrade(e){
+    if(e.st!=='open') return false;
+    var lost=false, pending=false, odds=1, any=false, today=CORE.etDate(new Date().toISOString());
+    e.legs.forEach(function(x){
+      if(x.type==='team'||!x.d){pending=true; return}
+      var p=findP(x), lg=p?logOf(p):null;
+      if(lg===undefined||!p){pending=true; return}
+      var row=(lg||[]).filter(function(r){return r[0]===x.d})[0];
+      if(!row){if(x.d<today){x.res='void'} else pending=true; return}
+      var v=lgVal(row,x.k); if(v==null){pending=true; return}
+      var ok=x.over!==false?v>x.line:v<x.line; x.res=ok?'won':'lost'; x.val=v; any=true;
+      if(ok) odds*=x.odds; else lost=true;
+    });
+    if(lost){e.st='lost'; e.settled=new Date().toISOString(); return true}
+    if(!pending&&any){e.st='won'; e.eff=odds; e.settled=new Date().toISOString(); return true}
+    if(!pending&&!any){e.st='void'; e.settled=new Date().toISOString(); return true}
+    return false;
+  }
+  function renderLedger(){
+    var el=$('ledBox'); if(!el) return;
+    var changed=false; LED.forEach(function(e){if(ledGrade(e)) changed=true}); if(changed) saveLed();
+    var done=LED.filter(function(e){return e.st!=='open'&&e.st!=='void'}), staked=0, back=0, br=[], won=0;
+    done.forEach(function(e){
+      staked+=e.stake; if(e.st==='won'){won++; back+=CORE.payout(e.stake,e.eff||e.odds).win}
+      if(typeof e.p==='number') br.push([e.p,e.st==='won'?1:0]);
+    });
+    var roi=staked?(back-staked)/staked:null, brier=br.length?br.reduce(function(s,x){return s+(x[0]-x[1])*(x[0]-x[1])},0)/br.length:null;
+    var h='<h3 class="msh">Twoje zakłady</h3>';
+    if(!LED.length) h+='<p class="mute">Dziennik jest pusty. W „Mój kupon” kliknij „Zapisz w dzienniku” (kupon wysłany na Discord zapisuje się sam). Typy graczy rozliczają się automatycznie po meczu.</p>';
+    else{
+      h+='<div class="msk"><div><small>Kupony</small><b>'+LED.length+'</b><span class="mute">'+done.length+' rozliczonych</span></div>'+
+        '<div><small>Wygrane</small><b>'+(done.length?Math.round(won/done.length*100)+'%':'–')+'</b><span class="mute">'+won+' z '+done.length+'</span></div>'+
+        '<div><small>ROI</small><b class="'+(roi==null?'':roi>=0?'pos':'neg')+'">'+(roi==null?'–':pct(roi))+'</b><span class="mute">'+money(back-staked)+'</span></div>'+
+        '<div><small>Brier kuponów</small><b>'+(brier==null?'–':brier.toFixed(3).replace('.',','))+'</b><span class="mute">szansa modelu vs wynik</span></div></div>';
+      h+='<ul class="ledl">'+LED.slice(0,8).map(function(e){
+        var tag={open:'w grze',won:'wygrany',lost:'przegrany',void:'zwrot'}[e.st];
+        return '<li data-id="'+e.id+'"><div><b>'+e.legs.length+' '+plural(e.legs.length,'typ','typy','typów')+' · kurs '+Number(e.odds).toFixed(2).replace('.',',')+'</b>'+
+          '<span class="mute">'+escH(e.legs.map(function(x){return x.n.split(' ').slice(-1)[0]+' '+(x.over!==false?'>':'<')+' '+x.line}).join(', '))+'</span>'+
+          '<span class="mute">'+escH(e.at.slice(0,10))+(typeof e.p==='number'?' · szansa modelu '+pc1(e.p):'')+'</span></div>'+
+          '<span class="ledt '+e.st+'">'+tag+'</span>'+
+          (e.st==='open'?'<span class="ledm"><button type="button" class="ld" data-r="won">Wygrany</button><button type="button" class="ld" data-r="lost">Przegrany</button><button type="button" class="ld" data-r="void">Zwrot</button></span>':'')+'</li>'}).join('')+'</ul>';
+    }
+    h+='<div class="ledio"><button type="button" class="ld" id="ledExp">Eksportuj dziennik</button><label class="ld" for="ledImp">Importuj</label><input type="file" id="ledImp" accept="application/json,.json" hidden><span class="mute" id="ledMsg" role="status"></span></div>';
+    el.innerHTML=h;
+    if(LED.some(function(e){return e.st==='open'})&&!renderLedger._t) renderLedger._t=setTimeout(function(){renderLedger._t=null; if(logState==='done') renderLedger()},2500);
+  }
+  (function(){
+    var sv=$('slSave'); if(sv) sv.addEventListener('click',function(){var r=ledAdd(), m=$('slSaveMsg'); if(m){m.textContent=r.msg; m.className='dscmsg '+(r.ok?'ok':'bad')}});
+    var el=$('ledBox'); if(!el) return;
+    el.addEventListener('click',function(e){
+      var b=e.target.closest('[data-r]');
+      if(b){var id=+b.closest('li').dataset.id, it=LED.filter(function(x){return x.id===id})[0]; if(it){it.st=b.dataset.r; it.eff=it.odds; it.settled=new Date().toISOString(); it.manual=true; saveLed(); renderLedger()} return}
+      if(e.target.id==='ledExp'){
+        var blob=new Blob([JSON.stringify({v:1,zaklady:LED},null,1)],{type:'application/json'}), a=document.createElement('a');
+        a.href=URL.createObjectURL(blob); a.download='nba-stats-dziennik-'+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+      }
+    });
+    el.addEventListener('change',function(e){
+      if(e.target.id!=='ledImp'||!e.target.files||!e.target.files[0]) return;
+      var fr=new FileReader();
+      fr.onload=function(){
+        var m=$('ledMsg');
+        try{
+          var d=JSON.parse(fr.result), arr=Array.isArray(d)?d:d.zaklady; if(!Array.isArray(arr)) throw new Error();
+          var have={}; LED.forEach(function(x){have[x.id]=1}); var add=arr.filter(function(x){return x&&x.id&&Array.isArray(x.legs)&&!have[x.id]});
+          LED=LED.concat(add).sort(function(a,b){return b.id-a.id}); saveLed(); renderLedger(); m=$('ledMsg'); if(m) m.textContent='Dodano '+add.length+' kuponów.';
+        }catch(x){if(m) m.textContent='To nie jest plik dziennika NBA - Stats.'}
+      };
+      fr.readAsText(e.target.files[0]);
+    });
+    renderLedger();
+  })();
+  NBA.ledAdd=ledAdd;
+  /* ===== Statystyki modelu (model_stats.json z GitHub Actions) ===== */
+  var STATN={pts:'Punkty',reb:'Zbiórki',ast:'Asysty',tpm:'Trójki',stl:'Przechwyty',blk:'Bloki',to:'Straty',pr:'Pkt+Zb',pa:'Pkt+As',ra:'Zb+As',pra:'PRA'};
+  function f3(x){return x==null?'–':Number(x).toFixed(3).replace('.',',')}
+  function calSvg(bins,title){
+    var W=320,H=230,pad=46, sx=function(v){return pad+v*(W-pad-12)}, sy=function(v){return H-pad-v*(H-pad-12)};
+    var g='<svg class="calsvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+escH(title)+'">';
+    [0,0.25,0.5,0.75,1].forEach(function(t){g+='<line class="cg" x1="'+sx(0)+'" y1="'+sy(t)+'" x2="'+sx(1)+'" y2="'+sy(t)+'"/><text class="ct" x="'+(pad-6)+'" y="'+(sy(t)+4)+'" text-anchor="end">'+Math.round(t*100)+'%</text>'+
+      '<text class="ct" x="'+sx(t)+'" y="'+(H-pad+16)+'" text-anchor="middle">'+Math.round(t*100)+'%</text>'});
+    g+='<line class="cd" x1="'+sx(0)+'" y1="'+sy(0)+'" x2="'+sx(1)+'" y2="'+sy(1)+'"/>';
+    var mxn=Math.max.apply(null,bins.map(function(b){return b.n}).concat([1])), pts=bins.filter(function(b){return b.n>=15});
+    if(pts.length>1) g+='<polyline class="cl" points="'+pts.map(function(b){return sx(b.sr_szansa).toFixed(1)+','+sy(b.skutecznosc).toFixed(1)}).join(' ')+'"/>';
+    pts.forEach(function(b){g+='<circle class="cp" cx="'+sx(b.sr_szansa).toFixed(1)+'" cy="'+sy(b.skutecznosc).toFixed(1)+'" r="'+(3+5*Math.sqrt(b.n/mxn)).toFixed(1)+'"><title>Szansa '+pc1(b.sr_szansa)+' → wchodziło '+pc1(b.skutecznosc)+' ('+b.n+' prognoz)</title></circle>'});
+    g+='<text class="cx" x="'+sx(0.5)+'" y="'+(H-4)+'" text-anchor="middle">szansa z modelu</text><text class="cx" transform="translate(11 '+sy(0.5)+') rotate(-90)" text-anchor="middle">jak często wchodziło</text></svg>';
+    return g;
+  }
+  function msTable(bins){
+    var rows=[], acc=null;
+    bins.forEach(function(b){       /* łączymy po 2 przedziały 5% -> 10%, żeby tabela była czytelna */
+      var lo=Math.floor(b.od*10)/10;
+      if(!acc||acc.lo!==lo){acc={lo:lo,n:0,h:0,sp:0}; rows.push(acc)}
+      acc.n+=b.n; acc.h+=(b.trafienia!=null?b.trafienia:Math.round(b.skutecznosc*b.n)); acc.sp+=b.sr_szansa*b.n;
+    });
+    rows=rows.filter(function(x){return x.n>=10});
+    if(!rows.length) return '';
+    return '<table class="mst"><thead><tr><th>Szansa modelu</th><th>Prognozy</th><th>Weszło</th><th>Skuteczność</th></tr></thead><tbody>'+rows.map(function(x){
+      var real=x.h/x.n, exp=x.sp/x.n, cls=Math.abs(real-exp)<=0.03?'':real<exp?'neg':'pos';
+      return '<tr><td>'+Math.round(x.lo*100)+'–'+Math.round(x.lo*100+10)+'%</td><td>'+x.n+'</td><td>'+x.h+'</td><td class="'+cls+'">'+pc1(real)+'</td></tr>'}).join('')+'</tbody></table>';
+  }
+  function msRender(d){
+    var el=$('msBox'); if(!el) return;
+    if(!d){el.innerHTML='<p class="mute">Brak pliku model_stats.json – pojawi się po najbliższej aktualizacji danych.</p>'; return}
+    var bt=d.backtest||{}, live=d.razem, h='';
+    h+='<div class="msk"><div><small>Zapisane prognozy</small><b>'+(d.zapisane||0).toLocaleString('pl-PL')+'</b><span class="mute">'+(d.oczekujace||0).toLocaleString('pl-PL')+' czeka na wynik</span></div>'+
+      '<div><small>Rozliczone</small><b>'+(d.rozliczone||0).toLocaleString('pl-PL')+'</b><span class="mute">'+(d.od?escH(d.od)+' – '+escH(d.do):'jeszcze brak')+'</span></div>'+
+      '<div><small>Skuteczność</small><b>'+(live?pc1(live.trafienia):'–')+'</b><span class="mute">'+(live?'średnia szansa '+pc1(live.sr_szansa):'po pierwszych meczach')+'</span></div>'+
+      '<div><small>Brier / Log Loss</small><b>'+(live?f3(live.brier):'–')+'</b><span class="mute">'+(live?'Log Loss '+f3(live.logloss):'im niżej, tym lepiej')+'</span></div></div>';
+    var useLive=(d.rozliczone||0)>=300, bins=useLive?d.kalibracja:(bt.kalibracja_wykres_test||[]);
+    var src=useLive?'Prognozy zapisane przed meczami ('+d.rozliczone+')':'Test historyczny'+(bt.okres_testu?' '+escH(bt.okres_testu[0])+' – '+escH(bt.okres_testu[1]):'')+' – zapisanych prognoz jest jeszcze za mało';
+    if(bins&&bins.length){
+      h+='<h3 class="msh">Kalibracja</h3><p class="mute xs">'+src+'. Punkty na przekątnej = szanse zgodne z rzeczywistością; poniżej = model zbyt pewny.</p>'+calSvg(bins,'Wykres kalibracji')+msTable(bins);
+    }
+    var T=bt.test;
+    if(T){
+      h+='<h3 class="msh">Test historyczny: nowy model vs poprzedni</h3><table class="mst"><thead><tr><th>Statystyka</th><th>Prognozy</th><th>Brier</th><th>Log Loss</th></tr></thead><tbody>'+
+        Object.keys(T).map(function(k){var v=T[k]; if(!v) return ''; var b=v.brier_nowy<=v.brier_stary, l=v.logloss_nowy<=v.logloss_stary;
+          return '<tr><td>'+escH(STATN[k]||k)+'</td><td>'+v.n+'</td><td class="'+(b?'pos':'neg')+'">'+f3(v.brier_nowy)+' <span class="mute">/ '+f3(v.brier_stary)+'</span></td><td class="'+(l?'pos':'neg')+'">'+f3(v.logloss_nowy)+' <span class="mute">/ '+f3(v.logloss_stary)+'</span></td></tr>'}).join('')+
+        '</tbody></table><p class="mute xs">Nowy / poprzedni model; im niżej, tym lepiej. Linia jak domyślna na stronie (średnia z 10 meczów + 0,5).</p>';
+    }
+    if(d.wg_statystyki&&Object.keys(d.wg_statystyki).length){
+      h+='<h3 class="msh">Zapisane prognozy wg statystyki</h3><table class="mst"><thead><tr><th>Statystyka</th><th>Prognozy</th><th>Szansa</th><th>Weszło</th><th>Brier</th></tr></thead><tbody>'+
+        Object.keys(d.wg_statystyki).map(function(k){var v=d.wg_statystyki[k]; return v?'<tr><td>'+escH(STATN[k]||k)+'</td><td>'+v.n+'</td><td>'+pc1(v.sr_szansa)+'</td><td>'+pc1(v.trafienia)+'</td><td>'+f3(v.brier)+'</td></tr>':''}).join('')+'</tbody></table>';
+    }
+    var K2=bt.kupony_test;
+    if(K2){
+      var a=K2.niezalezne, b=K2.z_korelacja;
+      h+='<h3 class="msh">Kupony z dwóch typów z jednego meczu (test)</h3><table class="mst"><thead><tr><th>Metoda</th><th>Kupony</th><th>Szansa</th><th>Weszło</th><th>Brier</th></tr></thead><tbody>'+
+        '<tr><td>Mnożenie szans</td><td>'+a.n+'</td><td>'+pc1(a.sr_szansa)+'</td><td>'+pc1(a.trafienia)+'</td><td>'+f3(a.brier)+'</td></tr>'+
+        '<tr><td>Z korelacjami</td><td>'+b.n+'</td><td>'+pc1(b.sr_szansa)+'</td><td>'+pc1(b.trafienia)+'</td><td>'+f3(b.brier)+'</td></tr></tbody></table>';
+    }
+    if(bt.strategie_test&&bt.strategie_test.length){
+      h+='<h3 class="msh">Strategie na historii</h3><table class="mst"><thead><tr><th>Strategia</th><th>Typy</th><th>Szansa</th><th>Weszło</th><th>ROI*</th></tr></thead><tbody>'+
+        bt.strategie_test.map(function(x){return '<tr><td>'+escH(x.nazwa)+'</td><td>'+x.n+'</td><td>'+pc1(x.sr_szansa)+'</td><td>'+pc1(x.trafienia)+'</td><td class="'+(x.roi>=0?'pos':'neg')+'">'+pct(x.roi)+'</td></tr>'}).join('')+
+        '</tbody></table><p class="mute xs">* ROI to symulacja przy założonym stałym kursie 1,87 na typ i podatku 12% – nie ma historycznych kursów bukmacherów, więc to nie jest wynik prawdziwych zakładów. Prawdziwe ROI liczy się w dzienniku poniżej.</p>';
+    }
+    el.innerHTML=h;
+  }
+  function msLoad(){
+    fetch('model_stats.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(d){msRender(d)}).catch(function(){msRender(null)});
+  }
+  setTimeout(msLoad,400);
   /* przełącznik „gra bez podatku”: zapamiętany w przeglądarce, zmienia ocenę value, kurs opłacalności i kupon */
   (function(){
     var cb=$('noTax'), on=false;
@@ -2756,6 +3242,6 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   NBA.expandCard=function(card){if(card&&card.classList.contains('collapsed')) setC(card,false)};
 })();
 </script>
-<nav class="bnav" aria-label="Skróty"><button type="button" data-go="cardPlayer">Gracz</button><button type="button" data-go="cardTeams">Mecz</button><button type="button" data-go="cardLineups">Składy</button><button type="button" data-go="valueCard">Value</button><button type="button" data-go="slipCard">Kupon</button><button type="button" data-go="liveCard">Dziś</button></nav>
+<nav class="bnav" aria-label="Skróty"><button type="button" data-go="cardPlayer">Gracz</button><button type="button" data-go="cardTeams">Mecz</button><button type="button" data-go="cardLineups">Składy</button><button type="button" data-go="valueCard">Value</button><button type="button" data-go="modelCard">Model</button><button type="button" data-go="slipCard">Kupon</button><button type="button" data-go="liveCard">Dziś</button></nav>
 </body>
 </html>
