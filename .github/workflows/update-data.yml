@@ -40,7 +40,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A nba_data.json players_log.json projections.json model_eval.json data img
+          git add -A nba_data.json players_log.json projections.json model_eval.json model_stats.json predictions data img
           if git diff --cached --quiet; then
             echo "Bez zmian w danych."
             echo "pushed=false" >> "$GITHUB_OUTPUT"
