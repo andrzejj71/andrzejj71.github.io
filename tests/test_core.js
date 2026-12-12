@@ -34,17 +34,16 @@ t('model: korekta za rywala podnosi szansę', () => {
   assert.ok(C.countModel(v, 22.5, 1.1).pOver > C.countModel(v, 22.5, 1).pOver);
 });
 t('ocena value z niepewnością i małą próbą', () => {
-  // werdykt PO PODATKU 12% (kurs 1,90 → realnie 1,672); ostrożna szansa = p − 25% · (p − dolna granica)
-  assert.strictEqual(C.verdict(62, 49, 1.9, 10).txt, 'Value ✓');      // EV +3,7%, ostrożnie −1,8%
-  assert.strictEqual(C.verdict(61, 48, 1.9, 10).txt, 'Value ✓');      // EV +2,0%, ostrożnie −3,4%
-  assert.strictEqual(C.verdict(60, 47, 1.9, 10).txt, 'Słabe value');  // EV +0,3%
+  // werdykt PO PODATKU 12% (kurs 1,90 → realnie 1,672); ostrożna szansa = p − 15% · (p − dolna granica)
+  assert.strictEqual(C.verdict(60, 47, 1.9, 10).txt, 'Value ✓');      // EV +0,3% (próg 59,8%), ostrożnie −2,9%
   assert.strictEqual(C.verdict(59, 46, 1.9, 10).txt, 'Na granicy');   // EV −1,4%
-  assert.strictEqual(C.verdict(55, 42, 1.9, 10).txt, 'Brak value');   // EV −8,0%
-  assert.strictEqual(C.verdict(66, 26, 1.9, 10).txt, 'Słabe value');  // EV +10%, ale ogromna niepewność (ostrożnie −6,4%)
+  assert.strictEqual(C.verdict(57, 44, 1.9, 10).txt, 'Na granicy');   // EV −4,7%
+  assert.strictEqual(C.verdict(56, 43, 1.9, 10).txt, 'Brak value');   // EV −6,4%
+  assert.strictEqual(C.verdict(60, 20, 1.9, 10).txt, 'Słabe value');  // EV dodatnie, ale ogromna niepewność (ostrożnie −9,7%)
   assert.ok(Math.abs(C.verdict(60, 56, 2.0, 10).ev - (0.6 * 2 * 0.88 - 1)) < 1e-9);
-  assert.ok(Math.abs(C.verdict(60, 50, 2.0, 10).evLo - (0.575 * 2 * 0.88 - 1)) < 1e-9);
-  assert.ok(/Za mało/.test(C.verdict(80, 75, 2.0, 5).txt));
-  assert.strictEqual(C.verdict(80, 75, 2.0, 6).txt, 'Value ✓');      // 6 meczów już wystarcza
+  assert.ok(Math.abs(C.verdict(60, 50, 2.0, 10).evLo - (0.585 * 2 * 0.88 - 1)) < 1e-9);
+  assert.ok(/Za mało/.test(C.verdict(80, 75, 2.0, 4).txt));
+  assert.strictEqual(C.verdict(80, 75, 2.0, 5).txt, 'Value ✓');      // 5 meczów już wystarcza
   // gra bez podatku (bukmacher pokrywa): ten sam typ przechodzi z „Brak value” na „Value ✓”
   C.CFG.TAX = 0;
   assert.strictEqual(C.verdict(56, 43, 1.9, 10).txt, 'Value ✓');      // EV +6,4%

@@ -36,7 +36,10 @@ SLIP_STATS = ["pts", "reb", "ast", "tpm"]
 PAIRS_PER_GAME = 8
 
 
-def walk(games, params, start_idx, stats=EVAL_STATS, disp_by_stat=None, slips=None):
+LINE_OFFSETS = (-0.3, -0.15, 0.0, 0.15)   # linie względem średniej z 10 meczów (jak alternatywne linie bukmacherów)
+
+
+def walk(games, params, start_idx, stats=EVAL_STATS, disp_by_stat=None, slips=None, offsets=(0.0,)):
     """Zwraca listę ocen: (indeks meczu, statystyka, p_model, p_stary, trafienie, logp_model, logp_stary).
     slips (lista) – dopisywane są pary typów z tego samego meczu: (indeks, kategoria, ρ, n, p1, p2, oba_weszły)."""
     rng = random.Random(7)
@@ -81,15 +84,21 @@ def walk(games, params, start_idx, stats=EVAL_STATS, disp_by_stat=None, slips=No
                         if not res:
                             continue
                         pmf, _ = res
-                        line = math.floor(sum(vals) / len(vals)) + 0.5
-                        k = int(line)
-                        p_new = 1.0 - sum(pmf[:k + 1])
-                        p_old = dist.baseline_over(vals, line)
                         lp_new = math.log(max(pmf[x] if x < len(pmf) else 0.0, 1e-6))
                         lp_old = math.log(max(dist.baseline_pmf_at(vals, x), 1e-6))
-                        out.append((gi, key, p_new, p_old, 1 if x > line else 0, lp_new, lp_old))
-                        if legs is not None and key in SLIP_STATS:
-                            legs.append((r["id"], ab, key, p_new, 1 if x > line else 0))
+                        m10 = sum(vals) / len(vals)
+                        seen = set()
+                        for off in offsets:
+                            line = math.floor(m10 * (1 + off)) + 0.5
+                            if line < 0 or line in seen:
+                                continue
+                            seen.add(line)
+                            k = int(line)
+                            p_new = 1.0 - sum(pmf[:k + 1])
+                            p_old = dist.baseline_over(vals, line)
+                            out.append((gi, key, p_new, p_old, 1 if x > line else 0, lp_new, lp_old, off))
+                            if off == 0.0 and legs is not None and key in SLIP_STATS:
+                                legs.append((r["id"], ab, key, p_new, 1 if x > line else 0))
             if slips is not None:
                 legs = slips_legs.pop(gi, [])
                 if len(legs) >= 2:
@@ -112,11 +121,11 @@ def summarize(rows):
         n = len(rs)
         if not n:
             return None
-        bn = sum((p - y) ** 2 for _, _, p, _, y, _, _ in rs) / n
-        bo = sum((q - y) ** 2 for _, _, _, q, y, _, _ in rs) / n
+        bn = sum((p - y) ** 2 for _, _, p, _, y, *_ in rs) / n
+        bo = sum((q - y) ** 2 for _, _, _, q, y, *_ in rs) / n
         eps = 1e-6
-        ln = -sum(y * math.log(max(p, eps)) + (1 - y) * math.log(max(1 - p, eps)) for _, _, p, _, y, _, _ in rs) / n
-        lo = -sum(y * math.log(max(q, eps)) + (1 - y) * math.log(max(1 - q, eps)) for _, _, _, q, y, _, _ in rs) / n
+        ln = -sum(y * math.log(max(p, eps)) + (1 - y) * math.log(max(1 - p, eps)) for _, _, p, _, y, *_ in rs) / n
+        lo = -sum(y * math.log(max(q, eps)) + (1 - y) * math.log(max(1 - q, eps)) for _, _, _, q, y, *_ in rs) / n
         return {"n": n, "trafienia": round(sum(r[4] for r in rs) / n, 4),
                 "brier_nowy": round(bn, 5), "brier_stary": round(bo, 5),
                 "logloss_nowy": round(ln, 5), "logloss_stary": round(lo, 5),
@@ -300,7 +309,7 @@ def main(root=".", year=None):
     print(f"Mecze: {len(games)} ({games[0]['date']} – {games[-1]['date']}), ocena od {start_idx}, test od {split_idx}")
     params, disp, sc = tune(games, start_idx, split_idx)
     pairs = []
-    rows, E_end = walk(games, params, start_idx, EVAL_STATS, disp, slips=pairs)
+    rows, E_end = walk(games, params, start_idx, EVAL_STATS, disp, slips=pairs, offsets=LINE_OFFSETS)
     test = [r for r in rows if r[0] >= split_idx]
     valid = [r for r in rows if r[0] < split_idx]
     # kalibracja: dopasowana na walidacji, oceniona na teście (nigdy na tych samych prognozach)
@@ -309,7 +318,7 @@ def main(root=".", year=None):
     raw = [r[2] for r in test]
     cal = [calibration.isotonic_apply(iso_v, p) for p in raw]
     old = [r[3] for r in test]
-    test_cal = [(r[0], r[1], c, r[3], r[4], r[5], r[6]) for r, c in zip(test, cal)]
+    test_cal = [(r[0], r[1], c) + tuple(r[3:]) for r, c in zip(test, cal)]
     calib_eval = {name: {"brier": round(calibration.brier(q, ys), 5), "logloss": round(calibration.logloss(q, ys), 5)}
                   for name, q in (("nowy_surowy", raw), ("nowy_skalibrowany", cal), ("stary", old))}
     # mapa używana na żywo: dopasowana na całej historii ocen (wszystkie są wcześniejsze niż przyszłe mecze)
@@ -324,6 +333,9 @@ def main(root=".", year=None):
         "kalibracja_test_nowy": calib_table(test, 2), "kalibracja_test_stary": calib_table(test, 3),
         "kalibracja_test_po_korekcie": calib_table(test_cal, 2), "kalibracja_ocena": calib_eval,
         "kalibracja_mapa": [[a, b] for a, b, _ in iso_live], "kalibracja_n": len(rows),
+        "kalibracja_wg_linii": {str(off): {"stary": calib_table([r for r in test if r[7] == off], 3),
+                                           "nowy": calib_table([r for r in test_cal if r[7] == off], 2)}
+                                for off in LINE_OFFSETS},
         "kalibracja_wg_statystyki": (pst := per_stat_calibration(valid, test)),
         "kalibracja_mapy_stat": live_maps(rows, pst),
         "kupony_test": slip_report([x for x in pairs if x[0] >= split_idx], iso_v),
