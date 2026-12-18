@@ -208,6 +208,18 @@ class ZapisPrognoz(unittest.TestCase):
         book2 = json.loads((self.root / "predictions" / "2026-12-10.json").read_text())
         self.assertEqual(book2["g1"]["gracze"]["1"]["s"]["pts"][2], 0.7)
 
+    def test_zapis_w_promilach(self):
+        # nowy, lżejszy zapis dystrybuanty: "c" w promilach (liczby całkowite) daje ten sam wynik co "cdf"
+        from model import project
+        p = self.proj("2026-12-11T00:30Z")
+        st = p["gracze"]["1"]["stats"]["pts"]
+        st["c"] = [round(x * 1000) for x in st.pop("cdf")]
+        before = datetime(2026, 12, 10, 20, 0, tzinfo=timezone.utc)
+        self.assertEqual(project.log_predictions(self.root, p, self.rows(), before), 1)
+        book = json.loads((self.root / "predictions" / "2026-12-10.json").read_text())
+        self.assertAlmostEqual(book["g1"]["gracze"]["1"]["s"]["pts"][2], 0.7)
+        self.assertEqual(project.cdf_list({"c": [2, 500, 1000]}), [0.002, 0.5, 1.0])
+
     def test_rozliczenie(self):
         from model import project
         now = datetime(2026, 12, 10, 20, 0, tzinfo=timezone.utc)

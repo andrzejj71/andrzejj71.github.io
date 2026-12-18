@@ -94,6 +94,13 @@ def correlations(E):
     return out
 
 
+def cdf_list(S):
+    """Dystrybuanta statystyki jako ułamki 0–1 (nowy zapis "c" w promilach albo starszy "cdf")."""
+    if S.get("c"):
+        return [x / 1000 for x in S["c"]]
+    return S.get("cdf") or []
+
+
 def build_projections(root, year, events, injuries, params=None, disp=None, calib=None, now=None, games=None,
                       calib_stat=None):
     """events: słownik meczów (jak w espn_update); injuries: {pid: {"s": status, "src": "NBA"/"ESPN", "d": powód}}."""
@@ -165,7 +172,8 @@ def build_projections(root, year, events, injuries, params=None, disp=None, cali
                     if not res:
                         continue
                     pmf, mu = res
-                    # zwięzły zapis: dystrybuanta od k0 (wcześniej ≈ 0) do momentu, gdy ≈ 1
+                    # zwięzły zapis: dystrybuanta od k0 (wcześniej ≈ 0) do momentu, gdy ≈ 1,
+                    # w promilach jako liczby całkowite ("c": 0–1000) – plik o ok. 17% mniejszy niż ułamki
                     cdf, acc, k0 = [], 0.0, None
                     for k, v in enumerate(pmf):
                         acc += v
@@ -173,13 +181,13 @@ def build_projections(root, year, events, injuries, params=None, disp=None, cali
                             if acc < 0.0005:
                                 continue
                             k0 = k
-                        cdf.append(round(min(acc, 1.0), 3))
+                        cdf.append(int(round(min(acc, 1.0) * 1000)))
                         if acc >= 0.9995:
                             break
                     var = sum((k - mu) ** 2 * v for k, v in enumerate(pmf))
                     comps = COMBOS.get(key, [key])
                     n_eff = max(1.0, min(ps.m[c].n_eff() for c in comps))
-                    stats[key] = {"mu": round(mu, 2), "se": round(math.sqrt(var / n_eff), 2), "k0": k0 or 0, "cdf": cdf}
+                    stats[key] = {"mu": round(mu, 2), "se": round(math.sqrt(var / n_eff), 2), "k0": k0 or 0, "c": cdf}
                 rows = rows_by_pid.get(ps.pid, [])
                 q, ql = quality(len(rows), sd_m, mu_m, status_label(st), ps.n)
                 fx_def = {s: round(f["rywal"], 3) for s, f in pm["fx"].items()}
@@ -261,7 +269,8 @@ def log_predictions(root, proj, rows_by_pid, now):
                     if not S or line is None:
                         continue
                     k = int(line) - S["k0"]
-                    c = 0.0 if k < 0 else (1.0 if k >= len(S["cdf"]) else S["cdf"][k])
+                    cl = cdf_list(S)
+                    c = 0.0 if k < 0 else (1.0 if k >= len(cl) else cl[k])
                     p_raw = 1 - c
                     p_cal = cal_p(p_raw, key, proj.get("kalibracja"), proj.get("kalibracja_stat"))
                     st[key] = [S["mu"], line, round(p_raw, 4), round(p_cal, 4)]

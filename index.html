@@ -3,13 +3,15 @@
   NBA - Stats. Założenia:
   - Obliczenia (model, kursy, podatek, strefa czasowa, escapowanie) są w osobnym bloku skryptu o id nba-core
     i mają testy: node tests/test_core.js. Stałe modelu opisane w NBA.core.CFG.
-  - Model statystyk gracza: rozkład ujemny dwumianowy (rozrzut wyników NBA jest większy niż w Poissonie),
-    z zakresem niepewności = średnia ± błąd standardowy. „Value ✓” tylko gdy EV ≥ 5% przy dolnej granicy
-    i gracz ma co najmniej 8 meczów. Sumy punktów drużyn: rozkład normalny.
+  - Szanse graczy: prognoza modelu z projections.json (kod w folderze model/, liczony w GitHub Actions),
+    a gdy jej brak – rozkład ujemny dwumianowy z ostatnich meczów. „Value ✓”: EV po podatku ≥ 0
+    i EV przy ostrożnej szansie ≥ −7%, co najmniej 5 meczów (progi w NBA.core.CFG). Sumy punktów drużyn: rozkład normalny.
   - Daty meczów w czasie wschodnim USA z uwzględnieniem czasu letniego (Intl, strefa America/New_York).
   - Kupon zapisuje szansę z chwili dodania typu; typy wiąże po id gracza. Typy na tę samą statystykę
     są blokowane, typy z tego samego meczu – oznaczane (są powiązane, nie niezależne).
-  - Log sezonu graczy jest w osobnym players_log.json, wczytywanym dopiero przy pierwszej potrzebie.
+  - Log sezonu graczy jest w osobnym players_log.json, wczytywanym po pierwszym rysowaniu karty gracza (wykres minut).
+  - Listy podpowiedzi (gracz, drużyny) to combobox ARIA – NBA.listbox: strzałki, Enter, Esc; opcje poza kolejnością Tab.
+  - Układ nagłówka meczu i boiska zależy od szerokości karty (zapytania @container), nie ekranu.
   - Kolory drużyn: oficjalne barwy w TEAM_COLORS; przy podobnych kolorach druga drużyna dostaje zapasowy.
   - Godziny meczów: format 12-godzinny (AM/PM) w strefie czasowej przeglądarki.
 -->
@@ -17,8 +19,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NBA - Stats</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap">
+<title>NBA - Stats – statystyki i prognozy graczy NBA</title>
+<meta name="description" content="Statystyki graczy i drużyn NBA na najbliższe mecze: prognozy modelu, szanse na linie bukmacherskie, kalkulator value betów, kupon i przewidywane składy. Dane z ESPN odświeżane co 30 minut.">
+<meta name="theme-color" content="#07070b">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://andrzejj71.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NBA - Stats">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:url" content="https://andrzejj71.github.io/">
+<meta property="og:title" content="NBA - Stats – statystyki i prognozy graczy NBA">
+<meta property="og:description" content="Statystyki graczy i drużyn NBA na najbliższe mecze: prognozy modelu, szanse na linie bukmacherskie, kalkulator value betów, kupon i przewidywane składy. Dane z ESPN odświeżane co 30 minut.">
+<meta property="og:image" content="https://andrzejj71.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NBA - Stats: statystyki, prognozy i value bety">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://site.api.espn.com" crossorigin>
+<!-- czcionki bez blokowania wyświetlania strony (do czasu wczytania – czcionka systemowa) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
 <style>
 /* =====================================================================
    NBA - Stats – arkusz stylów
@@ -37,7 +61,7 @@
   --card-top:#15151e;                 /* górna krawędź gradientu kart */
   --court:#ffffff17;                  /* linie parkietu */
   --text:#f4f4f5; --mute:#8e8e99; --gold:#f4f4f5;
-  --hit:#1fae74; --miss:#e04848; --orange:#ff9f43; --amber:#ffc233; --sky:#6cb6ff;
+  --hit:#1fae74; --miss:#f05f5f; --orange:#ff9f43; --amber:#ffc233; --sky:#6cb6ff;
   --violet:#7c5cff; --vio2:#a78bfa; --vsoft:#7c5cff24;
   --violet-fill:#6d4df2;               /* wypełnione przyciski: biały tekst ma kontrast 5,3:1 */
   --vio-hover:#7c5cff;
@@ -75,10 +99,10 @@ img,svg{max-width:100%}
 .mute{color:var(--mute)}
 .pos{color:var(--hit)}
 .neg{color:var(--miss)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 /* ukryte przyciski wczytywania plików (strona wczytuje dane sama) */
-.load2,#loadBtn,#teamBtn,#allBtn,#allFile{display:none}
+.load2,#loadBtn,#teamBtn,#allBtn,#allFile,#file,#tfile{display:none}   /* ręczne wczytywanie plików – ukryte (dane wczytują się same) */
 
 /* ---------- 3. Układ ---------- */
 .app{width:min(97vw,1780px);margin:0 auto}
@@ -181,13 +205,16 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 }
 .sg{z-index:6}
 .sg[hidden]{display:none}
-#sug button,.sg button{
-  display:flex; justify-content:space-between; align-items:center; width:100%; padding:9px 10px;
-  text-align:left; cursor:pointer; color:var(--text); background:transparent; border:0; border-radius:var(--r-sm);
+#sug [role="option"],.sg [role="option"]{
+  display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; min-height:40px; padding:8px 10px;
+  text-align:left; cursor:pointer; color:var(--text); border-radius:var(--r-sm);
   font:600 15px var(--f-ui);
 }
-#sug button:hover,#sug button:focus-visible,.sg button:hover,.sg button:focus-visible{background:var(--vsoft);outline:none}
-#sug .none{padding:9px 10px;color:var(--mute)}
+#sug [role="option"]:hover,.sg [role="option"]:hover{background:var(--vsoft)}
+/* opcja wybrana strzałkami: wyraźne tło i obrys (fokus zostaje w polu wyszukiwania) */
+#sug [aria-selected="true"],.sg [aria-selected="true"]{background:#7c5cff33;box-shadow:inset 0 0 0 2px var(--vio2)}
+#sug .none,.sg .none{min-height:0;padding:9px 10px;cursor:default;font-weight:500;color:var(--mute)}
+#sug .none:hover,.sg .none:hover{background:transparent}
 .sgl{display:inline-flex;align-items:center;gap:10px;min-width:0}
 .sgt{display:inline-flex;align-items:center;white-space:nowrap}
 
@@ -220,7 +247,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 }
 .ring::after{content:"";position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--rc,var(--hit)) 22%,transparent),transparent 70%);pointer-events:none}
 .ring span{position:relative;z-index:1;font:800 24px var(--f-num)}
-.ring small{display:block;font:600 10px var(--f-ui);color:var(--mute)}
+.ring small{display:block;font:600 11px var(--f-ui);color:var(--mute)}
 @property --p{syntax:'<number>';inherits:true;initial-value:0}
 
 /* nagłówek statystyki: tytuł + linia + kółko w jednym rzędzie */
@@ -258,8 +285,8 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 .bar.miss i{background:var(--miss-grad)}
 .bar span{color:var(--text)}
 .bar.miss span{color:#d9a3a3}
-.lbl{display:flex;gap:5px;margin-top:4px;font-size:10px;color:var(--mute)}
-.lbl span{flex:1;text-align:center}
+.lbl{display:flex;gap:5px;margin-top:4px;font-size:11px;line-height:1.15;color:var(--mute)}
+.lbl span{flex:1;min-width:0;text-align:center;letter-spacing:-.02em}
 /* linia typu */
 .thr{
   position:absolute; left:0; right:0; z-index:3; height:0; pointer-events:none;
@@ -346,6 +373,11 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 }
 #pname{font-family:var(--f-num);font-size:46px;font-weight:800;line-height:.98;letter-spacing:.005em}
 #pname{overflow-wrap:anywhere}
+#pname{margin:0}
+/* link „Przejdź do treści”: widoczny tylko po fokusie z klawiatury */
+.skip{position:absolute;left:12px;top:-80px;z-index:100;padding:10px 16px;border-radius:var(--r-md);background:var(--violet-fill);color:#fff;font:700 15px var(--f-ui);text-decoration:none}
+.skip:focus{top:12px;outline:2px solid #fff;outline-offset:2px}
+#tresc:focus{outline:none}
 .who>div:last-child{min-width:0}
 .pnext{margin-top:3px;font-size:13px;color:var(--text)}
 
@@ -409,15 +441,15 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 .xh{margin-bottom:6px;font-size:14px;font-weight:700}
 .xh .mute{font-size:12px;font-weight:500}
 .xs{font-size:12px}
-.mbars{display:flex;align-items:flex-end;gap:4px;height:96px}
+.mbars{display:flex;align-items:flex-end;gap:3px;height:100px}
 .mb{
-  position:relative; flex:1; height:100%;
+  position:relative; flex:1; min-width:0; height:100%;
   display:flex; flex-direction:column; justify-content:flex-end; align-items:center;
   font:700 11px var(--f-ui);
 }
 .mb span{margin-bottom:2px;color:var(--mute)}
 .mb i{display:block;width:100%;opacity:.85;background:linear-gradient(180deg,var(--vio2),var(--violet));border-radius:4px 4px 0 0;transform-origin:bottom}
-.mb small{max-width:100%;margin-top:3px;overflow:hidden;white-space:nowrap;font-size:9px;color:var(--mute)}
+.mb small{max-width:100%;margin-top:3px;overflow:hidden;font-size:11px;line-height:1.1;letter-spacing:-.02em;text-align:center;color:var(--mute)}
 .vsum{margin-bottom:6px;font-size:13px}
 .vsl{display:grid;gap:2px}
 .vsr{display:grid;grid-template-columns:56px 64px 1fr auto;align-items:baseline;gap:8px;padding:5px 0;font-size:13px;border-top:1px solid var(--line)}
@@ -436,14 +468,19 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 /* wybór drużyn */
 #p2 .sels{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #p2 .sels>div{position:relative}
-#p2 .sels label{display:block;margin-bottom:4px;font-size:12px;color:var(--mute)}
+#p2 .sels label{display:block;padding:4px 0;font-size:12px;color:var(--mute)}
 #p2 .sels input,#p2 select{padding:10px 12px;font:600 16px var(--f-ui)}
+#p2 .sels input{text-overflow:ellipsis}   /* długa nazwa drużyny: wielokropek zamiast uciętej litery */
 #p2 option{background:var(--card);color:var(--text)}
 
-/* nagłówek meczu: drużyna – VS z datą – rywal */
+/* nagłówek meczu: drużyna – VS z datą – rywal.
+   Rozmiary zależą od szerokości karty (zapytania kontenerowe niżej, liczone od wnętrza karty), a nie ekranu:
+   przy 3 kolumnach na komputerze wnętrze karty ma tylko ok. 270–410 px. */
+#cardTeams{container:teams/inline-size}
 #p2 .head{
   position:relative; overflow:hidden; isolation:isolate;
-  display:grid; grid-template-columns:1fr auto 1fr; align-items:start; justify-items:center; gap:8px;
+  display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); grid-template-rows:repeat(6,auto);
+  align-items:start; justify-items:center; gap:0 8px;
   margin:18px 0 8px; padding:20px 12px 18px; text-align:center;
   border:1px solid var(--line); border-radius:var(--r-lg);
   background:
@@ -469,8 +506,11 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     linear-gradient(var(--court),var(--court)) 100% 28%/22% 1.5px no-repeat,
     linear-gradient(var(--court),var(--court)) 100% 72%/22% 1.5px no-repeat;
 }
-#p2 .head>.tcol{display:flex;flex-direction:column;align-items:center;width:100%;text-align:center}
-#p2 .head .vsc{display:flex;flex-direction:column;align-items:center;align-self:start;gap:6px;padding-top:64px;text-align:center}
+/* obie kolumny drużyn dzielą wiersze siatki (subgrid): pierścienie, bilanse i kropki formy są na tej samej wysokości,
+   nawet gdy nazwa jednej drużyny zajmuje dwie linie */
+#p2 .head>.tcol{display:grid;grid-row:1/-1;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;width:100%;min-width:0;text-align:center}
+#p2 .head>.tcol>*{max-width:100%}
+#p2 .head .vsc{display:flex;flex-direction:column;align-items:center;grid-row:1/-1;align-self:start;gap:6px;padding-top:64px;text-align:center}
 #p2 .vs{
   display:grid; place-items:center; width:52px; height:52px; border-radius:50%;
   font:800 22px var(--f-num); color:#fff; letter-spacing:.04em;
@@ -480,7 +520,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 #p2 .gdate b{display:block;margin-bottom:2px;font:800 24px var(--f-num);color:var(--text);font-variant-numeric:tabular-nums}
 #p2 .logo{
   position:relative; overflow:hidden; display:grid; place-items:center;
-  width:156px; height:156px; margin:0 auto 6px; border-radius:50%;
+  width:min(156px,100%); height:auto; aspect-ratio:1; margin:0 auto 6px; border-radius:50%;
   background:var(--tc,var(--card2)); border:2px solid #ffffff1a; font:800 26px var(--f-num); color:#fff;
 }
 #p2 .logo img{position:absolute;inset:0;width:100%;height:100%;padding:2px;object-fit:contain;filter:drop-shadow(0 14px 22px #0009)}
@@ -497,13 +537,39 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   filter:blur(6px);
 }
 #p2 .logo:has(img) img{filter:drop-shadow(0 0 18px color-mix(in srgb,var(--tc) 55%,transparent)) drop-shadow(0 12px 18px #0008)}
-#p2 .tn{margin-top:8px;font:800 24px var(--f-num);line-height:1.05;text-shadow:0 2px 12px #000a}
+#p2 .tn{margin-top:8px;font:800 24px var(--f-num);line-height:1.05;text-shadow:0 2px 12px #000a;overflow-wrap:break-word}
 #p2 .head .ring{margin:12px auto 10px}
 #p2 .pill{font-size:18px}
 #p2 .head .pill{display:inline-block}
 #p2 .head .b2b,#p2 .head .restn{display:block;margin:8px auto 0;text-align:center}
 .b2b{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:var(--r-pill);background:var(--miss);color:#111;font:800 12px var(--f-ui)}
 .restn{display:block;margin-top:8px;font-size:12px;color:var(--text)}
+#avgLbl{font-size:12px}
+#topBox{overflow-x:auto}
+@container teams (max-width:499px){
+  #p2 .head{padding:18px 8px 16px}
+  #p2 .head::before{background:linear-gradient(var(--court),var(--court)) 50% 0/1.5px 100% no-repeat,radial-gradient(circle at 50% 50%,transparent 48px,var(--court) 49px 50.5px,transparent 51.5px)}
+  #p2 .head .vsc{padding-top:44px}
+  #p2 .vs{width:46px;height:46px;font-size:19px}
+  #p2 .gdate{max-width:92px;font-size:11px;white-space:normal}
+  #p2 .gdate b{font-size:20px}
+  #p2 .logo{width:min(112px,100%);font-size:22px}
+  #p2 .tn{font-size:20px}
+}
+@container teams (max-width:379px){
+  #p2 .head{gap:0 4px;margin:14px 0 6px;padding:14px 6px 12px}
+  #p2 .head::before{background:linear-gradient(var(--court),var(--court)) 50% 0/1.5px 100% no-repeat,radial-gradient(circle at 50% 50%,transparent 38px,var(--court) 39px 40.5px,transparent 41.5px)}
+  #p2 .head .vsc{padding-top:8px}
+  #p2 .vs{width:40px;height:40px;font-size:17px}
+  #p2 .gdate{max-width:76px;font-size:11px}
+  #p2 .gdate b{font-size:18px}
+  #p2 .logo{width:min(clamp(62px,22cqi,96px),100%);font-size:18px}
+  #p2 .tn{margin-top:4px;font-size:16px}
+  #p2 .head .ring{width:60px;height:60px;margin:8px auto 6px}
+  #p2 .head .ring::before{-webkit-mask:radial-gradient(circle,transparent 23px,#000 25px);mask:radial-gradient(circle,transparent 23px,#000 25px)}
+  #p2 .head .ring span{font-size:19px}
+  #p2 .head .b2b,#p2 .head .restn{font-size:11px}
+}
 
 /* ostatnie H2H: jedna siatka – kreski i wyniki w równych kolumnach */
 #p2 .h2h{display:grid;gap:8px}
@@ -557,7 +623,9 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 #p2 .tag.inj.doubt,#p2 .tag.inj.doubt small{color:var(--orange);border-color:var(--orange)}
 .outl{margin:0 4px 6px;font-size:12px;line-height:1.5;color:var(--mute)}
 .outl b{font-weight:600;color:var(--text)}
-/* boisko */
+/* boisko: żetony skalują się z szerokością składu (kontener lineup), żeby nie nachodziły na siebie
+   w wąskich kolumnach; w wąskim kontenerze boisko jest kwadratowe – więcej miejsca w pionie */
+#lineA,#lineB{container:lineup/inline-size}
 #p2 .court{
   position:relative; aspect-ratio:5/4; margin:0 0 12px; overflow:clip;
   border:1.5px solid var(--line2); border-radius:16px;
@@ -568,11 +636,23 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 }
 #p2 .court::before{content:"";position:absolute;left:34%;right:34%;top:0;height:42%;border:1.5px solid var(--line);border-top:0}
 #p2 .court::after{content:"";position:absolute;left:30%;right:30%;top:30%;height:26%;border:1.5px solid var(--line);border-radius:50%}
-#p2 .tok{position:absolute;z-index:1;width:120px;transform:translate(-50%,-50%);text-align:center;cursor:pointer;border-radius:var(--r-md)}
-#p2 .tok .av{width:88px;height:88px;margin:0 auto;font-size:22px}
+#p2 .tok{position:absolute;z-index:1;width:25cqi;transform:translate(-50%,-50%);text-align:center;cursor:pointer;border-radius:var(--r-md)}
+#p2 .tok .av{width:clamp(36px,calc(24cqi - 22px),88px);height:auto;aspect-ratio:1;margin:0 auto;font-size:clamp(13px,4cqi,22px)}
 #p2 .tok:hover .av{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--vio2),0 12px 24px -12px #000}
 #p2 .tok:focus-visible{outline:2px solid var(--vio2);outline-offset:2px}
-#p2 .tok span{display:block;margin-top:5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:700 13px var(--f-ui);text-shadow:0 1px 6px #000}
+#p2 .tok span{display:block;margin-top:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:700 clamp(11px,3.2cqi,13px)/1.25 var(--f-ui);text-shadow:0 1px 6px #000}
+#p2 .tok span i{font-style:normal}
+@container lineup (max-width:439px){
+  #p2 .court{aspect-ratio:1}
+  #p2 .tok .av{width:clamp(36px,calc(30cqi - 22px),80px)}
+  /* lista składu w wąskiej kolumnie (telefon i 3 kolumny na komputerze) */
+  #p2 .pl{grid-template-columns:52px minmax(0,1fr) auto;gap:10px;padding:10px 2px}
+  #p2 .pl .av{width:52px;height:52px;font-size:14px}
+  #p2 .pl b{font-size:16px}
+  #p2 .pl small{font-size:11px}
+  #p2 .pl .tag{padding:1px 6px;font-size:12px}
+  #p2 .pl .tag.inj{padding:3px 8px}
+}
 
 /* porównanie drużyn: radar + pojedynki */
 #cmpBox{--ca:var(--violet);--cb:var(--sky)}
@@ -822,7 +902,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 .vbadge{padding:3px 12px;color:var(--mute);border:1.5px solid var(--line);border-radius:var(--r-pill);font:800 14px var(--f-ui)}
 .vbadge.vv-ok{color:var(--hit);border-color:var(--hit);background:#1fae7414}
 .vbadge.vv-weak{color:var(--amber);border-color:var(--amber);background:#ffc23314}
-.vbadge.vv-no{color:var(--miss);border-color:var(--miss);background:#e0484814}
+.vbadge.vv-no{color:var(--miss);border-color:var(--miss);background:#f05f5f14}
 .vmsg{margin-top:6px;font-size:12px;color:var(--mute)}
 .vmsg:empty{display:none}
 .vmsg.err{color:var(--orange)}
@@ -845,9 +925,9 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 .gm .tm{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:4px;cursor:pointer;border-radius:var(--r-md)}
 .gm .tm:hover{background:var(--vsoft)}
 .gm .sc{font:800 clamp(24px,2.2vw,32px) var(--f-num);white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:.01em}
-.gm.live{border-color:#e0484873;box-shadow:inset 0 0 0 1px #e0484826,0 0 24px -12px #e04848}
+.gm.live{border-color:#f05f5f73;box-shadow:inset 0 0 0 1px #f05f5f26,0 0 24px -12px #f05f5f}
 .livetag{display:inline-flex;align-items:center;gap:6px;color:#ff7a7a;font-weight:700}
-.livetag i{width:8px;height:8px;border-radius:50%;background:var(--miss);box-shadow:0 0 0 0 #e0484899}
+.livetag i{width:8px;height:8px;border-radius:50%;background:var(--miss);box-shadow:0 0 0 0 #f05f5f99}
 .gm .sc .w{color:var(--hit)}
 .gm .st{grid-column:1/-1;margin-top:-4px;font-size:12px;color:var(--mute)}
 .glogo{
@@ -860,6 +940,9 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 /* ---------- 8. Stany ---------- */
 /* szkielet ładowania */
 .app.loading .card>*:not(.colb){visibility:hidden}
+/* podczas ładowania widać tylko pierwszą kartę w każdej kolumnie: dalsze karty pojawiają się już na swoim miejscu,
+   zamiast przeskakiwać w dół, gdy dane wypełnią karty nad nimi (CLS) */
+.app.loading .col>.card:not(:first-child){display:none}
 .app.loading .card::after{
   content:""; position:absolute; inset:20px; border-radius:var(--r-md); pointer-events:none;
   background:
@@ -879,7 +962,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 @keyframes skelw{from{background-position:200% 0}to{background-position:0 0}}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @keyframes adjfade{from{opacity:.35}to{opacity:1}}
-@keyframes livepulse{0%{box-shadow:0 0 0 0 #e0484899}70%{box-shadow:0 0 0 8px #e0484800}100%{box-shadow:0 0 0 0 #e0484800}}
+@keyframes livepulse{0%{box-shadow:0 0 0 0 #f05f5f99}70%{box-shadow:0 0 0 8px #f05f5f00}100%{box-shadow:0 0 0 0 #f05f5f00}}
 @media (prefers-reduced-motion:no-preference){
   .tsw,.tsw::after{transition:background-color .2s,left .2s}
   .card{animation:rise .45s ease both}
@@ -954,13 +1037,12 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   .avg .num{font-size:42px}
   .bars{gap:3px}
   .bar{font-size:12px}
-  .lbl{gap:3px;font-size:9px}
-  .lbl span{overflow:hidden;white-space:nowrap}
+  .lbl{gap:3px}
   .ctrl button{padding:10px 16px}
   .tiles{gap:6px}
   .tiles .box{padding:10px 6px}
   .tiles .num{font-size:24px}
-  .tiles small{display:block;font-size:10px;line-height:1.2}
+  .tiles small{display:block;font-size:11px;line-height:1.2}
   .lv{padding:8px 10px;font-size:12px}
   .vsr{grid-template-columns:48px 56px 1fr auto;gap:6px}
 
@@ -969,22 +1051,12 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   #p2 #la,#p2 #lb{font-size:20px}
   #p2 #la{margin-top:-2px}
   #p2 .box{padding:10px}
-  #p2 .lbl{gap:5px;font-size:10px}
+  #p2 .lbl{gap:5px}
   #p2 .sels{gap:8px}
   #p2 .sels input{padding:10px}
-  #p2 .head{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px;margin:14px 0 6px;padding:14px 6px 12px}
-  #p2 .head::before{background:linear-gradient(var(--court),var(--court)) 50% 0/1.5px 100% no-repeat,radial-gradient(circle at 50% 50%,transparent 38px,var(--court) 39px 40.5px,transparent 41.5px)}
-  #p2 .head .vsc{padding-top:8px}
-  #p2 .vs{width:40px;height:40px;font-size:17px}
-  #p2 .gdate{max-width:76px;font-size:10px;white-space:normal}
-  #p2 .gdate b{font-size:18px}
-  #p2 .logo{width:76px;height:76px;font-size:18px}
-  #p2 .tn{margin-top:4px;font-size:17px}
-  #p2 .head .ring{width:60px;height:60px;margin:8px auto 6px}
-  #p2 .ring::before{-webkit-mask:radial-gradient(circle,transparent 23px,#000 25px);mask:radial-gradient(circle,transparent 23px,#000 25px)}
-  #p2 .ring span{font-size:19px}
+  #p2 .stat .ring::before{-webkit-mask:radial-gradient(circle,transparent 23px,#000 25px);mask:radial-gradient(circle,transparent 23px,#000 25px)}
+  #p2 .stat .ring span{font-size:19px}
   #p2 .stat .ring{width:62px;height:62px}
-  #p2 .head .b2b,#p2 .head .restn{font-size:11px}
   #p2 .h2h .g3{column-gap:6px}
   #p2 .h2h .num{font-size:18px;white-space:nowrap}
   #p2 .h2h .hsc>span{font-size:18px}
@@ -996,15 +1068,6 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   #p2 .ctrl{gap:6px}
   #p2 .ctrl button{padding:9px 11px}
   #p2 .line{min-width:50px;font-size:20px}
-  #p2 .pl{grid-template-columns:52px minmax(0,1fr) auto;gap:10px;padding:10px 2px}
-  #p2 .av{width:52px;height:52px;font-size:14px}
-  #p2 .pl b{font-size:16px}
-  #p2 .pl small{font-size:11px}
-  #p2 .tag{padding:1px 6px;font-size:12px}
-  #p2 .tag.inj{padding:3px 8px}
-  #p2 .tok{width:84px}
-  #p2 .tok .av{width:68px;height:68px;font-size:16px}
-  #p2 .tok span{font-size:11px}
 
   /* prawa kolumna */
   .top3{font-size:12px}
@@ -1057,10 +1120,8 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   .leg{column-gap:6px}
   .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
   #pname{font-size:28px}
-  #p2 .logo{width:62px;height:62px}
 }
 </style>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏀</text></svg>">
 <script>/* dziennik błędów strony (czyta go debug.html) */
 (function(){var N=window.NBA=window.NBA||{}; N.errors=[];
   function log(m){if(N.errors.length<50) N.errors.push(String(m))}
@@ -1068,12 +1129,12 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   window.addEventListener('error',function(e){if(e&&e.message) log(e.message+' ('+(e.filename||'').split('/').pop()+':'+e.lineno+')')});
   window.addEventListener('unhandledrejection',function(e){log('Promise: '+((e.reason&&(e.reason.stack||e.reason.message))||e.reason))});
 })();</script>
-<script>(function(){var im=new Image();im.onload=function(){var l=document.querySelector('link[rel="icon"]');if(l){l.type='image/png';l.href='favicon.png'}};im.src='favicon.png'})();</script>
 </head>
 <body>
+<a class="skip" href="#tresc">Przejdź do treści</a>
 <main class="app loading">
-<header class="top"><div class="brand"><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M12 2.8v18.4M2.8 12h18.4"/><path d="M5.6 5.4c2.6 2.2 3.9 4.4 3.9 6.6s-1.3 4.4-3.9 6.6M18.4 5.4c-2.6 2.2-3.9 4.4-3.9 6.6s1.3 4.4 3.9 6.6"/></svg><img class="blogo" src="img/nba.png" alt="" onerror="this.remove()"></span><h1 class="ttl">NBA - Stats</h1></div><div class="load"><button type="button" class="ld" id="allBtn">Wczytaj wszystko (nba_data.json)</button><input type="file" id="allFile" accept=".json,application/json" class="sr" tabindex="-1"><button type="button" class="ld" id="loadBtn">Wczytaj players.json</button><input type="file" id="file" accept=".json,application/json" class="sr" tabindex="-1"><button type="button" class="ld" id="teamBtn">Wczytaj teams.json</button><input type="file" id="tfile" accept=".json,application/json" class="sr" tabindex="-1"><span class="mute" id="loadMsg"></span></div></header>
-<div class="dash">
+<header class="top"><div class="brand"><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M12 2.8v18.4M2.8 12h18.4"/><path d="M5.6 5.4c2.6 2.2 3.9 4.4 3.9 6.6s-1.3 4.4-3.9 6.6M18.4 5.4c-2.6 2.2-3.9 4.4-3.9 6.6s1.3 4.4 3.9 6.6"/></svg><img class="blogo" src="img/nba.png" alt="" width="23" height="52" onerror="this.remove()"></span><h1 class="ttl">NBA - Stats</h1></div><div class="load"><button type="button" class="ld" id="allBtn">Wczytaj wszystko (nba_data.json)</button><input type="file" id="allFile" accept=".json,application/json" class="sr" tabindex="-1" aria-label="Plik nba_data.json"><button type="button" class="ld" id="loadBtn">Wczytaj players.json</button><input type="file" id="file" accept=".json,application/json" class="sr" tabindex="-1" aria-label="Plik players.json"><button type="button" class="ld" id="teamBtn">Wczytaj teams.json</button><input type="file" id="tfile" accept=".json,application/json" class="sr" tabindex="-1" aria-label="Plik teams.json"><span class="mute" id="loadMsg"></span></div></header>
+<div class="dash" id="tresc" tabindex="-1">
 <div class="col">
 <section class="card" id="cardPlayer" aria-label="Karta gracza">
   <div class="search">
@@ -1083,25 +1144,25 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   </div>
   <div class="who">
     <div class="avatar" id="ini" aria-hidden="true">LD</div>
-    <div><h1 id="pname">Luka Dončić</h1><div class="mute" id="psub">Los Angeles Lakers · Obrońca / Guard</div><div class="pnext" id="pnext"></div><div class="badges" id="pbadges"></div></div>
+    <div><h2 id="pname">Luka Dončić</h2><div class="mute" id="psub">Los Angeles Lakers · Obrońca / Guard</div><div class="pnext" id="pnext"></div><div class="badges" id="pbadges"></div></div>
   </div>
 
   <div class="tabs" role="group" aria-label="Statystyka">
-    <button data-k="pts" aria-pressed="false">Punkty</button>
-    <button data-k="reb" aria-pressed="false">Zbiórki</button>
-    <button data-k="ast" aria-pressed="false">Asysty</button>
-    <button data-k="tpm" aria-pressed="true">Rzuty za 3</button>
-    <button data-k="pr" aria-pressed="false">Pkt+Zb</button>
-    <button data-k="pa" aria-pressed="false">Pkt+As</button>
-    <button data-k="ra" aria-pressed="false">Zb+As</button>
-    <button data-k="pra" aria-pressed="false">Pkt+Zb+As</button>
-    <button data-k="stl" aria-pressed="false" hidden>Przechwyty</button>
-    <button data-k="blk" aria-pressed="false" hidden>Bloki</button>
-    <button data-k="to" aria-pressed="false" hidden>Straty</button>
+    <button type="button" data-k="pts" aria-pressed="false">Punkty</button>
+    <button type="button" data-k="reb" aria-pressed="false">Zbiórki</button>
+    <button type="button" data-k="ast" aria-pressed="false">Asysty</button>
+    <button type="button" data-k="tpm" aria-pressed="true">Rzuty za 3</button>
+    <button type="button" data-k="pr" aria-pressed="false">Pkt+Zb</button>
+    <button type="button" data-k="pa" aria-pressed="false">Pkt+As</button>
+    <button type="button" data-k="ra" aria-pressed="false">Zb+As</button>
+    <button type="button" data-k="pra" aria-pressed="false">Pkt+Zb+As</button>
+    <button type="button" data-k="stl" aria-pressed="false" hidden>Przechwyty</button>
+    <button type="button" data-k="blk" aria-pressed="false" hidden>Bloki</button>
+    <button type="button" data-k="to" aria-pressed="false" hidden>Straty</button>
   </div>
   <div class="modes" role="group" aria-label="Kierunek i kupon">
-    <button id="over" aria-pressed="true">Powyżej</button>
-    <button id="under" aria-pressed="false">Poniżej</button>
+    <button type="button" id="over" aria-pressed="true">Powyżej</button>
+    <button type="button" id="under" aria-pressed="false">Poniżej</button>
     <button type="button" class="addp" id="addValue" title="Przenieś wybrany typ do kalkulatora value betów">+ Value</button>
   </div>
 
@@ -1117,16 +1178,16 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   <div class="pjb" id="pjBox" hidden></div>
   <div id="liveBox"></div>
   <div class="panel">
-    <div class="box avg"><div class="num" id="avg">5.5</div><div class="mute" id="avgLbl" style="font-size:12px">średnia, ostatnie 5</div></div>
+    <div class="box avg"><div class="num" id="avg">5.5</div><div class="mute" id="avgLbl">średnia, ostatnie 5</div></div>
     <div class="box">
       <div class="chart"><div class="bars" id="bars"><div class="thr" id="thr"></div></div><div class="lbl" id="lbl"></div></div>
     </div>
   </div>
 
   <div class="ctrl">
-    <button id="minus" aria-label="Obniż linię">−1</button>
+    <button type="button" id="minus" title="Obniż linię">−1<span class="sr"> – obniż linię</span></button>
     <span class="line" id="lineVal">4.5</span>
-    <button id="plus" aria-label="Podnieś linię">+1</button>
+    <button type="button" id="plus" title="Podnieś linię">+1<span class="sr"> – podnieś linię</span></button>
   </div>
 
   <div class="tiles">
@@ -1134,11 +1195,11 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     <div class="box"><span class="num" id="hitrate">8/10</span><small>mecze powyżej linii</small></div>
     <div class="box"><span class="num" id="rankMil">2.</span><small id="rankLbl">MIL pod względem trójek traconych skrzydłowym</small></div>
   </div>
-  <div class="box xbox" id="minBox" aria-label="Minuty w ostatnich meczach"></div>
-  <div class="box xbox" id="vsBox" aria-label="Mecze przeciw najbliższemu rywalowi"></div>
+  <div class="box xbox" id="minBox" role="group" aria-label="Minuty w ostatnich meczach"></div>
+  <div class="box xbox" id="vsBox" role="group" aria-label="Mecze przeciw najbliższemu rywalowi"></div>
 
 </section>
-<section class="card" id="topCard"><h2 class="sugh">Top 3 obu drużyn</h2><small class="mute">Średnie z ostatnich meczów w danych: punkty, zbiórki i asysty. <span class="injw">⚠︎</span> = kontuzja, <span class="injw doubt">⚠︎</span> = wątpliwy lub nie zagrał w ostatnim meczu (przyczyny pod tabelą). Kliknij gracza, żeby otworzyć jego kartę na tej statystyce.</small><div id="topBox" style="overflow-x:auto"></div></section>
+<section class="card" id="topCard"><h2 class="sugh">Top 3 obu drużyn</h2><small class="mute">Średnie z ostatnich meczów w danych: punkty, zbiórki i asysty. <span class="injw">⚠︎</span> = kontuzja, <span class="injw doubt">⚠︎</span> = wątpliwy lub nie zagrał w ostatnim meczu (przyczyny pod tabelą). Kliknij gracza, żeby otworzyć jego kartę na tej statystyce.</small><div id="topBox"></div></section>
 <section class="card" id="slipCard"><h2 class="sugh">Mój kupon</h2>
 <ol id="slBody" class="legs" aria-label="Typy na kuponie"></ol>
 <div id="slSum" class="slips"></div>
@@ -1149,7 +1210,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   </div>
   <div class="dscbox" id="dscBox" hidden>
     <label for="dscUrl">Adres webhooka kanału</label>
-    <input id="dscUrl" type="password" autocomplete="off" spellcheck="false" inputmode="url" placeholder="https://discord.com/api/webhooks/…">
+    <input id="dscUrl" type="password" autocomplete="new-password" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" spellcheck="false" inputmode="url" placeholder="https://discord.com/api/webhooks/…">
     <div class="dsc-row"><button type="button" class="dscb sm" id="dscSave">Zapisz</button><button type="button" class="ld" id="dscDel">Usuń adres</button></div>
     <small class="mute">Webhook ustawisz na Discordzie: Ustawienia kanału → Integracje → Webhooki → Nowy webhook → Kopiuj URL. Adres zapisuje się tylko w tej przeglądarce i nie trafia do repozytorium. Kto go zna, może pisać na kanale, więc go nie udostępniaj.</small>
   </div>
@@ -1166,7 +1227,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
 
 </div>
 <div id="p2">
-<div class="col"><section class="card" id="cardTeams" aria-label="Mecz drużyn"><div class="load2"><button type="button" class="ld" id="tdBtn">Wczytaj teams_detail.json</button><input type="file" id="tdFile" accept=".json,application/json" class="sr" tabindex="-1"><span class="mute" id="tdMsg"></span></div>
+<div class="col"><section class="card" id="cardTeams" aria-label="Mecz drużyn"><div class="load2"><button type="button" class="ld" id="tdBtn">Wczytaj teams_detail.json</button><input type="file" id="tdFile" accept=".json,application/json" class="sr" tabindex="-1" aria-label="Plik teams_detail.json"><span class="mute" id="tdMsg"></span></div>
   <div class="sels">
     <div><label for="qa">Drużyna</label><input id="qa" type="search" placeholder="Szukaj drużyny, np. Nuggets" autocomplete="off"><ul class="sg" id="ga" hidden></ul><select id="ta" hidden></select></div>
     <div><label for="qb">Rywal</label><input id="qb" type="search" placeholder="Szukaj rywala, np. Pelicans" autocomplete="off"><ul class="sg" id="gb" hidden></ul><select id="tb" hidden></select></div>
@@ -1252,12 +1313,18 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     return {pOver:over(m),lo:over(Math.max(m-se,0)),hi:over(m+se),m:m,sd:Math.sqrt(v),n:n};
   };
   /* ===== prognoza modelu z projections.json (liczona w GitHub Actions) =====
-     st = {mu, se, k0, cdf}: cdf[i] = P(X ≤ k0+i); poniżej k0 ≈ 0, za końcem listy ≈ 1 */
+     st = {mu, se, k0, c}: c[i] = P(X ≤ k0+i) w promilach (liczby całkowite 0–1000, lżejszy plik);
+     starszy zapis: cdf[i] jako ułamek 0–1. Poniżej k0 ≈ 0, za końcem listy ≈ 1 */
+  C.cdfList=function(st){
+    if(!st) return null;
+    if(st.c&&st.c.length){if(!st._c) Object.defineProperty(st,'_c',{value:st.c.map(function(x){return x/1000})}); return st._c}
+    return st.cdf&&st.cdf.length?st.cdf:null;
+  };
   C.cdfAt=function(st,k){
-    if(!st||!st.cdf||!st.cdf.length) return null;
+    var L=C.cdfList(st); if(!L) return null;
     var i=Math.floor(k)-(st.k0||0);
-    if(i<0) return 0; if(i>=st.cdf.length) return 1;
-    return st.cdf[i];
+    if(i<0) return 0; if(i>=L.length) return 1;
+    return L[i];
   };
   C.pjOver=function(st,line){var c=C.cdfAt(st,Math.floor(line)); return c===null?null:Math.max(0,Math.min(1,1-c))};
   /* mapa kalibracji (regresja izotoniczna z testu historycznego): [[p_modelu, p_rzeczywiste], …] rosnąco */
@@ -1432,6 +1499,9 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     return {elapsed:Math.max(0,elapsed),total:total};
   };
   /* Escapowanie tekstu do HTML (także do atrybutów) */
+  /* skrót drużyny -> nazwa pliku logo (ESPN używa innych skrótów dla 6 drużyn) */
+  C.TEAM_FILE={GSW:'gs',NYK:'ny',WAS:'wsh',UTA:'utah',SAS:'sa',NOP:'no'};
+  C.teamFile=function(ab,id){if(id) return String(id); var k=String(ab||'').toUpperCase(); return C.TEAM_FILE[k]||k.toLowerCase()};
   C.esc=function(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')};
   root.NBA=root.NBA||{}; root.NBA.core=C;
 })(typeof window!=='undefined'?window:this);
@@ -1627,7 +1697,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     var df=a3-a10, ar=df>=3?'<b class="pos">↑ rośnie</b>':df<=-3?'<b class="neg">↓ spada</b>':'<b>→ stabilnie</b>';
     el.innerHTML='<div class="xh">Minuty <span class="mute">· śr. '+a10.toFixed(1)+' · ostatnie 3: '+a3.toFixed(1)+' '+ar+'</span></div>'+
       (df<=-4?'<div class="xwarn">⚠︎ Wyraźny spadek minut – typy na „powyżej” są bardziej ryzykowne.</div>':'')+
-      '<div class="mbars">'+last.map(function(r){var m=+r[6]||0; return '<div class="mb" tabindex="0" data-tip="'+escH(ddmm(r[0])+' '+r[1]+': '+m+' min')+'"><span>'+m+'</span><i style="height:'+Math.max(3,Math.round(m/mx*54))+'px"></i><small>'+escH(r[1])+'</small></div>'}).join('')+'</div>';
+      '<div class="mbars">'+last.map(function(r){var m=+r[6]||0; return '<div class="mb" tabindex="0" data-tip="'+escH(ddmm(r[0])+' '+r[1]+': '+m+' min')+'"><span>'+m+'</span><i style="height:'+Math.max(3,Math.round(m/mx*54))+'px"></i><small>'+escH(r[1]).replace(/^@/,'@<wbr>')+'</small></div>'}).join('')+'</div>';
   }
   function renderVs(){
     var el=$('vsBox'); if(!el||!pl) return;
@@ -1649,8 +1719,8 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     return '<span class="mav '+(cls||'')+'" aria-hidden="true">'+ini+(p.id?'<img alt="" loading="lazy" referrerpolicy="no-referrer" src="img/players/'+escH(p.id)+'.png" data-alt="https://a.espncdn.com/i/headshots/nba/players/full/'+escH(p.id)+'.png">':'')+'</span>';
   }
   function tLogo(ab){
-    var tt=(NBA.p2&&NBA.p2.team)?NBA.p2.team(ab):null, id=(tt&&tt.id)||String(ab||'').toLowerCase(); if(!id) return '';
-    return '<span class="tlg" aria-hidden="true"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="img/teams/'+escH(id)+'.png" data-alt="https://a.espncdn.com/i/teamlogos/nba/500/'+escH(id)+'.png"></span>';
+    var tt=(NBA.p2&&NBA.p2.team)?NBA.p2.team(ab):null, id=NBA.core.teamFile(ab,tt&&tt.id); if(!id) return '';
+    return '<span class="tlg" aria-hidden="true"><img alt="" loading="lazy" decoding="async" width="20" height="20" referrerpolicy="no-referrer" src="img/teams/'+escH(id)+'.png" data-alt="https://a.espncdn.com/i/teamlogos/nba/500/'+escH(id)+'.png"></span>';
   }
   NBA.tLogo=tLogo;
 
@@ -1760,7 +1830,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     safe(function(){photo($('ini'),p.id?['img/players/'+p.id+'.png','https://a.espncdn.com/i/headshots/nba/players/full/'+p.id+'.png']:null,p.ini||'')},'zdjęcie');
     safe(plMeta,'podpis gracza');
     safe(function(){if(p.opp&&$('vsLbl')) $('vsLbl').textContent='śr. vs '+p.opp+', ostatni mecz'},'etykieta rywala');
-    safe(function(){lbls.forEach(function(l,i){l.textContent=p.o[i]||'';l.style.display=p.o[i]?'':'none'})},'podpisy wykresu');
+    safe(function(){lbls.forEach(function(l,i){var o=String(p.o[i]||''); l.innerHTML=escH(o).replace(/^@/,'@<wbr>'); l.title=o.charAt(0)==='@'?'wyjazd: '+o.slice(1):o?'dom: '+o:''; l.style.display=o?'':'none'})},'podpisy wykresu');
     safe(function(){
       var rc=T[p.team]?[T[p.team].w,T[p.team].l]:p.rec, w=rc?rc[0]:0, lo=rc?rc[1]:0, pct=rc&&(w+lo)?Math.round(w/(w+lo)*100):0;
       if($('recTeam')) $('recTeam').textContent=p.team+' w tym sezonie';
@@ -1792,28 +1862,58 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     pn.innerHTML='<span class="mute">Następny mecz:</span> '+escH(vs)+(when?' <span class="mute">·</span> '+escH(when):'');
   }
   NBA.plMeta=plMeta;
+  /* lista podpowiedzi jako combobox ARIA: strzałki wybierają opcję, Enter zatwierdza, Esc i Tab zamykają.
+     Opcje nie są przystankami klawisza Tab – fokus zostaje w polu, a aktywną opcję wskazuje aria-activedescendant. */
+  NBA.listbox=function(inp,ul,o){
+    var act=-1, items=[], uid=ul.id, st=document.createElement('div');
+    st.className='sr'; st.setAttribute('role','status'); inp.parentNode.appendChild(st);
+    ul.setAttribute('role','listbox'); ul.tabIndex=-1; if(o.label) ul.setAttribute('aria-label',o.label);   // przewijana lista nie jest przystankiem Tab
+    inp.setAttribute('role','combobox'); inp.setAttribute('aria-autocomplete','list'); inp.setAttribute('aria-controls',uid); inp.setAttribute('aria-expanded','false');
+    function opts(){return ul.querySelectorAll('[role="option"]:not([aria-disabled="true"])')}
+    function setAct(i){
+      var os=opts(), n=os.length; if(!n) return;
+      act=((i%n)+n)%n;
+      for(var k=0;k<n;k++) os[k].setAttribute('aria-selected',String(k===act));
+      inp.setAttribute('aria-activedescendant',os[act].id);
+      if(os[act].scrollIntoView) os[act].scrollIntoView({block:'nearest'});
+    }
+    function show(){
+      items=o.items(); ul.innerHTML=''; act=-1; inp.removeAttribute('aria-activedescendant');
+      if(!items.length){var li=document.createElement('li'); li.className='none'; li.setAttribute('role','option'); li.setAttribute('aria-disabled','true'); li.textContent=o.empty(inp.value.trim()); ul.appendChild(li)}
+      items.forEach(function(it,i){
+        var li=document.createElement('li'); li.id=uid+'-o'+i; li.setAttribute('role','option'); li.setAttribute('aria-selected','false');
+        li.innerHTML=o.html(it); li.addEventListener('click',function(){pick(i)}); ul.appendChild(li);
+      });
+      ul.hidden=false; inp.setAttribute('aria-expanded','true');
+      clearTimeout(st.t); st.t=setTimeout(function(){var n=items.length; st.textContent=n?(n===1?'1 podpowiedź':n+' podpowiedzi')+', wybierz strzałkami':o.empty(inp.value.trim())},500);
+    }
+    function hide(){ul.hidden=true; act=-1; inp.setAttribute('aria-expanded','false'); inp.removeAttribute('aria-activedescendant')}
+    function pick(i){var it=items[i]; if(it===undefined) return; hide(); o.pick(it)}
+    ul.addEventListener('mousedown',function(e){e.preventDefault()});        // klik w listę nie zabiera fokusu z pola
+    inp.addEventListener('input',show);
+    inp.addEventListener('focus',function(){if(o.focus) o.focus(); show()});
+    inp.addEventListener('blur',hide);
+    inp.addEventListener('keydown',function(e){
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+        if(ul.hidden) show();
+        var d=e.key==='ArrowDown'?1:-1; setAct(act<0?(d>0?0:opts().length-1):act+d); e.preventDefault();
+      } else if(e.key==='Enter'){
+        if(items.length) pick(act>=0?act:0); e.preventDefault();
+      } else if(e.key==='Escape'&&!ul.hidden){hide(); e.preventDefault()}
+    });
+    return {show:show,hide:hide};
+  };
   var q=$('q'), sug=$('sug');
   function norm(t){return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
   function matches(){var t=norm(q.value.trim());return P.filter(function(p){return !t||norm(p.n).indexOf(t)>-1||norm(p.team).indexOf(t)>-1})}
-  function showSug(){
-    var m=matches(); sug.innerHTML='';
-    if(!m.length){var li=document.createElement('li');li.className='none';li.textContent='Brak gracza w prototypie. Spróbuj: '+P.map(function(p){return p.n.split(' ').pop()}).join(', ');sug.appendChild(li)}
-    m.slice(0,40).forEach(function(p){
-      var li=document.createElement('li'), b=document.createElement('button');
-      b.type='button'; b.innerHTML='<span class="sgl">'+pAv(p)+'<span>'+escH(p.n)+'</span></span><span class="sgt mute">'+tLogo(p.team)+escH(p.team||'')+'</span>';
-      b.onclick=function(){choose(p)}; li.appendChild(b); sug.appendChild(li);
-    });
-    sug.hidden=false; q.setAttribute('aria-expanded','true');
-  }
-  function hide(){sug.hidden=true; q.setAttribute('aria-expanded','false')}
-  function choose(p){q.value=p.n; hide(); setPlayer(p)}
-  q.addEventListener('input',showSug);
-  q.addEventListener('focus',showSug);
-  q.addEventListener('keydown',function(e){
-    if(e.key==='Enter'){var m=matches(); if(m.length) choose(m[0]); e.preventDefault()}
-    if(e.key==='Escape') hide();
+  function choose(p){q.value=p.n; setPlayer(p)}
+  NBA.listbox(q,sug,{
+    label:'Podpowiedzi graczy',
+    items:function(){return matches().slice(0,40)},
+    html:function(p){return '<span class="sgl">'+pAv(p)+'<span>'+escH(p.n)+'</span></span><span class="sgt mute">'+tLogo(p.team)+escH(p.team||'')+'</span>'},
+    empty:function(t){return 'Nie znaleziono gracza'+(t?' „'+t+'”':'')+'. Wpisz nazwisko albo skrót drużyny, np. LAL.'},
+    pick:choose
   });
-  document.addEventListener('click',function(e){if(!e.target.closest('.search')) hide()});
 
   var sugTeams=['LAL','MIL'];
   var UNIT={pts:'pkt',reb:'zb.',ast:'as.'};
@@ -1855,7 +1955,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
         html+='<tr class="r'+(i+1)+'">';
         cols.forEach(function(col,ci){
           var e=col[i];
-          html+='<td>'+(e?'<button type="button" class="tpb" style="--tc:'+tc+'" data-n="'+escH(e.p.n)+'" data-id="'+escH(e.p.id||'')+'" data-k="'+KS[ci][0]+'" aria-label="'+escH(e.p.n)+', '+(i+1)+'. miejsce, '+e.m.toFixed(1)+'"><span class="tpav">'+pAv(e.p,'tp')+'<i class="rk" aria-hidden="true">'+(i+1)+'</i></span><span class="tpname">'+escH(e.p.n)+injMark(e.p.n,out,e.p.id)+'</span><b class="tpv">'+e.m.toFixed(1)+'</b></button>':'–')+'</td>';
+          html+='<td>'+(e?'<button type="button" class="tpb" style="--tc:'+tc+'" data-n="'+escH(e.p.n)+'" data-id="'+escH(e.p.id||'')+'" data-k="'+KS[ci][0]+'"><span class="tpav">'+pAv(e.p,'tp')+'<i class="rk" aria-hidden="true">'+(i+1)+'</i></span><span class="tpname">'+escH(e.p.n)+injMark(e.p.n,out,e.p.id)+'</span><span class="sr">, '+(i+1)+'. miejsce, średnio </span><b class="tpv">'+e.m.toFixed(1)+'</b></button>':'–')+'</td>';
         });
         html+='</tr>';
       }
@@ -2081,9 +2181,9 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   /* ===== Monte Carlo kuponu (Web Worker, 100 000 przebiegów) ===== */
   var MC={sig:'',res:null,info:null,weak:null,busy:false,err:''}, mcWorker=null, mcSeq=0;
   function pjVar(st){
-    if(!st||!st.cdf) return null;
+    var L=NBA.core.cdfList(st); if(!L) return null;
     var prev=0, v=0, mu=st.mu;
-    st.cdf.forEach(function(c,i){var k=(st.k0||0)+i, pm=c-prev; prev=c; v+=(k-mu)*(k-mu)*pm});
+    L.forEach(function(c,i){var k=(st.k0||0)+i, pm=c-prev; prev=c; v+=(k-mu)*(k-mu)*pm});
     return v>0?v:null;
   }
   function mcLegs(){
@@ -2114,7 +2214,8 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
       if(typeof Worker==='function'&&typeof Blob==='function'&&window.URL){
         if(!mcWorker){
           var src='var C={};C.cholesky='+CORE.cholesky.toString()+';C.mcSlip='+CORE.mcSlip.toString()+';onmessage=function(e){postMessage({seq:e.data.seq,res:C.mcSlip(e.data.spec)})};';
-          mcWorker=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+          var wurl=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+          mcWorker=new Worker(wurl); URL.revokeObjectURL(wurl);   // worker już wczytał kod – adres można zwolnić
           mcWorker.onmessage=function(e){if(e.data&&e.data.seq===mcSeq&&MC.done) MC.done(e.data.res)};
           mcWorker.onerror=function(){mcWorker=null; MC.busy=false; MC.err='worker'; renderSlipSum()};
         }
@@ -2419,17 +2520,16 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
       var as=+g.away.score, hs=+g.home.score, post=g.state==='post'&&!g.off, pre=g.state==='pre'||(!!g.off&&g.off!=='Opóźniony'&&g.off!=='Przerwany');
       var aw=post&&as>hs, hw=post&&hs>as;
       var tm=function(t){
-        var tt=(NBA.p2&&NBA.p2.team)?NBA.p2.team(t.ab):null, id=(tt&&tt.id)||String(t.ab||'').toLowerCase();
+        var tt=(NBA.p2&&NBA.p2.team)?NBA.p2.team(t.ab):null, id=NBA.core.teamFile(t.ab,tt&&tt.id);
         var alt=t.logo||'https://a.espncdn.com/i/teamlogos/nba/500/'+id+'.png';
-        return '<span class="tm" data-ab="'+escH(t.ab||'')+'" title="'+escH(teamName(t.ab))+' – pokaż po lewej"><span class="glogo" aria-hidden="true">'+escH(t.ab||'')+(id?'<img alt="" referrerpolicy="no-referrer" src="img/teams/'+escH(id)+'.png" data-alt="'+escH(alt)+'">':'')+'</span></span>'};
+        return '<span class="tm" data-ab="'+escH(t.ab||'')+'" title="'+escH(teamName(t.ab))+' – pokaż po lewej"><span class="glogo" aria-hidden="true">'+escH(t.ab||'')+(id?'<img alt="" loading="lazy" decoding="async" width="40" height="40" referrerpolicy="no-referrer" src="img/teams/'+escH(id)+'.png" data-alt="'+escH(alt)+'">':'')+'</span></span>'};
       var sc=pre?'<span class="mute">–</span>':'<span class="'+(aw?'w':'')+'">'+escH(g.away.score)+'</span> – <span class="'+(hw?'w':'')+'">'+escH(g.home.score)+'</span>';
       var st='';
       if(g.off) st='<span class="offg">'+escH(g.off)+'</span>';
       else if(g.state==='in') st='<span class="livetag"><i aria-hidden="true"></i>Na żywo</span>'+(plDetail(g.detail)?' · '+escH(plDetail(g.detail)):'');
       else if(post) st='Koniec';
       else {var w=fmtWhen(g.date); st=w?'Start '+escH(w.time):''}
-      bt.innerHTML=tm(g.away)+'<span class="sc">'+sc+'</span>'+tm(g.home)+(st?'<span class="st">'+st+'</span>':'');
-      bt.setAttribute('aria-label',teamName(g.away.ab)+' @ '+teamName(g.home.ab)+(pre?'':', wynik '+g.away.score+':'+g.home.score));
+      bt.innerHTML='<span class="sr">'+escH(teamName(g.away.ab)+' @ '+teamName(g.home.ab))+(pre?'':', wynik')+' </span>'+tm(g.away)+'<span class="sc">'+sc+'</span>'+tm(g.home)+(st?'<span class="st">'+st+'</span>':'');
       /* kliknięta drużyna trafia na lewo (jako „Drużyna”), rywal na prawo */
       bt.onclick=function(e){
         var t=e.target.closest&&e.target.closest('.tm'), A=t&&t.dataset.ab?t.dataset.ab:g.away.ab, B=A===g.home.ab?g.away.ab:g.home.ab;
@@ -2673,7 +2773,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     el.className='box';
     el.innerHTML='<div class="stat"><div class="chead"><div class="trow"><span class="big" data-t></span><span class="pill" data-p></span></div><div class="cavg" data-h></div></div><div class="ring" data-r><span data-c></span></div></div>'+
       '<div class="chart"><div class="bars" data-b></div><div class="lbl" data-l></div></div>'+
-      '<div class="ctrl"><button data-d="-5">−5</button><button data-d="-1">−1</button><span class="line" data-v></span><button data-d="1">+1</button><button data-d="5">+5</button></div>'+
+      '<div class="ctrl"><button type="button" data-d="-5">−5</button><button type="button" data-d="-1">−1</button><span class="line" data-v></span><button type="button" data-d="1">+1</button><button type="button" data-d="5">+5</button></div>'+
       '<div class="modes cmodes" role="group" aria-label="Kierunek i kalkulator"><button type="button" data-o="1" aria-pressed="true">Powyżej</button><button type="button" data-o="0" aria-pressed="false">Poniżej</button>'+
       '<button type="button" class="addp" data-val title="Przenieś ten typ do kalkulatora value betów">+ Value</button></div>';
     var st={v:[],line:0,over:true,title:'',lo:0,hi:1,p:null,meta:null}, barEls=[], thrEl=null;
@@ -2785,7 +2885,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     var outHtml=bf.out.length?'<div class="outl"><span class="injw">\u26A0\uFE0E</span> Poza składem: '+bf.out.map(function(p){var x=injOf(p[0]); return '<b>'+eh(p[0])+'</b>'+(x&&x.r?' (powrót ok. '+eh(x.r.split('-').reverse().slice(0,2).join('.'))+')':'')}).join(', ')+'</div>':'';
     el.innerHTML=courtHtml(top,k)+outHtml+top.map(function(p){
       var ini=eh(String(p[0]).split(' ').map(function(w){return w[0]}).slice(0,2).join('')), sure=p[1]/(p[4]||12)>=0.8, id=eh(p[6]||''), ij=injOf(p[0],p[6]);
-      return '<div class="pl" data-id="'+id+'" data-n="'+eh(p[0])+'" tabindex="0" role="button" title="Pokaż kartę gracza" aria-label="'+eh(p[0])+' – pokaż kartę gracza"><div class="av" style="background:'+col(k)+'" aria-hidden="true">'+ini+(id?'<img alt="" referrerpolicy="no-referrer" src="img/players/'+id+'.png" data-alt="https://a.espncdn.com/i/headshots/nba/players/full/'+id+'.png">':'')+(ij?'<span class="idot'+(ij.s==='Out'?'':' doubt')+'" title="'+(ij.s==='Out'?'Kontuzja':'Wątpliwy')+'"></span>':'')+'</div>'+
+      return '<div class="pl" data-id="'+id+'" data-n="'+eh(p[0])+'" tabindex="0" role="button" title="Pokaż kartę gracza"><div class="av" style="background:'+col(k)+'" aria-hidden="true">'+ini+(id?'<img alt="" loading="lazy" decoding="async" width="52" height="52" referrerpolicy="no-referrer" src="img/players/'+id+'.png" data-alt="https://a.espncdn.com/i/headshots/nba/players/full/'+id+'.png">':'')+(ij?'<span class="idot'+(ij.s==='Out'?'':' doubt')+'" title="'+(ij.s==='Out'?'Kontuzja':'Wątpliwy')+'"></span>':'')+'</div>'+
         '<div><b>'+eh(p[0])+'</b><small>w składzie '+(+p[1]||0)+'/'+(+p[4]||12)+' · śr. '+(+p[2]||0).toFixed(1)+' min'+(p[3]==null?'':' · gra 4 kwarty w '+(+p[3]||0)+'% meczów')+'</small></div>'+
         (off?'<div class="tag start">START</div>':injTag(p[0],sure,p[6]))+'</div>'}).join('');
   }
@@ -2794,17 +2894,15 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   function nrm(t){return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
   function combo(inp,sel,ul){
     function list(){var t=nrm(inp.value.trim());return Object.keys(T).sort().filter(function(k){return !t||nrm(T[k].n).indexOf(t)>-1||nrm(k).indexOf(t)>-1})}
-    function pick(k){sel.value=k;inp.value=T[k].n;ul.hidden=true;if(sel===ta){var nx=nextOf(k);if(nx&&T[nx.opp])tb.value=nx.opp}update();if(sel===ta&&NBA.openStar)NBA.openStar(k)}
-    function show(){
-      var m=list(); ul.innerHTML='';
-      if(!m.length){var li=document.createElement('li');li.className='mute';li.style.padding='9px 10px';li.textContent='Nie znaleziono drużyny.';ul.appendChild(li)}
-      m.forEach(function(k){var li=document.createElement('li'),b=document.createElement('button');b.type='button';b.innerHTML='<span class="sgl">'+(NBA.tLogo?NBA.tLogo(k):'')+'<span></span></span><span class="mute"></span>';b.querySelector('.sgl>span:last-child').textContent=T[k].n;b.children[1].textContent=k;b.onclick=function(){pick(k)};li.appendChild(b);ul.appendChild(li)});
-      ul.hidden=false;
-    }
-    inp.addEventListener('input',show);
-    inp.addEventListener('focus',function(){inp.select();show()});
-    inp.addEventListener('keydown',function(e){if(e.key==='Enter'){var m=list();if(m.length)pick(m[0]);e.preventDefault()}if(e.key==='Escape')ul.hidden=true});
-    document.addEventListener('click',function(e){if(!ul.contains(e.target)&&e.target!==inp)ul.hidden=true});
+    function pick(k){sel.value=k;inp.value=T[k].n;if(sel===ta){var nx=nextOf(k);if(nx&&T[nx.opp])tb.value=nx.opp}update();if(sel===ta&&NBA.openStar)NBA.openStar(k)}
+    NBA.listbox(inp,ul,{
+      label:sel===ta?'Podpowiedzi drużyn':'Podpowiedzi rywali',
+      items:list,
+      html:function(k){return '<span class="sgl">'+(NBA.tLogo?NBA.tLogo(k):'')+'<span>'+eh(T[k].n)+'</span></span><span class="mute">'+eh(k)+'</span>'},
+      empty:function(){return 'Nie znaleziono drużyny.'},
+      focus:function(){inp.select()},
+      pick:pick
+    });
   }
   function syncInputs(){if(T[ta.value])$('#qa').value=T[ta.value].n;if(T[tb.value])$('#qb').value=T[tb.value].n}
   combo($('#qa'),ta,$('#ga')); combo($('#qb'),tb,$('#gb'));
@@ -2876,7 +2974,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     var box=function(k,t){var rec=t.rec||[0,0]; t.rec=rec; var g=(t.rec[0]+t.rec[1])||1,w=Math.round(t.rec[0]/g*100),c=w===50?'#ffc233':w>50?'var(--hit)':'var(--miss)';
       return '<div class="tcol">'+badge(k)+'<div class="tn">'+eh(t.n||k)+'</div>'+
         '<div class="ring" style="box-shadow:0 0 20px -4px '+c+';--rc:'+c+';--p:'+w+'"><span>'+w+'%<small>winrate</small></span></div>'+
-        '<span class="pill" style="--pc:'+c+';box-shadow:0 0 16px -2px '+c+'">'+t.rec[0]+'-'+t.rec[1]+'</span>'+restHtml(k)+formDots(k)+'</div>'};
+        '<span class="pill" style="--pc:'+c+';box-shadow:0 0 16px -2px '+c+'">'+t.rec[0]+'-'+t.rec[1]+'</span><div class="rstw">'+restHtml(k)+'</div>'+(formDots(k)||'<div></div>')+'</div>'};
     var hd=$('#head'); if(hd) hd.innerHTML=box(a,A)+'<div class="vsc"><div class="vs">VS</div>'+gameDate(a,b)+'</div>'+box(b,B);
     drawTotal(); fillPicks();
     drawTeam();
@@ -2940,10 +3038,10 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
       var g=((f&&f.pos)||'F')[0]; return {p:p,g:ord[g]===undefined?1:ord[g]};
     });
     arr.sort(function(a,b){return a.g-b.g});
-    var slots=[[50,80],[84,58],[16,58],[68,28],[32,24]], h='<div class="court">';
+    var slots=[[50,80],[86,54],[14,54],[69,22],[31,22]], h='<div class="court">';
     arr.forEach(function(e,i){
       var s=slots[i], p=e.p, ini=p[0].split(' ').map(function(w){return w[0]}).slice(0,2).join('');
-      h+='<div class="tok" style="left:'+s[0]+'%;top:'+s[1]+'%" role="button" tabindex="0" data-n="'+eh(p[0])+'" data-id="'+eh(p[6]||'')+'" title="Pokaż kartę gracza" aria-label="'+eh(p[0])+' – pokaż kartę gracza"><div class="av" style="background:'+col(k)+'" aria-hidden="true">'+eh(ini)+(p[6]?'<img alt="" referrerpolicy="no-referrer" src="img/players/'+eh(p[6])+'.png" data-alt="https://a.espncdn.com/i/headshots/nba/players/full/'+eh(p[6])+'.png">':'')+(injOf(p[0],p[6])?'<span class="idot'+(injOf(p[0],p[6]).s==='Out'?'':' doubt')+'"></span>':'')+'</div><span>'+eh(p[0].split(' ').filter(function(w,i,a){return i===0||!/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)}).slice(-1)[0])+'</span></div>';
+      h+='<div class="tok" style="left:'+s[0]+'%;top:'+s[1]+'%" role="button" tabindex="0" data-n="'+eh(p[0])+'" data-id="'+eh(p[6]||'')+'" title="'+eh(p[0])+' – pokaż kartę gracza"><div class="av" style="background:'+col(k)+'" aria-hidden="true">'+eh(ini)+(p[6]?'<img alt="" loading="lazy" decoding="async" width="88" height="88" referrerpolicy="no-referrer" src="img/players/'+eh(p[6])+'.png" data-alt="https://a.espncdn.com/i/headshots/nba/players/full/'+eh(p[6])+'.png">':'')+(injOf(p[0],p[6])?'<span class="idot'+(injOf(p[0],p[6]).s==='Out'?'':' doubt')+'"></span>':'')+'</div><span><b class="sr">'+eh(p[0])+'</b><i aria-hidden="true">'+eh(p[0].split(' ').filter(function(w,i,a){return i===0||!/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)}).slice(-1)[0])+'</i></span></div>';
     });
     return h+'</div>';
   }
@@ -3037,9 +3135,13 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
   try{st=JSON.parse(localStorage.getItem('collapsed'))}catch(e){}
   if(!Array.isArray(st)) st=DEF.slice();
   function save(){try{localStorage.setItem('collapsed',JSON.stringify(st))}catch(e){}}
+  /* przycisk ma nazwę od razu (nie dopiero po pierwszym kliknięciu) */
+  function label(card,b,c){var h=card.querySelector(':scope>h2'), t=h?h.textContent.replace(/\s+/g,' ').trim():'';
+    if(/^(Przewidywany )?skład/i.test(t)) t='Składy';
+    b.setAttribute('aria-expanded',String(!c)); b.setAttribute('aria-label',(c?'Rozwiń kartę':'Zwiń kartę')+(t?': '+t:''))}
   function setC(card,c){
     card.classList.toggle('collapsed',c);
-    var b=card.querySelector(':scope>.colb'); if(b){b.setAttribute('aria-expanded',String(!c)); b.setAttribute('aria-label',c?'Rozwiń kartę':'Zwiń kartę')}
+    var b=card.querySelector(':scope>.colb'); if(b) label(card,b,c);
     var i=st.indexOf(card.id); if(c&&i<0) st.push(card.id); if(!c&&i>-1) st.splice(i,1); save();
   }
   IDS.forEach(function(id){
@@ -3048,7 +3150,7 @@ button,.sugb,.gm,.pl[role="button"],.tpb{-webkit-tap-highlight-color:transparent
     card.insertBefore(b,card.firstChild);
     b.addEventListener('click',function(e){e.stopPropagation(); setC(card,!card.classList.contains('collapsed'))});
     var h=card.querySelector(':scope>h2'); if(h) h.addEventListener('click',function(){if(window.matchMedia('(max-width:640px)').matches) setC(card,!card.classList.contains('collapsed'))});
-    card.classList.toggle('collapsed',st.indexOf(id)>-1); b.setAttribute('aria-expanded',String(st.indexOf(id)<0));
+    card.classList.toggle('collapsed',st.indexOf(id)>-1); label(card,b,st.indexOf(id)>-1);
   });
   NBA.expandCard=function(card){if(card&&card.classList.contains('collapsed')) setC(card,false)};
 })();

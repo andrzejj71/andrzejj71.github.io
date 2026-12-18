@@ -714,6 +714,11 @@ def download_images(data, teams):
         # także zdjęcia pobrane wcześniej w pełnym rozmiarze (jednorazowo)
         if target.exists() and shrink_png(target, width):
             shrunk += 1
+    # zdjęcia graczy spoza obecnej listy (wymiany, zwolnienia) – też do 280 px; strona pokazuje je np. w składach i H2H
+    done = {rel for rel, _, _ in jobs}
+    for f in sorted((HERE / "img" / "players").glob("*.png")):
+        if f"img/players/{f.name}" not in done and shrink_png(f, IMG_PLAYER_W):
+            shrunk += 1
     if shrunk:
         print(f"Zmniejszono zdjęć: {shrunk}")
 

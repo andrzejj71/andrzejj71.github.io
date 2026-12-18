@@ -115,4 +115,19 @@ t('rynek: marża, szansa bez marży, próg', () => {
   near(C.market(1.7, 2.2, 0.12).fair, (1 / 1.7) / (1 / 1.7 + 1 / 2.2), 1e-12, 'asymetryczne kursy');
   assert.strictEqual(C.market(null, 2), null);
 });
+t('dystrybuanta w promilach (lżejszy projections.json)', () => {
+  const nowy = { mu: 12, se: 1, k0: 10, c: [100, 300, 600, 900, 1000] };
+  const stary = { mu: 12, se: 1, k0: 10, cdf: [0.1, 0.3, 0.6, 0.9, 1.0] };
+  for (const L of [9.5, 10.5, 11.5, 13.5, 20.5]) near(C.pjOver(nowy, L), C.pjOver(stary, L), 1e-12, 'linia ' + L);
+  near(C.pjModel(nowy, 11.5, true, null).p, 0.7, 1e-9, 'pjModel z "c"');
+  assert.strictEqual(JSON.stringify(nowy).indexOf('_c'), -1);    // pamięć podręczna nie trafia do JSON
+  assert.strictEqual(C.cdfList({}), null);
+});
+t('nazwa pliku logo drużyny', () => {
+  assert.strictEqual(C.teamFile('GSW'), 'gs'); assert.strictEqual(C.teamFile('NYK'), 'ny');
+  assert.strictEqual(C.teamFile('WAS'), 'wsh'); assert.strictEqual(C.teamFile('UTA'), 'utah');
+  assert.strictEqual(C.teamFile('SAS'), 'sa'); assert.strictEqual(C.teamFile('NOP'), 'no');
+  assert.strictEqual(C.teamFile('BOS'), 'bos'); assert.strictEqual(C.teamFile('GSW', '9'), '9');
+  assert.strictEqual(C.teamFile(''), '');
+});
 console.log(`\n${ok} testów OK`);
