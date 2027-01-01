@@ -1,14 +1,14 @@
 {
  "wersja_modelu": "2.0",
- "utworzono": "2026-12-31T20:13:01Z",
- "mecze": 2959,
+ "utworzono": "2027-01-01T18:10:36Z",
+ "mecze": 2968,
  "okres": [
   "2024-10-22",
-  "2026-12-30"
+  "2026-12-31"
  ],
  "okres_testu": [
   "2026-01-15",
-  "2026-12-30"
+  "2026-12-31"
  ],
  "parametry": {
   "prior_min": 15.0,
@@ -28,351 +28,351 @@
  },
  "test": {
   "ast": {
-   "n": 38755,
-   "trafienia": 0.4983,
-   "brier_nowy": 0.22445,
-   "brier_stary": 0.23267,
-   "logloss_nowy": 0.64019,
-   "logloss_stary": 0.6585,
-   "logscore_nowy": 2.0139,
-   "logscore_stary": 2.0577,
+   "n": 38879,
+   "trafienia": 0.4986,
+   "brier_nowy": 0.22458,
+   "brier_stary": 0.2327,
+   "logloss_nowy": 0.64049,
+   "logloss_stary": 0.65857,
+   "logscore_nowy": 2.014,
+   "logscore_stary": 2.0574,
    "sr_szansa_nowy": 0.4952,
-   "sr_szansa_stary": 0.4978
+   "sr_szansa_stary": 0.4979
   },
   "blk": {
-   "n": 19730,
-   "trafienia": 0.3236,
-   "brier_nowy": 0.19687,
-   "brier_stary": 0.20805,
-   "logloss_nowy": 0.58019,
-   "logloss_stary": 0.72388,
-   "logscore_nowy": 0.9431,
-   "logscore_stary": 0.9876,
+   "n": 19792,
+   "trafienia": 0.3231,
+   "brier_nowy": 0.19658,
+   "brier_stary": 0.20791,
+   "logloss_nowy": 0.57951,
+   "logloss_stary": 0.72373,
+   "logscore_nowy": 0.9422,
+   "logscore_stary": 0.9872,
    "sr_szansa_nowy": 0.3142,
-   "sr_szansa_stary": 0.3149
+   "sr_szansa_stary": 0.3148
   },
   "pa": {
-   "n": 67279,
-   "trafienia": 0.5386,
-   "brier_nowy": 0.22676,
-   "brier_stary": 0.23114,
-   "logloss_nowy": 0.64669,
-   "logloss_stary": 0.65579,
-   "logscore_nowy": 3.347,
-   "logscore_stary": 3.4064,
+   "n": 67481,
+   "trafienia": 0.5389,
+   "brier_nowy": 0.22658,
+   "brier_stary": 0.23092,
+   "logloss_nowy": 0.64628,
+   "logloss_stary": 0.65523,
+   "logscore_nowy": 3.3459,
+   "logscore_stary": 3.4055,
    "sr_szansa_nowy": 0.5312,
    "sr_szansa_stary": 0.5247
   },
   "pr": {
-   "n": 67739,
-   "trafienia": 0.539,
-   "brier_nowy": 0.22428,
-   "brier_stary": 0.22902,
-   "logloss_nowy": 0.64113,
-   "logloss_stary": 0.65158,
-   "logscore_nowy": 3.42,
-   "logscore_stary": 3.4877,
-   "sr_szansa_nowy": 0.5343,
+   "n": 67937,
+   "trafienia": 0.5392,
+   "brier_nowy": 0.22401,
+   "brier_stary": 0.22886,
+   "logloss_nowy": 0.64049,
+   "logloss_stary": 0.6512,
+   "logscore_nowy": 3.4183,
+   "logscore_stary": 3.4865,
+   "sr_szansa_nowy": 0.5344,
    "sr_szansa_stary": 0.5298
   },
   "pra": {
-   "n": 67875,
-   "trafienia": 0.5461,
-   "brier_nowy": 0.22057,
-   "brier_stary": 0.22535,
-   "logloss_nowy": 0.63316,
-   "logloss_stary": 0.64397,
-   "logscore_nowy": 3.5118,
-   "logscore_stary": 3.5823,
-   "sr_szansa_nowy": 0.5423,
+   "n": 68074,
+   "trafienia": 0.5463,
+   "brier_nowy": 0.22036,
+   "brier_stary": 0.22521,
+   "logloss_nowy": 0.63265,
+   "logloss_stary": 0.6436,
+   "logscore_nowy": 3.5102,
+   "logscore_stary": 3.581,
+   "sr_szansa_nowy": 0.5424,
    "sr_szansa_stary": 0.5377
   },
   "pts": {
-   "n": 66068,
-   "trafienia": 0.5273,
-   "brier_nowy": 0.23096,
-   "brier_stary": 0.23516,
-   "logloss_nowy": 0.65554,
-   "logloss_stary": 0.66406,
-   "logscore_nowy": 3.2527,
-   "logscore_stary": 3.3059,
-   "sr_szansa_nowy": 0.518,
+   "n": 66261,
+   "trafienia": 0.5275,
+   "brier_nowy": 0.23081,
+   "brier_stary": 0.23502,
+   "logloss_nowy": 0.65522,
+   "logloss_stary": 0.66369,
+   "logscore_nowy": 3.2519,
+   "logscore_stary": 3.3051,
+   "sr_szansa_nowy": 0.5181,
    "sr_szansa_stary": 0.5119
   },
   "ra": {
-   "n": 61569,
+   "n": 61752,
    "trafienia": 0.5255,
-   "brier_nowy": 0.22141,
-   "brier_stary": 0.22875,
-   "logloss_nowy": 0.63381,
-   "logloss_stary": 0.64983,
-   "logscore_nowy": 2.6244,
-   "logscore_stary": 2.6802,
-   "sr_szansa_nowy": 0.525,
+   "brier_nowy": 0.2213,
+   "brier_stary": 0.22868,
+   "logloss_nowy": 0.63353,
+   "logloss_stary": 0.64967,
+   "logscore_nowy": 2.6236,
+   "logscore_stary": 2.6792,
+   "sr_szansa_nowy": 0.5251,
    "sr_szansa_stary": 0.5293
   },
   "reb": {
-   "n": 49487,
-   "trafienia": 0.5027,
-   "brier_nowy": 0.2231,
-   "brier_stary": 0.23161,
-   "logloss_nowy": 0.63725,
-   "logloss_stary": 0.65583,
-   "logscore_nowy": 2.2976,
-   "logscore_stary": 2.3472,
-   "sr_szansa_nowy": 0.5077,
-   "sr_szansa_stary": 0.5146
+   "n": 49619,
+   "trafienia": 0.5026,
+   "brier_nowy": 0.22291,
+   "brier_stary": 0.23154,
+   "logloss_nowy": 0.63681,
+   "logloss_stary": 0.6557,
+   "logscore_nowy": 2.2964,
+   "logscore_stary": 2.3464,
+   "sr_szansa_nowy": 0.5079,
+   "sr_szansa_stary": 0.5147
   },
   "stl": {
-   "n": 24012,
+   "n": 24079,
    "trafienia": 0.4333,
-   "brier_nowy": 0.22104,
-   "brier_stary": 0.23308,
-   "logloss_nowy": 0.63253,
-   "logloss_stary": 0.67419,
-   "logscore_nowy": 1.2589,
-   "logscore_stary": 1.3068,
+   "brier_nowy": 0.22099,
+   "brier_stary": 0.23304,
+   "logloss_nowy": 0.63242,
+   "logloss_stary": 0.67401,
+   "logscore_nowy": 1.258,
+   "logscore_stary": 1.3055,
    "sr_szansa_nowy": 0.4337,
    "sr_szansa_stary": 0.4315
   },
   "to": {
-   "n": 28682,
-   "trafienia": 0.4791,
-   "brier_nowy": 0.22241,
-   "brier_stary": 0.23334,
-   "logloss_nowy": 0.63566,
-   "logloss_stary": 0.66203,
-   "logscore_nowy": 1.543,
-   "logscore_stary": 1.5873,
-   "sr_szansa_nowy": 0.4701,
-   "sr_szansa_stary": 0.4698
+   "n": 28770,
+   "trafienia": 0.4786,
+   "brier_nowy": 0.22233,
+   "brier_stary": 0.23325,
+   "logloss_nowy": 0.63549,
+   "logloss_stary": 0.66182,
+   "logscore_nowy": 1.5417,
+   "logscore_stary": 1.5856,
+   "sr_szansa_nowy": 0.4702,
+   "sr_szansa_stary": 0.4699
   },
   "tpm": {
-   "n": 28187,
-   "trafienia": 0.4413,
-   "brier_nowy": 0.2142,
-   "brier_stary": 0.22214,
-   "logloss_nowy": 0.61327,
-   "logloss_stary": 0.64364,
-   "logscore_nowy": 1.5437,
-   "logscore_stary": 1.5837,
-   "sr_szansa_nowy": 0.443,
-   "sr_szansa_stary": 0.4409
+   "n": 28279,
+   "trafienia": 0.4414,
+   "brier_nowy": 0.21411,
+   "brier_stary": 0.22212,
+   "logloss_nowy": 0.61312,
+   "logloss_stary": 0.64356,
+   "logscore_nowy": 1.5433,
+   "logscore_stary": 1.5836,
+   "sr_szansa_nowy": 0.4429,
+   "sr_szansa_stary": 0.441
   }
  },
  "walidacja": {
   "ast": {
-   "n": 58957,
-   "trafienia": 0.5015,
-   "brier_nowy": 0.22372,
-   "brier_stary": 0.23169,
-   "logloss_nowy": 0.63844,
-   "logloss_stary": 0.65636,
-   "logscore_nowy": 2.0155,
-   "logscore_stary": 2.054,
-   "sr_szansa_nowy": 0.4926,
+   "n": 59143,
+   "trafienia": 0.5014,
+   "brier_nowy": 0.22368,
+   "brier_stary": 0.23166,
+   "logloss_nowy": 0.63835,
+   "logloss_stary": 0.65629,
+   "logscore_nowy": 2.0157,
+   "logscore_stary": 2.0544,
+   "sr_szansa_nowy": 0.4927,
    "sr_szansa_stary": 0.4988
   },
   "blk": {
-   "n": 29772,
-   "trafienia": 0.3227,
-   "brier_nowy": 0.19624,
-   "brier_stary": 0.20639,
-   "logloss_nowy": 0.57979,
-   "logloss_stary": 0.71567,
-   "logscore_nowy": 0.9472,
-   "logscore_stary": 0.9865,
+   "n": 29867,
+   "trafienia": 0.3228,
+   "brier_nowy": 0.19632,
+   "brier_stary": 0.20643,
+   "logloss_nowy": 0.57999,
+   "logloss_stary": 0.71539,
+   "logscore_nowy": 0.9475,
+   "logscore_stary": 0.9866,
    "sr_szansa_nowy": 0.3197,
    "sr_szansa_stary": 0.3175
   },
   "pa": {
-   "n": 101276,
-   "trafienia": 0.5355,
-   "brier_nowy": 0.22496,
-   "brier_stary": 0.22963,
-   "logloss_nowy": 0.64205,
-   "logloss_stary": 0.65233,
-   "logscore_nowy": 3.3483,
-   "logscore_stary": 3.408,
-   "sr_szansa_nowy": 0.5205,
+   "n": 101599,
+   "trafienia": 0.5354,
+   "brier_nowy": 0.22502,
+   "brier_stary": 0.22969,
+   "logloss_nowy": 0.64219,
+   "logloss_stary": 0.6525,
+   "logscore_nowy": 3.3484,
+   "logscore_stary": 3.4083,
+   "sr_szansa_nowy": 0.5206,
    "sr_szansa_stary": 0.5254
   },
   "pr": {
-   "n": 101884,
+   "n": 102212,
    "trafienia": 0.5389,
-   "brier_nowy": 0.22311,
-   "brier_stary": 0.22819,
-   "logloss_nowy": 0.63835,
-   "logloss_stary": 0.64979,
-   "logscore_nowy": 3.4339,
-   "logscore_stary": 3.5014,
-   "sr_szansa_nowy": 0.5253,
+   "brier_nowy": 0.22322,
+   "brier_stary": 0.22824,
+   "logloss_nowy": 0.6386,
+   "logloss_stary": 0.64991,
+   "logscore_nowy": 3.4342,
+   "logscore_stary": 3.5017,
+   "sr_szansa_nowy": 0.5254,
    "sr_szansa_stary": 0.5301
   },
   "pra": {
-   "n": 102069,
+   "n": 102397,
    "trafienia": 0.5467,
-   "brier_nowy": 0.21962,
-   "brier_stary": 0.22472,
-   "logloss_nowy": 0.63064,
-   "logloss_stary": 0.64252,
-   "logscore_nowy": 3.5211,
-   "logscore_stary": 3.588,
-   "sr_szansa_nowy": 0.5337,
+   "brier_nowy": 0.21971,
+   "brier_stary": 0.22477,
+   "logloss_nowy": 0.63086,
+   "logloss_stary": 0.64266,
+   "logscore_nowy": 3.5213,
+   "logscore_stary": 3.5882,
+   "sr_szansa_nowy": 0.5338,
    "sr_szansa_stary": 0.538
   },
   "pts": {
-   "n": 99646,
+   "n": 99965,
    "trafienia": 0.5239,
-   "brier_nowy": 0.22907,
-   "brier_stary": 0.23384,
-   "logloss_nowy": 0.65084,
-   "logloss_stary": 0.66111,
-   "logscore_nowy": 3.2561,
-   "logscore_stary": 3.3145,
-   "sr_szansa_nowy": 0.5065,
+   "brier_nowy": 0.22912,
+   "brier_stary": 0.23387,
+   "logloss_nowy": 0.65094,
+   "logloss_stary": 0.6612,
+   "logscore_nowy": 3.2564,
+   "logscore_stary": 3.3149,
+   "sr_szansa_nowy": 0.5066,
    "sr_szansa_stary": 0.5126
   },
   "ra": {
-   "n": 93011,
+   "n": 93309,
    "trafienia": 0.5323,
-   "brier_nowy": 0.22172,
-   "brier_stary": 0.22768,
-   "logloss_nowy": 0.63448,
-   "logloss_stary": 0.64753,
+   "brier_nowy": 0.22177,
+   "brier_stary": 0.22769,
+   "logloss_nowy": 0.63462,
+   "logloss_stary": 0.64756,
    "logscore_nowy": 2.6407,
-   "logscore_stary": 2.6913,
+   "logscore_stary": 2.6912,
    "sr_szansa_nowy": 0.5243,
    "sr_szansa_stary": 0.5304
   },
   "reb": {
-   "n": 75424,
+   "n": 75669,
    "trafienia": 0.5136,
-   "brier_nowy": 0.2242,
-   "brier_stary": 0.23093,
-   "logloss_nowy": 0.63975,
-   "logloss_stary": 0.6543,
+   "brier_nowy": 0.22433,
+   "brier_stary": 0.23097,
+   "logloss_nowy": 0.64004,
+   "logloss_stary": 0.6544,
    "logscore_nowy": 2.3304,
-   "logscore_stary": 2.3755,
-   "sr_szansa_nowy": 0.5102,
+   "logscore_stary": 2.3752,
+   "sr_szansa_nowy": 0.5101,
    "sr_szansa_stary": 0.5163
   },
   "stl": {
-   "n": 36341,
+   "n": 36457,
    "trafienia": 0.4371,
-   "brier_nowy": 0.22372,
-   "brier_stary": 0.23408,
-   "logloss_nowy": 0.63806,
-   "logloss_stary": 0.6671,
-   "logscore_nowy": 1.2721,
-   "logscore_stary": 1.3134,
+   "brier_nowy": 0.22374,
+   "brier_stary": 0.2341,
+   "logloss_nowy": 0.6381,
+   "logloss_stary": 0.66715,
+   "logscore_nowy": 1.2725,
+   "logscore_stary": 1.3139,
    "sr_szansa_nowy": 0.4378,
    "sr_szansa_stary": 0.4374
   },
   "to": {
-   "n": 43649,
+   "n": 43787,
    "trafienia": 0.4785,
-   "brier_nowy": 0.2212,
-   "brier_stary": 0.23151,
-   "logloss_nowy": 0.63302,
-   "logloss_stary": 0.65864,
-   "logscore_nowy": 1.547,
-   "logscore_stary": 1.5901,
+   "brier_nowy": 0.22123,
+   "brier_stary": 0.23153,
+   "logloss_nowy": 0.63307,
+   "logloss_stary": 0.65868,
+   "logscore_nowy": 1.5472,
+   "logscore_stary": 1.5905,
    "sr_szansa_nowy": 0.473,
    "sr_szansa_stary": 0.4726
   },
   "tpm": {
-   "n": 43119,
+   "n": 43251,
    "trafienia": 0.445,
    "brier_nowy": 0.21448,
    "brier_stary": 0.22169,
-   "logloss_nowy": 0.61356,
-   "logloss_stary": 0.63953,
+   "logloss_nowy": 0.61354,
+   "logloss_stary": 0.63949,
    "logscore_nowy": 1.5649,
    "logscore_stary": 1.6023,
-   "sr_szansa_nowy": 0.4426,
-   "sr_szansa_stary": 0.4433
+   "sr_szansa_nowy": 0.4428,
+   "sr_szansa_stary": 0.4432
   }
  },
  "kalibracja_test_nowy": [
   {
    "od": 0,
    "do": 0.3,
-   "n": 86305,
-   "trafienia": 22468,
-   "skutecznosc": 0.2603,
-   "sr_szansa": 0.221
+   "n": 86528,
+   "trafienia": 22483,
+   "skutecznosc": 0.2598,
+   "sr_szansa": 0.2211
   },
   {
    "od": 0.3,
    "do": 0.4,
-   "n": 82361,
-   "trafienia": 30674,
-   "skutecznosc": 0.3724,
+   "n": 82553,
+   "trafienia": 30732,
+   "skutecznosc": 0.3723,
    "sr_szansa": 0.3512
   },
   {
    "od": 0.4,
    "do": 0.45,
-   "n": 44293,
-   "trafienia": 19544,
+   "n": 44416,
+   "trafienia": 19597,
    "skutecznosc": 0.4412,
    "sr_szansa": 0.4251
   },
   {
    "od": 0.45,
    "do": 0.5,
-   "n": 44616,
-   "trafienia": 21834,
+   "n": 44780,
+   "trafienia": 21915,
    "skutecznosc": 0.4894,
    "sr_szansa": 0.475
   },
   {
    "od": 0.5,
    "do": 0.55,
-   "n": 44203,
-   "trafienia": 23382,
-   "skutecznosc": 0.529,
+   "n": 44340,
+   "trafienia": 23450,
+   "skutecznosc": 0.5289,
    "sr_szansa": 0.5249
   },
   {
    "od": 0.55,
    "do": 0.6,
-   "n": 43100,
-   "trafienia": 24714,
+   "n": 43218,
+   "trafienia": 24782,
    "skutecznosc": 0.5734,
    "sr_szansa": 0.575
   },
   {
    "od": 0.6,
    "do": 0.65,
-   "n": 41318,
-   "trafienia": 25405,
-   "skutecznosc": 0.6149,
+   "n": 41464,
+   "trafienia": 25529,
+   "skutecznosc": 0.6157,
    "sr_szansa": 0.6249
   },
   {
    "od": 0.65,
    "do": 0.7,
-   "n": 37455,
-   "trafienia": 24601,
+   "n": 37565,
+   "trafienia": 24672,
    "skutecznosc": 0.6568,
    "sr_szansa": 0.6746
   },
   {
    "od": 0.7,
    "do": 0.8,
-   "n": 60448,
-   "trafienia": 43345,
-   "skutecznosc": 0.7171,
-   "sr_szansa": 0.7469
+   "n": 60661,
+   "trafienia": 43512,
+   "skutecznosc": 0.7173,
+   "sr_szansa": 0.7468
   },
   {
    "od": 0.8,
    "do": 1.0,
-   "n": 35284,
-   "trafienia": 28197,
-   "skutecznosc": 0.7991,
+   "n": 35398,
+   "trafienia": 28332,
+   "skutecznosc": 0.8004,
    "sr_szansa": 0.8491
   }
  ],
@@ -380,178 +380,178 @@
   {
    "od": 0,
    "do": 0.3,
-   "n": 54825,
-   "trafienia": 14848,
-   "skutecznosc": 0.2708,
+   "n": 54968,
+   "trafienia": 14894,
+   "skutecznosc": 0.271,
    "sr_szansa": 0.2384
   },
   {
    "od": 0.3,
    "do": 0.4,
-   "n": 108743,
-   "trafienia": 40282,
-   "skutecznosc": 0.3704,
+   "n": 109042,
+   "trafienia": 40352,
+   "skutecznosc": 0.3701,
    "sr_szansa": 0.3413
   },
   {
    "od": 0.4,
    "do": 0.45,
-   "n": 55922,
-   "trafienia": 25178,
-   "skutecznosc": 0.4502,
+   "n": 56120,
+   "trafienia": 25236,
+   "skutecznosc": 0.4497,
    "sr_szansa": 0.4278
   },
   {
    "od": 0.45,
    "do": 0.5,
-   "n": 57888,
-   "trafienia": 27938,
-   "skutecznosc": 0.4826,
+   "n": 58055,
+   "trafienia": 28069,
+   "skutecznosc": 0.4835,
    "sr_szansa": 0.4715
   },
   {
    "od": 0.5,
    "do": 0.55,
-   "n": 38256,
-   "trafienia": 20655,
-   "skutecznosc": 0.5399,
+   "n": 38324,
+   "trafienia": 20676,
+   "skutecznosc": 0.5395,
    "sr_szansa": 0.5232
   },
   {
    "od": 0.55,
    "do": 0.6,
-   "n": 42100,
-   "trafienia": 24950,
-   "skutecznosc": 0.5926,
+   "n": 42229,
+   "trafienia": 25020,
+   "skutecznosc": 0.5925,
    "sr_szansa": 0.5756
   },
   {
    "od": 0.6,
    "do": 0.65,
-   "n": 42651,
-   "trafienia": 26548,
-   "skutecznosc": 0.6224,
+   "n": 42778,
+   "trafienia": 26638,
+   "skutecznosc": 0.6227,
    "sr_szansa": 0.6256
   },
   {
    "od": 0.65,
    "do": 0.7,
-   "n": 38806,
-   "trafienia": 25498,
+   "n": 38966,
+   "trafienia": 25603,
    "skutecznosc": 0.6571,
    "sr_szansa": 0.6754
   },
   {
    "od": 0.7,
    "do": 0.8,
-   "n": 53651,
-   "trafienia": 37783,
-   "skutecznosc": 0.7042,
+   "n": 53814,
+   "trafienia": 37923,
+   "skutecznosc": 0.7047,
    "sr_szansa": 0.7449
   },
   {
    "od": 0.8,
    "do": 1.0,
-   "n": 26541,
-   "trafienia": 20484,
-   "skutecznosc": 0.7718,
-   "sr_szansa": 0.8601
+   "n": 26627,
+   "trafienia": 20593,
+   "skutecznosc": 0.7734,
+   "sr_szansa": 0.86
   }
  ],
  "kalibracja_test_po_korekcie": [
   {
    "od": 0,
    "do": 0.3,
-   "n": 59727,
-   "trafienia": 14225,
-   "skutecznosc": 0.2382,
-   "sr_szansa": 0.2332
+   "n": 59306,
+   "trafienia": 14052,
+   "skutecznosc": 0.2369,
+   "sr_szansa": 0.2327
   },
   {
    "od": 0.3,
    "do": 0.4,
-   "n": 95502,
-   "trafienia": 33410,
+   "n": 97277,
+   "trafienia": 34027,
    "skutecznosc": 0.3498,
-   "sr_szansa": 0.3536
+   "sr_szansa": 0.3534
   },
   {
    "od": 0.4,
    "do": 0.45,
-   "n": 40054,
-   "trafienia": 17029,
-   "skutecznosc": 0.4252,
+   "n": 38711,
+   "trafienia": 16495,
+   "skutecznosc": 0.4261,
    "sr_szansa": 0.4319
   },
   {
    "od": 0.45,
    "do": 0.5,
-   "n": 51166,
-   "trafienia": 24189,
-   "skutecznosc": 0.4728,
-   "sr_szansa": 0.4776
+   "n": 51767,
+   "trafienia": 24444,
+   "skutecznosc": 0.4722,
+   "sr_szansa": 0.4771
   },
   {
    "od": 0.5,
    "do": 0.55,
-   "n": 47038,
-   "trafienia": 24582,
-   "skutecznosc": 0.5226,
-   "sr_szansa": 0.5251
+   "n": 47478,
+   "trafienia": 24808,
+   "skutecznosc": 0.5225,
+   "sr_szansa": 0.5254
   },
   {
    "od": 0.55,
    "do": 0.6,
-   "n": 47701,
-   "trafienia": 26984,
-   "skutecznosc": 0.5657,
+   "n": 47745,
+   "trafienia": 27020,
+   "skutecznosc": 0.5659,
    "sr_szansa": 0.5753
   },
   {
    "od": 0.6,
    "do": 0.65,
-   "n": 46679,
-   "trafienia": 28680,
-   "skutecznosc": 0.6144,
+   "n": 46907,
+   "trafienia": 28859,
+   "skutecznosc": 0.6152,
    "sr_szansa": 0.6241
   },
   {
    "od": 0.65,
    "do": 0.7,
-   "n": 47253,
-   "trafienia": 31411,
-   "skutecznosc": 0.6647,
-   "sr_szansa": 0.6755
+   "n": 46907,
+   "trafienia": 31191,
+   "skutecznosc": 0.665,
+   "sr_szansa": 0.6749
   },
   {
    "od": 0.7,
    "do": 0.8,
-   "n": 70157,
-   "trafienia": 52060,
-   "skutecznosc": 0.742,
-   "sr_szansa": 0.7534
+   "n": 70849,
+   "trafienia": 52608,
+   "skutecznosc": 0.7425,
+   "sr_szansa": 0.7531
   },
   {
    "od": 0.8,
    "do": 1.0,
-   "n": 14106,
-   "trafienia": 11594,
-   "skutecznosc": 0.8219,
-   "sr_szansa": 0.8214
+   "n": 13976,
+   "trafienia": 11500,
+   "skutecznosc": 0.8228,
+   "sr_szansa": 0.8226
   }
  ],
  "kalibracja_ocena": {
   "nowy_surowy": {
-   "brier": 0.22268,
-   "logloss": 0.63681
+   "brier": 0.22254,
+   "logloss": 0.63646
   },
   "nowy_skalibrowany": {
-   "brier": 0.22203,
-   "logloss": 0.63455
+   "brier": 0.2219,
+   "logloss": 0.63426
   },
   "stary": {
-   "brier": 0.22934,
-   "logloss": 0.65737
+   "brier": 0.22923,
+   "logloss": 0.6571
   }
  },
  "kalibracja_mapa": [
@@ -569,19 +569,15 @@
   ],
   [
    0.0172,
-   0.0357
+   0.0356
   ],
   [
-   0.0229,
-   0.0439
-  ],
-  [
-   0.0245,
-   0.0441
+   0.0238,
+   0.0438
   ],
   [
    0.0289,
-   0.0541
+   0.0539
   ],
   [
    0.033,
@@ -601,11 +597,11 @@
   ],
   [
    0.0662,
-   0.1181
+   0.1176
   ],
   [
    0.0719,
-   0.1358
+   0.1356
   ],
   [
    0.076,
@@ -613,19 +609,19 @@
   ],
   [
    0.0913,
-   0.153
+   0.1529
   ],
   [
    0.107,
-   0.1706
+   0.1702
   ],
   [
    0.1122,
-   0.1746
+   0.1738
   ],
   [
    0.1145,
-   0.1816
+   0.1811
   ],
   [
    0.1197,
@@ -633,39 +629,39 @@
   ],
   [
    0.1276,
-   0.1838
+   0.1836
   ],
   [
-   0.1321,
+   0.1326,
    0.1873
-  ],
-  [
-   0.1336,
-   0.1879
   ],
   [
    0.1344,
    0.1899
   ],
   [
-   0.1425,
-   0.1946
+   0.1423,
+   0.1945
+  ],
+  [
+   0.1495,
+   0.2
   ],
   [
    0.1573,
-   0.2036
+   0.2034
   ],
   [
    0.166,
-   0.2067
+   0.2065
   ],
   [
    0.1692,
-   0.2229
+   0.2234
   ],
   [
    0.1785,
-   0.2237
+   0.2235
   ],
   [
    0.1858,
@@ -673,7 +669,7 @@
   ],
   [
    0.1899,
-   0.231
+   0.2306
   ],
   [
    0.1989,
@@ -681,23 +677,27 @@
   ],
   [
    0.204,
-   0.2349
+   0.2381
   ],
   [
    0.2071,
-   0.2407
+   0.2404
   ],
   [
    0.2109,
-   0.243
+   0.2429
   ],
   [
    0.212,
-   0.2508
+   0.25
   ],
   [
    0.2149,
-   0.2575
+   0.2573
+  ],
+  [
+   0.2175,
+   0.2593
   ],
   [
    0.2242,
@@ -705,31 +705,31 @@
   ],
   [
    0.2333,
-   0.2634
+   0.2629
   ],
   [
    0.2377,
-   0.2722
+   0.2724
   ],
   [
    0.2411,
-   0.2739
+   0.2736
   ],
   [
    0.2439,
-   0.2761
+   0.2756
   ],
   [
    0.2458,
-   0.2812
+   0.2813
   ],
   [
    0.2475,
-   0.2851
+   0.2848
   ],
   [
    0.2497,
-   0.2873
+   0.2872
   ],
   [
    0.2543,
@@ -737,7 +737,7 @@
   ],
   [
    0.2592,
-   0.2953
+   0.2958
   ],
   [
    0.2646,
@@ -745,43 +745,39 @@
   ],
   [
    0.2697,
-   0.3015
+   0.3018
   ],
   [
    0.2751,
-   0.3108
+   0.3103
   ],
   [
    0.2847,
-   0.3138
+   0.3136
   ],
   [
    0.2943,
-   0.3236
+   0.3238
   ],
   [
    0.2998,
-   0.3266
+   0.3262
   ],
   [
    0.3027,
-   0.3317
+   0.3315
   ],
   [
    0.3125,
-   0.3435
+   0.3434
   ],
   [
    0.3221,
-   0.347
+   0.3472
   ],
   [
-   0.3238,
-   0.3526
-  ],
-  [
-   0.3252,
-   0.354
+   0.3251,
+   0.3541
   ],
   [
    0.3268,
@@ -789,15 +785,23 @@
   ],
   [
    0.3304,
-   0.3585
+   0.3587
   ],
   [
-   0.3347,
-   0.3633
+   0.3344,
+   0.3627
+  ],
+  [
+   0.3354,
+   0.3628
+  ],
+  [
+   0.3357,
+   0.3636
   ],
   [
    0.3381,
-   0.3657
+   0.365
   ],
   [
    0.3407,
@@ -805,23 +809,19 @@
   ],
   [
    0.3456,
-   0.371
+   0.3711
   ],
   [
    0.3524,
-   0.3743
+   0.3746
   ],
   [
-   0.3562,
-   0.3748
-  ],
-  [
-   0.3581,
-   0.3748
+   0.3564,
+   0.3747
   ],
   [
    0.3591,
-   0.3766
+   0.3771
   ],
   [
    0.3607,
@@ -829,31 +829,39 @@
   ],
   [
    0.363,
-   0.3876
+   0.3879
   ],
   [
    0.366,
-   0.3885
+   0.3889
   ],
   [
    0.3733,
-   0.392
+   0.3917
   ],
   [
    0.3794,
-   0.3952
+   0.3944
   ],
   [
-   0.3822,
+   0.3807,
+   0.3953
+  ],
+  [
+   0.3827,
+   0.3954
+  ],
+  [
+   0.3842,
    0.3954
   ],
   [
    0.3851,
-   0.4028
+   0.4032
   ],
   [
    0.3912,
-   0.4102
+   0.41
   ],
   [
    0.397,
@@ -861,11 +869,11 @@
   ],
   [
    0.3979,
-   0.42
+   0.4201
   ],
   [
    0.3996,
-   0.4227
+   0.4234
   ],
   [
    0.4028,
@@ -877,75 +885,79 @@
   ],
   [
    0.4121,
-   0.4372
+   0.4374
   ],
   [
-   0.4182,
-   0.4393
-  ],
-  [
-   0.4205,
+   0.418,
    0.4399
   ],
   [
+   0.4204,
+   0.441
+  ],
+  [
    0.427,
-   0.4456
+   0.4455
   ],
   [
    0.4335,
-   0.4462
+   0.4456
   ],
   [
    0.4343,
-   0.4507
+   0.4495
   ],
   [
    0.4372,
-   0.4531
+   0.453
   ],
   [
-   0.4414,
-   0.4585
+   0.4399,
+   0.4588
+  ],
+  [
+   0.4415,
+   0.4589
   ],
   [
    0.4444,
-   0.4628
+   0.4632
   ],
   [
    0.4499,
-   0.4728
+   0.4726
   ],
   [
    0.4544,
-   0.4739
+   0.4737
   ],
   [
    0.457,
-   0.474
+   0.4738
   ],
   [
    0.4609,
-   0.4798
+   0.4794
   ],
   [
    0.4636,
-   0.4816
+   0.4823
   ],
   [
    0.4678,
-   0.4845
+   0.4847
   ],
   [
    0.4732,
-   0.489
+   0.4898
   ],
   [
    0.4787,
-   0.4922
+   0.4921
   ],
   [
    0.484,
-   0.4961
+   0.4963
   ],
   [
    0.4862,
@@ -957,55 +969,39 @@
   ],
   [
    0.5022,
-   0.5119
+   0.5115
   ],
   [
    0.512,
-   0.5212
+   0.521
   ],
   [
    0.5161,
-   0.5288
+   0.5297
   ],
   [
-   0.5164,
-   0.5288
+   0.5174,
+   0.5319
   ],
   [
-   0.5175,
-   0.5314
-  ],
-  [
-   0.5187,
-   0.5323
-  ],
-  [
-   0.5202,
-   0.5326
+   0.5198,
+   0.5321
   ],
   [
    0.5226,
-   0.533
+   0.5327
   ],
   [
    0.5257,
-   0.5358
+   0.5356
   ],
   [
    0.5276,
    0.5364
   ],
   [
-   0.5278,
-   0.539
-  ],
-  [
-   0.5315,
-   0.539
-  ],
-  [
-   0.5352,
-   0.5391
+   0.5314,
+   0.5389
   ],
   [
    0.5353,
@@ -1013,15 +1009,15 @@
   ],
   [
    0.5379,
-   0.5425
+   0.5424
   ],
   [
    0.5421,
-   0.5439
+   0.5441
   ],
   [
    0.5445,
-   0.5502
+   0.5497
   ],
   [
    0.5474,
@@ -1029,23 +1025,27 @@
   ],
   [
    0.5523,
-   0.5553
+   0.5555
   ],
   [
    0.5561,
-   0.5601
+   0.559
   ],
   [
    0.5578,
-   0.5604
+   0.5601
+  ],
+  [
+   0.5584,
+   0.5602
   ],
   [
    0.5587,
-   0.5618
+   0.5612
   ],
   [
    0.5601,
-   0.5652
+   0.565
   ],
   [
    0.564,
@@ -1053,15 +1053,15 @@
   ],
   [
    0.5671,
-   0.5728
+   0.5729
   ],
   [
    0.5723,
-   0.5777
+   0.578
   ],
   [
    0.5783,
-   0.5781
+   0.5783
   ],
   [
    0.5816,
@@ -1069,15 +1069,15 @@
   ],
   [
    0.5841,
-   0.582
+   0.5823
   ],
   [
    0.5897,
-   0.5937
+   0.5938
   ],
   [
    0.5963,
-   0.5963
+   0.5961
   ],
   [
    0.5975,
@@ -1085,59 +1085,67 @@
   ],
   [
    0.6014,
-   0.6057
+   0.6056
   ],
   [
-   0.6067,
-   0.6057
+   0.6053,
+   0.6058
+  ],
+  [
+   0.6068,
+   0.6059
   ],
   [
    0.612,
-   0.6113
+   0.6117
+  ],
+  [
+   0.6158,
+   0.6129
   ],
   [
    0.6192,
-   0.6131
+   0.6133
   ],
   [
    0.6284,
-   0.6201
+   0.6204
   ],
   [
    0.6344,
-   0.627
+   0.6267
   ],
   [
    0.6357,
-   0.6292
+   0.6293
   ],
   [
    0.6382,
-   0.6313
+   0.6318
   ],
   [
    0.6424,
-   0.6384
+   0.6387
   ],
   [
    0.6462,
-   0.6412
+   0.6407
   ],
   [
    0.6488,
-   0.6428
+   0.6429
   ],
   [
    0.6502,
-   0.646
+   0.6435
   ],
   [
    0.6553,
-   0.6462
+   0.6461
   ],
   [
    0.6617,
-   0.6508
+   0.6507
   ],
   [
    0.6703,
@@ -1145,259 +1153,255 @@
   ],
   [
    0.6791,
-   0.6674
+   0.6673
   ],
   [
    0.6816,
-   0.6723
+   0.6725
   ],
   [
    0.6858,
-   0.6791
+   0.6787
   ],
   [
    0.6924,
-   0.6794
+   0.6795
   ],
   [
    0.6969,
-   0.6818
+   0.6822
   ],
   [
    0.6985,
-   0.6849
+   0.6848
   ],
   [
-   0.7032,
+   0.7036,
    0.6881
   ],
   [
-   0.7077,
-   0.6887
-  ],
-  [
-   0.7082,
-   0.6903
-  ],
-  [
-   0.709,
-   0.6904
+   0.7089,
+   0.69
   ],
   [
    0.7113,
-   0.6909
+   0.691
   ],
   [
    0.7154,
-   0.6972
+   0.6971
   ],
   [
    0.7234,
-   0.7039
+   0.704
   ],
   [
    0.7297,
-   0.7116
+   0.7107
   ],
   [
    0.7385,
-   0.7157
+   0.7156
   ],
   [
    0.7475,
-   0.7253
-  ],
-  [
-   0.7485,
-   0.73
+   0.726
   ],
   [
    0.7492,
-   0.7302
+   0.7296
   ],
   [
-   0.7567,
+   0.7562,
+   0.7363
+  ],
+  [
+   0.7633,
    0.7366
   ],
   [
    0.7642,
-   0.7374
+   0.7383
   ],
   [
-   0.7677,
-   0.7428
+   0.765,
+   0.7423
   ],
   [
-   0.7717,
-   0.7436
+   0.768,
+   0.7425
   ],
   [
-   0.7728,
-   0.7457
+   0.7718,
+   0.7435
   ],
   [
-   0.7755,
-   0.746
+   0.7749,
+   0.7458
+  ],
+  [
+   0.7777,
+   0.7461
   ],
   [
    0.785,
-   0.7546
+   0.7548
   ],
   [
    0.7922,
-   0.7576
+   0.7579
   ],
   [
    0.798,
-   0.7735
+   0.7734
   ],
   [
    0.8046,
-   0.7761
+   0.7756
   ],
   [
    0.8084,
-   0.78
+   0.7802
   ],
   [
    0.8165,
-   0.7826
+   0.7824
   ],
   [
-   0.8226,
-   0.7864
-  ],
-  [
-   0.8252,
-   0.7874
+   0.8246,
+   0.7875
   ],
   [
    0.8273,
-   0.7929
+   0.7943
   ],
   [
    0.8374,
-   0.7941
+   0.7943
   ],
   [
    0.8493,
-   0.7969
+   0.7967
   ],
   [
    0.8548,
-   0.7996
+   0.7999
   ],
   [
-   0.8599,
-   0.8119
+   0.8597,
+   0.8069
+  ],
+  [
+   0.86,
+   0.8117
   ],
   [
    0.8694,
-   0.8165
+   0.817
   ],
   [
    0.8851,
-   0.8192
+   0.819
   ],
   [
    0.8916,
-   0.8324
+   0.8309
   ],
   [
    0.8952,
-   0.8372
+   0.8373
   ],
   [
    0.9209,
-   0.8385
+   0.8389
   ],
   [
    0.9824,
    0.8667
   ]
  ],
- "kalibracja_n": 1304531,
+ "kalibracja_n": 1308579,
  "kalibracja_wg_linii": {
   "-0.3": {
    "stary": [
     {
      "od": 0,
      "do": 0.3,
-     "n": 13262,
-     "trafienia": 3242,
-     "skutecznosc": 0.2445,
+     "n": 13305,
+     "trafienia": 3243,
+     "skutecznosc": 0.2437,
      "sr_szansa": 0.1458
     },
     {
      "od": 0.3,
      "do": 0.4,
-     "n": 9034,
-     "trafienia": 3834,
-     "skutecznosc": 0.4244,
+     "n": 9038,
+     "trafienia": 3832,
+     "skutecznosc": 0.424,
      "sr_szansa": 0.3532
     },
     {
      "od": 0.4,
      "do": 0.45,
-     "n": 5814,
-     "trafienia": 2723,
-     "skutecznosc": 0.4684,
+     "n": 5833,
+     "trafienia": 2725,
+     "skutecznosc": 0.4672,
      "sr_szansa": 0.4288
     },
     {
      "od": 0.45,
      "do": 0.5,
-     "n": 9014,
-     "trafienia": 4622,
-     "skutecznosc": 0.5128,
+     "n": 9037,
+     "trafienia": 4641,
+     "skutecznosc": 0.5136,
      "sr_szansa": 0.4707
     },
     {
      "od": 0.5,
      "do": 0.55,
-     "n": 13324,
-     "trafienia": 7361,
-     "skutecznosc": 0.5525,
+     "n": 13351,
+     "trafienia": 7365,
+     "skutecznosc": 0.5516,
      "sr_szansa": 0.5233
     },
     {
      "od": 0.55,
      "do": 0.6,
-     "n": 19091,
-     "trafienia": 11324,
-     "skutecznosc": 0.5932,
+     "n": 19137,
+     "trafienia": 11346,
+     "skutecznosc": 0.5929,
      "sr_szansa": 0.576
     },
     {
      "od": 0.6,
      "do": 0.65,
-     "n": 21612,
-     "trafienia": 13810,
-     "skutecznosc": 0.639,
+     "n": 21668,
+     "trafienia": 13850,
+     "skutecznosc": 0.6392,
      "sr_szansa": 0.6273
     },
     {
      "od": 0.65,
      "do": 0.7,
-     "n": 25078,
-     "trafienia": 17110,
-     "skutecznosc": 0.6823,
+     "n": 25173,
+     "trafienia": 17164,
+     "skutecznosc": 0.6818,
      "sr_szansa": 0.6768
     },
     {
      "od": 0.7,
      "do": 0.8,
-     "n": 44618,
-     "trafienia": 32042,
-     "skutecznosc": 0.7181,
+     "n": 44767,
+     "trafienia": 32160,
+     "skutecznosc": 0.7184,
      "sr_szansa": 0.7468
     },
     {
      "od": 0.8,
      "do": 1.0,
-     "n": 25911,
-     "trafienia": 20092,
-     "skutecznosc": 0.7754,
+     "n": 25999,
+     "trafienia": 20199,
+     "skutecznosc": 0.7769,
      "sr_szansa": 0.8611
     }
    ],
@@ -1405,82 +1409,82 @@
     {
      "od": 0,
      "do": 0.3,
-     "n": 9925,
-     "trafienia": 1818,
-     "skutecznosc": 0.1832,
-     "sr_szansa": 0.1957
+     "n": 9902,
+     "trafienia": 1803,
+     "skutecznosc": 0.1821,
+     "sr_szansa": 0.1955
     },
     {
      "od": 0.3,
      "do": 0.4,
-     "n": 11227,
-     "trafienia": 4009,
-     "skutecznosc": 0.3571,
-     "sr_szansa": 0.3569
+     "n": 11458,
+     "trafienia": 4079,
+     "skutecznosc": 0.356,
+     "sr_szansa": 0.3568
     },
     {
      "od": 0.4,
      "do": 0.45,
-     "n": 6734,
-     "trafienia": 2952,
-     "skutecznosc": 0.4384,
+     "n": 6498,
+     "trafienia": 2856,
+     "skutecznosc": 0.4395,
      "sr_szansa": 0.4329
     },
     {
      "od": 0.45,
      "do": 0.5,
-     "n": 11545,
-     "trafienia": 5716,
-     "skutecznosc": 0.4951,
-     "sr_szansa": 0.4788
+     "n": 11647,
+     "trafienia": 5757,
+     "skutecznosc": 0.4943,
+     "sr_szansa": 0.4783
     },
     {
      "od": 0.5,
      "do": 0.55,
-     "n": 14246,
-     "trafienia": 7818,
-     "skutecznosc": 0.5488,
-     "sr_szansa": 0.5265
+     "n": 14387,
+     "trafienia": 7885,
+     "skutecznosc": 0.5481,
+     "sr_szansa": 0.5267
     },
     {
      "od": 0.55,
      "do": 0.6,
-     "n": 17966,
-     "trafienia": 10573,
+     "n": 17987,
+     "trafienia": 10586,
      "skutecznosc": 0.5885,
-     "sr_szansa": 0.5761
+     "sr_szansa": 0.5762
     },
     {
      "od": 0.6,
      "do": 0.65,
-     "n": 21710,
-     "trafienia": 13716,
-     "skutecznosc": 0.6318,
+     "n": 21828,
+     "trafienia": 13805,
+     "skutecznosc": 0.6324,
      "sr_szansa": 0.6248
     },
     {
      "od": 0.65,
      "do": 0.7,
-     "n": 26774,
-     "trafienia": 18195,
-     "skutecznosc": 0.6796,
-     "sr_szansa": 0.6764
+     "n": 26549,
+     "trafienia": 18026,
+     "skutecznosc": 0.679,
+     "sr_szansa": 0.6759
     },
     {
      "od": 0.7,
      "do": 0.8,
-     "n": 53990,
-     "trafienia": 40828,
-     "skutecznosc": 0.7562,
-     "sr_szansa": 0.7564
+     "n": 54521,
+     "trafienia": 41272,
+     "skutecznosc": 0.757,
+     "sr_szansa": 0.7561
     },
     {
      "od": 0.8,
      "do": 1.0,
-     "n": 12641,
-     "trafienia": 10535,
-     "skutecznosc": 0.8334,
-     "sr_szansa": 0.8213
+     "n": 12531,
+     "trafienia": 10456,
+     "skutecznosc": 0.8344,
+     "sr_szansa": 0.8225
     }
    ]
   },
@@ -1489,164 +1493,164 @@
     {
      "od": 0,
      "do": 0.3,
-     "n": 189,
-     "trafienia": 55,
-     "skutecznosc": 0.291,
-     "sr_szansa": 0.2883
+     "n": 190,
+     "trafienia": 56,
+     "skutecznosc": 0.2947,
+     "sr_szansa": 0.2882
     },
     {
      "od": 0.3,
      "do": 0.4,
-     "n": 8019,
-     "trafienia": 2872,
-     "skutecznosc": 0.3581,
+     "n": 8046,
+     "trafienia": 2875,
+     "skutecznosc": 0.3573,
      "sr_szansa": 0.3545
     },
     {
      "od": 0.4,
      "do": 0.45,
-     "n": 5396,
-     "trafienia": 2398,
-     "skutecznosc": 0.4444,
+     "n": 5420,
+     "trafienia": 2408,
+     "skutecznosc": 0.4443,
      "sr_szansa": 0.4236
     },
     {
      "od": 0.45,
      "do": 0.5,
-     "n": 10625,
-     "trafienia": 5418,
-     "skutecznosc": 0.5099,
+     "n": 10646,
+     "trafienia": 5429,
+     "skutecznosc": 0.51,
      "sr_szansa": 0.4771
     },
     {
      "od": 0.5,
      "do": 0.55,
-     "n": 19384,
-     "trafienia": 10709,
-     "skutecznosc": 0.5525,
+     "n": 19422,
+     "trafienia": 10726,
+     "skutecznosc": 0.5523,
      "sr_szansa": 0.5264
     },
     {
      "od": 0.55,
      "do": 0.6,
-     "n": 23009,
-     "trafienia": 13626,
+     "n": 23092,
+     "trafienia": 13674,
      "skutecznosc": 0.5922,
      "sr_szansa": 0.5752
     },
     {
      "od": 0.6,
      "do": 0.65,
-     "n": 21039,
-     "trafienia": 12738,
-     "skutecznosc": 0.6054,
+     "n": 21110,
+     "trafienia": 12788,
+     "skutecznosc": 0.6058,
      "sr_szansa": 0.6238
     },
     {
      "od": 0.65,
      "do": 0.7,
-     "n": 13728,
-     "trafienia": 8388,
-     "skutecznosc": 0.611,
-     "sr_szansa": 0.6729
+     "n": 13793,
+     "trafienia": 8439,
+     "skutecznosc": 0.6118,
+     "sr_szansa": 0.673
     },
     {
      "od": 0.7,
      "do": 0.8,
-     "n": 9033,
-     "trafienia": 5741,
-     "skutecznosc": 0.6356,
+     "n": 9047,
+     "trafienia": 5763,
+     "skutecznosc": 0.637,
      "sr_szansa": 0.7357
     },
     {
      "od": 0.8,
      "do": 1.0,
-     "n": 630,
-     "trafienia": 392,
-     "skutecznosc": 0.6222,
-     "sr_szansa": 0.8171
+     "n": 628,
+     "trafienia": 394,
+     "skutecznosc": 0.6274,
+     "sr_szansa": 0.817
     }
    ],
    "nowy": [
     {
      "od": 0,
      "do": 0.3,
-     "n": 3028,
-     "trafienia": 858,
-     "skutecznosc": 0.2834,
-     "sr_szansa": 0.2512
+     "n": 2995,
+     "trafienia": 846,
+     "skutecznosc": 0.2825,
+     "sr_szansa": 0.2506
     },
     {
      "od": 0.3,
      "do": 0.4,
-     "n": 11201,
-     "trafienia": 4314,
-     "skutecznosc": 0.3851,
-     "sr_szansa": 0.3597
+     "n": 11418,
+     "trafienia": 4387,
+     "skutecznosc": 0.3842,
+     "sr_szansa": 0.3598
     },
     {
      "od": 0.4,
      "do": 0.45,
-     "n": 7364,
-     "trafienia": 3320,
-     "skutecznosc": 0.4508,
-     "sr_szansa": 0.4328
+     "n": 7140,
+     "trafienia": 3237,
+     "skutecznosc": 0.4534,
+     "sr_szansa": 0.4329
     },
     {
      "od": 0.45,
      "do": 0.5,
-     "n": 12105,
-     "trafienia": 5926,
-     "skutecznosc": 0.4895,
-     "sr_szansa": 0.4786
+     "n": 12215,
+     "trafienia": 5964,
+     "skutecznosc": 0.4883,
+     "sr_szansa": 0.478
     },
     {
      "od": 0.5,
      "do": 0.55,
-     "n": 13434,
-     "trafienia": 7220,
-     "skutecznosc": 0.5374,
-     "sr_szansa": 0.5257
+     "n": 13564,
+     "trafienia": 7285,
+     "skutecznosc": 0.5371,
+     "sr_szansa": 0.526
     },
     {
      "od": 0.55,
      "do": 0.6,
-     "n": 16293,
-     "trafienia": 9301,
-     "skutecznosc": 0.5709,
+     "n": 16292,
+     "trafienia": 9312,
+     "skutecznosc": 0.5716,
      "sr_szansa": 0.5757
     },
     {
      "od": 0.6,
      "do": 0.65,
-     "n": 16949,
-     "trafienia": 10446,
-     "skutecznosc": 0.6163,
+     "n": 17027,
+     "trafienia": 10515,
+     "skutecznosc": 0.6175,
      "sr_szansa": 0.6241
     },
     {
      "od": 0.65,
      "do": 0.7,
-     "n": 15999,
-     "trafienia": 10533,
-     "skutecznosc": 0.6584,
-     "sr_szansa": 0.6748
+     "n": 15927,
+     "trafienia": 10500,
+     "skutecznosc": 0.6593,
+     "sr_szansa": 0.6742
     },
     {
      "od": 0.7,
      "do": 0.8,
-     "n": 13517,
-     "trafienia": 9540,
-     "skutecznosc": 0.7058,
-     "sr_szansa": 0.7433
+     "n": 13676,
+     "trafienia": 9644,
+     "skutecznosc": 0.7052,
+     "sr_szansa": 0.7429
     },
     {
      "od": 0.8,
      "do": 1.0,
-     "n": 1162,
-     "trafienia": 879,
-     "skutecznosc": 0.7565,
-     "sr_szansa": 0.8225
+     "n": 1140,
+     "trafienia": 862,
+     "skutecznosc": 0.7561,
+     "sr_szansa": 0.8236
     }
    ]
   },
@@ -1655,41 +1659,41 @@
     {
      "od": 0,
      "do": 0.3,
-     "n": 5812,
-     "trafienia": 1671,
-     "skutecznosc": 0.2875,
+     "n": 5824,
+     "trafienia": 1678,
+     "skutecznosc": 0.2881,
      "sr_szansa": 0.2699
     },
     {
      "od": 0.3,
      "do": 0.4,
-     "n": 20838,
-     "trafienia": 7986,
+     "n": 20918,
+     "trafienia": 8015,
      "skutecznosc": 0.3832,
      "sr_szansa": 0.3632
     },
     {
      "od": 0.4,
      "do": 0.45,
-     "n": 44712,
-     "trafienia": 20057,
-     "skutecznosc": 0.4486,
+     "n": 44867,
+     "trafienia": 20103,
+     "skutecznosc": 0.4481,
      "sr_szansa": 0.4282
     },
     {
      "od": 0.45,
      "do": 0.5,
-     "n": 38249,
-     "trafienia": 17898,
-     "skutecznosc": 0.4679,
+     "n": 38372,
+     "trafienia": 17999,
+     "skutecznosc": 0.4691,
      "sr_szansa": 0.4701
     },
     {
      "od": 0.5,
      "do": 0.55,
-     "n": 5548,
+     "n": 5551,
      "trafienia": 2585,
-     "skutecznosc": 0.4659,
+     "skutecznosc": 0.4657,
      "sr_szansa": 0.5118
     }
    ],
@@ -1697,82 +1701,82 @@
     {
      "od": 0,
      "do": 0.3,
-     "n": 12393,
-     "trafienia": 3313,
-     "skutecznosc": 0.2673,
-     "sr_szansa": 0.2463
+     "n": 12269,
+     "trafienia": 3259,
+     "skutecznosc": 0.2656,
+     "sr_szansa": 0.2458
     },
     {
      "od": 0.3,
      "do": 0.4,
-     "n": 31318,
-     "trafienia": 11367,
-     "skutecznosc": 0.363,
-     "sr_szansa": 0.3565
+     "n": 31932,
+     "trafienia": 11609,
+     "skutecznosc": 0.3636,
+     "sr_szansa": 0.3564
     },
     {
      "od": 0.4,
      "do": 0.45,
-     "n": 15166,
-     "trafienia": 6400,
-     "skutecznosc": 0.422,
+     "n": 14653,
+     "trafienia": 6176,
+     "skutecznosc": 0.4215,
      "sr_szansa": 0.432
     },
     {
      "od": 0.45,
      "do": 0.5,
-     "n": 18661,
-     "trafienia": 8656,
-     "skutecznosc": 0.4639,
-     "sr_szansa": 0.4773
+     "n": 18885,
+     "trafienia": 8774,
+     "skutecznosc": 0.4646,
+     "sr_szansa": 0.4767
     },
     {
      "od": 0.5,
      "do": 0.55,
-     "n": 14420,
-     "trafienia": 7254,
-     "skutecznosc": 0.5031,
-     "sr_szansa": 0.524
+     "n": 14564,
+     "trafienia": 7334,
+     "skutecznosc": 0.5036,
+     "sr_szansa": 0.5243
     },
     {
      "od": 0.55,
      "do": 0.6,
-     "n": 10654,
-     "trafienia": 5723,
-     "skutecznosc": 0.5372,
+     "n": 10677,
+     "trafienia": 5734,
+     "skutecznosc": 0.537,
      "sr_szansa": 0.5738
     },
     {
      "od": 0.6,
      "do": 0.65,
-     "n": 6544,
-     "trafienia": 3742,
-     "skutecznosc": 0.5718,
+     "n": 6577,
+     "trafienia": 3762,
+     "skutecznosc": 0.572,
      "sr_szansa": 0.6221
     },
     {
      "od": 0.65,
      "do": 0.7,
-     "n": 3665,
-     "trafienia": 2225,
-     "skutecznosc": 0.6071,
-     "sr_szansa": 0.6723
+     "n": 3635,
+     "trafienia": 2212,
+     "skutecznosc": 0.6085,
+     "sr_szansa": 0.6718
     },
     {
      "od": 0.7,
      "do": 0.8,
      "n": 2103,
-     "trafienia": 1372,
-     "skutecznosc": 0.6524,
-     "sr_szansa": 0.7434
+     "trafienia": 1373,
+     "skutecznosc": 0.6529,
+     "sr_szansa": 0.7428
     },
     {
      "od": 0.8,
      "do": 1.0,
-     "n": 235,
-     "trafienia": 145,
-     "skutecznosc": 0.617,
-     "sr_szansa": 0.8227
+     "n": 237,
+     "trafienia": 147,
+     "skutecznosc": 0.6203,
+     "sr_szansa": 0.8234
     }
    ]
   },
@@ -1781,17 +1785,17 @@
     {
      "od": 0,
      "do": 0.3,
-     "n": 35562,
-     "trafienia": 9880,
-     "skutecznosc": 0.2778,
-     "sr_szansa": 0.2675
+     "n": 35649,
+     "trafienia": 9917,
+     "skutecznosc": 0.2782,
+     "sr_szansa": 0.2676
     },
     {
      "od": 0.3,
      "do": 0.4,
-     "n": 70852,
-     "trafienia": 25590,
-     "skutecznosc": 0.3612,
+     "n": 71040,
+     "trafienia": 25630,
+     "skutecznosc": 0.3608,
      "sr_szansa": 0.3318
     }
    ],
@@ -1799,74 +1803,74 @@
     {
      "od": 0,
      "do": 0.3,
-     "n": 34381,
-     "trafienia": 8236,
-     "skutecznosc": 0.2396,
-     "sr_szansa": 0.2376
+     "n": 34140,
+     "trafienia": 8144,
+     "skutecznosc": 0.2385,
+     "sr_szansa": 0.2372
     },
     {
      "od": 0.3,
      "do": 0.4,
-     "n": 41756,
-     "trafienia": 13720,
-     "skutecznosc": 0.3286,
-     "sr_szansa": 0.3488
+     "n": 42469,
+     "trafienia": 13952,
+     "skutecznosc": 0.3285,
+     "sr_szansa": 0.3486
     },
     {
      "od": 0.4,
      "do": 0.45,
-     "n": 10790,
-     "trafienia": 4357,
-     "skutecznosc": 0.4038,
+     "n": 10420,
+     "trafienia": 4226,
+     "skutecznosc": 0.4056,
      "sr_szansa": 0.4306
     },
     {
      "od": 0.45,
      "do": 0.5,
-     "n": 8855,
-     "trafienia": 3891,
-     "skutecznosc": 0.4394,
-     "sr_szansa": 0.4756
+     "n": 9020,
+     "trafienia": 3949,
+     "skutecznosc": 0.4378,
+     "sr_szansa": 0.4749
     },
     {
      "od": 0.5,
      "do": 0.55,
-     "n": 4938,
-     "trafienia": 2290,
-     "skutecznosc": 0.4638,
-     "sr_szansa": 0.5227
+     "n": 4963,
+     "trafienia": 2304,
+     "skutecznosc": 0.4642,
+     "sr_szansa": 0.523
     },
     {
      "od": 0.55,
      "do": 0.6,
-     "n": 2788,
-     "trafienia": 1387,
-     "skutecznosc": 0.4975,
+     "n": 2789,
+     "trafienia": 1388,
+     "skutecznosc": 0.4977,
      "sr_szansa": 0.5732
     },
     {
      "od": 0.6,
      "do": 0.65,
-     "n": 1476,
-     "trafienia": 776,
-     "skutecznosc": 0.5257,
-     "sr_szansa": 0.6213
+     "n": 1475,
+     "trafienia": 777,
+     "skutecznosc": 0.5268,
+     "sr_szansa": 0.6214
     },
     {
      "od": 0.65,
      "do": 0.7,
-     "n": 815,
-     "trafienia": 458,
-     "skutecznosc": 0.562,
-     "sr_szansa": 0.6723
+     "n": 796,
+     "trafienia": 453,
+     "skutecznosc": 0.5691,
+     "sr_szansa": 0.6716
     },
     {
      "od": 0.7,
      "do": 0.8,
-     "n": 547,
-     "trafienia": 320,
-     "skutecznosc": 0.585,
-     "sr_szansa": 0.7445
+     "n": 549,
+     "trafienia": 319,
+     "skutecznosc": 0.5811,
+     "sr_szansa": 0.744
     },
     {
      "od": 0.8,
@@ -1874,7 +1878,7 @@
      "n": 68,
      "trafienia": 35,
      "skutecznosc": 0.5147,
-     "sr_szansa": 0.8209
+     "sr_szansa": 0.8218
     }
    ]
   }
@@ -1882,145 +1886,145 @@
  "kalibracja_wg_statystyki": {
   "ast": {
    "metoda": "platt",
-   "n_walidacja": 58957,
-   "n_test": 38755,
+   "n_walidacja": 59143,
+   "n_test": 38879,
    "test_surowy": {
-    "brier": 0.22445,
-    "logloss": 0.64019
+    "brier": 0.22458,
+    "logloss": 0.64049
    },
    "test_skalibrowany": {
-    "brier": 0.22422,
-    "logloss": 0.63949
+    "brier": 0.22434,
+    "logloss": 0.63975
    }
   },
   "blk": {
    "metoda": "isotonic",
-   "n_walidacja": 29772,
-   "n_test": 19730,
+   "n_walidacja": 29867,
+   "n_test": 19792,
    "test_surowy": {
-    "brier": 0.19687,
-    "logloss": 0.58019
+    "brier": 0.19658,
+    "logloss": 0.57951
    },
    "test_skalibrowany": {
-    "brier": 0.1967,
-    "logloss": 0.57869
+    "brier": 0.19642,
+    "logloss": 0.57804
    }
   },
   "pa": {
    "metoda": "isotonic",
-   "n_walidacja": 101276,
-   "n_test": 67279,
+   "n_walidacja": 101599,
+   "n_test": 67481,
    "test_surowy": {
-    "brier": 0.22676,
-    "logloss": 0.64669
+    "brier": 0.22658,
+    "logloss": 0.64628
    },
    "test_skalibrowany": {
-    "brier": 0.22521,
-    "logloss": 0.64172
+    "brier": 0.22504,
+    "logloss": 0.64134
    }
   },
   "pr": {
    "metoda": "isotonic",
-   "n_walidacja": 101884,
-   "n_test": 67739,
+   "n_walidacja": 102212,
+   "n_test": 67937,
    "test_surowy": {
-    "brier": 0.22428,
-    "logloss": 0.64113
+    "brier": 0.22401,
+    "logloss": 0.64049
    },
    "test_skalibrowany": {
-    "brier": 0.22305,
-    "logloss": 0.63699
+    "brier": 0.22283,
+    "logloss": 0.6365
    }
   },
   "pra": {
    "metoda": "isotonic",
-   "n_walidacja": 102069,
-   "n_test": 67875,
+   "n_walidacja": 102397,
+   "n_test": 68074,
    "test_surowy": {
-    "brier": 0.22057,
-    "logloss": 0.63316
+    "brier": 0.22036,
+    "logloss": 0.63265
    },
    "test_skalibrowany": {
-    "brier": 0.21944,
-    "logloss": 0.62906
+    "brier": 0.21926,
+    "logloss": 0.62865
    }
   },
   "pts": {
-   "metoda": "platt",
-   "n_walidacja": 99646,
-   "n_test": 66068,
+   "metoda": "isotonic",
+   "n_walidacja": 99965,
+   "n_test": 66261,
    "test_surowy": {
-    "brier": 0.23096,
-    "logloss": 0.65554
+    "brier": 0.23081,
+    "logloss": 0.65522
    },
    "test_skalibrowany": {
-    "brier": 0.22937,
-    "logloss": 0.6509
+    "brier": 0.22918,
+    "logloss": 0.65024
    }
   },
   "ra": {
    "metoda": "platt",
-   "n_walidacja": 93011,
-   "n_test": 61569,
+   "n_walidacja": 93309,
+   "n_test": 61752,
    "test_surowy": {
-    "brier": 0.22141,
-    "logloss": 0.63381
+    "brier": 0.2213,
+    "logloss": 0.63353
    },
    "test_skalibrowany": {
-    "brier": 0.22115,
-    "logloss": 0.63288
+    "brier": 0.22106,
+    "logloss": 0.63265
    }
   },
   "reb": {
    "metoda": "platt",
-   "n_walidacja": 75424,
-   "n_test": 49487,
+   "n_walidacja": 75669,
+   "n_test": 49619,
    "test_surowy": {
-    "brier": 0.2231,
-    "logloss": 0.63725
+    "brier": 0.22291,
+    "logloss": 0.63681
    },
    "test_skalibrowany": {
-    "brier": 0.22301,
-    "logloss": 0.63688
+    "brier": 0.22285,
+    "logloss": 0.63651
    }
   },
   "stl": {
    "metoda": "platt",
-   "n_walidacja": 36341,
-   "n_test": 24012,
+   "n_walidacja": 36457,
+   "n_test": 24079,
    "test_surowy": {
-    "brier": 0.22104,
-    "logloss": 0.63253
+    "brier": 0.22099,
+    "logloss": 0.63242
    },
    "test_skalibrowany": {
-    "brier": 0.22104,
-    "logloss": 0.63247
+    "brier": 0.221,
+    "logloss": 0.63238
    }
   },
   "to": {
    "metoda": "platt",
-   "n_walidacja": 43649,
-   "n_test": 28682,
+   "n_walidacja": 43787,
+   "n_test": 28770,
    "test_surowy": {
-    "brier": 0.22241,
-    "logloss": 0.63566
+    "brier": 0.22233,
+    "logloss": 0.63549
    },
    "test_skalibrowany": {
-    "brier": 0.22229,
-    "logloss": 0.63535
+    "brier": 0.22221,
+    "logloss": 0.63519
    }
   },
   "tpm": {
    "metoda": "platt",
-   "n_walidacja": 43119,
-   "n_test": 28187,
+   "n_walidacja": 43251,
+   "n_test": 28279,
    "test_surowy": {
-    "brier": 0.2142,
-    "logloss": 0.61327
+    "brier": 0.21411,
+    "logloss": 0.61312
    },
    "test_skalibrowany": {
-    "brier": 0.21402,
-    "logloss": 0.61285
+    "brier": 0.21394,
+    "logloss": 0.61271
    }
   }
  },
@@ -2028,83 +2032,83 @@
   "ast": [
    [
     0.02,
-    0.0296
+    0.0297
    ],
    [
     0.04,
-    0.0549
+    0.055
    ],
    [
     0.06,
-    0.0788
+    0.0789
    ],
    [
     0.08,
-    0.1016
+    0.1017
    ],
    [
     0.1,
-    0.1236
+    0.1238
    ],
    [
     0.12,
-    0.1451
+    0.1453
    ],
    [
     0.14,
-    0.1661
+    0.1663
    ],
    [
     0.16,
-    0.1867
+    0.1869
    ],
    [
     0.18,
-    0.207
+    0.2072
    ],
    [
     0.2,
-    0.227
+    0.2271
    ],
    [
     0.22,
-    0.2466
+    0.2468
    ],
    [
     0.24,
-    0.2661
+    0.2663
    ],
    [
     0.26,
-    0.2854
+    0.2855
    ],
    [
     0.28,
-    0.3044
+    0.3046
    ],
    [
     0.3,
-    0.3233
+    0.3235
    ],
    [
     0.32,
-    0.3421
+    0.3422
    ],
    [
     0.34,
-    0.3607
+    0.3608
    ],
    [
     0.36,
-    0.3793
+    0.3794
    ],
    [
     0.38,
-    0.3977
+    0.3978
    ],
    [
     0.4,
-    0.416
+    0.4161
    ],
    [
     0.42,
@@ -2116,11 +2120,11 @@
    ],
    [
     0.46,
-    0.4706
+    0.4707
    ],
    [
     0.48,
-    0.4887
+    0.4888
    ],
    [
     0.5,
@@ -2144,7 +2148,7 @@
    ],
    [
     0.6,
-    0.5972
+    0.5971
    ],
    [
     0.62,
@@ -2152,71 +2156,71 @@
    ],
    [
     0.64,
-    0.6335
+    0.6334
    ],
    [
     0.66,
-    0.6518
+    0.6517
    ],
    [
     0.68,
-    0.6701
+    0.67
    ],
    [
     0.7,
-    0.6885
+    0.6884
    ],
    [
     0.72,
-    0.707
+    0.7069
    ],
    [
     0.74,
-    0.7256
+    0.7255
    ],
    [
     0.76,
-    0.7444
+    0.7443
    ],
    [
     0.78,
-    0.7634
+    0.7632
    ],
    [
     0.8,
-    0.7825
+    0.7824
    ],
    [
     0.82,
-    0.8018
+    0.8017
    ],
    [
     0.84,
-    0.8214
+    0.8213
    ],
    [
     0.86,
-    0.8413
+    0.8412
    ],
    [
     0.88,
-    0.8615
+    0.8614
    ],
    [
     0.9,
-    0.8822
+    0.882
    ],
    [
     0.92,
-    0.9033
+    0.9032
    ],
    [
     0.94,
-    0.9251
+    0.925
    ],
    [
     0.96,
-    0.9478
+    0.9477
    ],
    [
     0.98,
@@ -2230,7 +2234,7 @@
    ],
    [
     0.0506,
-    0.1116
+    0.1113
    ],
    [
     0.0775,
@@ -2238,95 +2242,95 @@
    ],
    [
     0.0924,
-    0.1353
+    0.1352
    ],
    [
     0.1127,
-    0.1401
+    0.1397
    ],
    [
-    0.1227,
-    0.1476
-   ],
-   [
-    0.133,
-    0.1482
+    0.1319,
+    0.1486
    ],
    [
     0.1444,
-    0.1729
+    0.171
    ],
    [
     0.148,
-    0.1786
+    0.1779
    ],
    [
     0.1574,
-    0.1822
+    0.1816
    ],
    [
     0.1663,
-    0.1935
+    0.1925
    ],
    [
     0.1767,
-    0.1996
+    0.2001
    ],
    [
     0.1887,
-    0.201
+    0.2021
    ],
    [
     0.2026,
-    0.2072
+    0.2071
    ],
    [
     0.2161,
-    0.217
+    0.2172
    ],
    [
     0.2267,
-    0.2342
+    0.233
    ],
    [
     0.2364,
     0.2453
    ],
    [
-    0.2522,
-    0.2533
+    0.2393,
+    0.2534
+   ],
+   [
+    0.2534,
+    0.2534
    ],
    [
     0.27,
-    0.2713
+    0.2722
    ],
    [
-    0.2844,
-    0.2987
-   ],
-   [
-    0.2982,
-    0.3
+    0.2871,
+    0.2991
    ],
    [
     0.3112,
-    0.3123
+    0.312
    ],
    [
     0.323,
-    0.3155
+    0.3145
    ],
    [
-    0.3309,
-    0.3316
+    0.3257,
+    0.3315
+   ],
+   [
+    0.3319,
+    0.3323
    ],
    [
     0.3394,
-    0.337
+    0.3355
    ],
    [
     0.3601,
-    0.3468
+    0.3466
    ],
    [
     0.3806,
@@ -2337,28 +2341,32 @@
     0.368
    ],
    [
-    0.3909,
-    0.3878
+    0.391,
+    0.3863
    ],
    [
     0.4049,
-    0.3977
+    0.3991
    ],
    [
     0.4255,
-    0.407
+    0.4069
    ],
    [
     0.4452,
-    0.4205
+    0.4195
    ],
    [
-    0.459,
-    0.4631
+    0.453,
+    0.4604
+   ],
+   [
+    0.4607,
+    0.462
    ],
    [
     0.4768,
-    0.4652
+    0.4653
    ],
    [
     0.4886,
@@ -2370,47 +2378,47 @@
    ],
    [
     0.5157,
-    0.5137
+    0.5131
    ],
    [
     0.5361,
-    0.5317
+    0.5301
    ],
    [
-    0.5551,
-    0.5585
+    0.5568,
+    0.5589
    ],
    [
-    0.573,
-    0.5608
-   ],
-   [
-    0.5858,
-    0.566
+    0.5846,
+    0.5651
    ],
    [
     0.6045,
-    0.6055
+    0.6062
    ],
    [
-    0.6223,
-    0.6195
+    0.6161,
+    0.62
+   ],
+   [
+    0.6248,
+    0.6203
    ],
    [
     0.6357,
-    0.6245
+    0.626
    ],
    [
     0.65,
-    0.6373
+    0.6395
    ],
    [
     0.6684,
-    0.6746
+    0.6755
    ],
    [
-    0.6885,
-    0.6868
+    0.6886,
+    0.6877
    ],
    [
     0.7045,
@@ -2428,7 +2436,7 @@
   "pa": [
    [
     0.0773,
-    0.1894
+    0.1888
    ],
    [
     0.1101,
@@ -2436,19 +2444,15 @@
    ],
    [
     0.1399,
-    0.227
+    0.2268
    ],
    [
     0.1609,
-    0.2312
+    0.2306
    ],
    [
-    0.1676,
-    0.2472
-   ],
-   [
-    0.1733,
-    0.2475
+    0.1697,
+    0.2488
    ],
    [
     0.1875,
@@ -2456,23 +2460,23 @@
    ],
    [
     0.2004,
-    0.254
+    0.2534
    ],
    [
     0.2094,
-    0.2722
+    0.2719
    ],
    [
     0.2234,
-    0.2891
+    0.2886
    ],
    [
     0.2375,
-    0.2904
+    0.2902
    ],
    [
     0.2446,
-    0.3116
+    0.3085
    ],
    [
     0.2526,
@@ -2484,123 +2488,131 @@
    ],
    [
     0.2863,
-    0.342
+    0.3419
    ],
    [
-    0.3097,
-    0.3548
+    0.3089,
+    0.3543
    ],
    [
-    0.3155,
-    0.3567
+    0.3148,
+    0.3558
    ],
    [
-    0.3187,
-    0.359
+    0.3186,
+    0.3591
    ],
    [
     0.3228,
-    0.3624
+    0.3634
    ],
    [
     0.3256,
-    0.3651
+    0.365
    ],
    [
-    0.3291,
-    0.3673
+    0.3277,
+    0.3678
+   ],
+   [
+    0.3298,
+    0.368
    ],
    [
     0.3401,
-    0.3835
+    0.3832
    ],
    [
     0.3548,
-    0.3905
+    0.3902
    ],
    [
     0.3639,
-    0.3944
+    0.3946
    ],
    [
-    0.369,
-    0.4061
+    0.3687,
+    0.4059
+   ],
+   [
+    0.3702,
+    0.4072
    ],
    [
     0.3784,
-    0.4142
+    0.4139
    ],
    [
     0.3875,
-    0.4208
+    0.4194
    ],
    [
     0.3897,
-    0.4227
+    0.4245
    ],
    [
     0.3943,
-    0.4339
+    0.4348
    ],
    [
     0.403,
-    0.4416
+    0.4423
    ],
    [
     0.4128,
-    0.4573
+    0.4576
    ],
    [
     0.4305,
-    0.4642
+    0.4644
    ],
    [
     0.4449,
-    0.4762
+    0.4757
    ],
    [
     0.4514,
-    0.4864
+    0.4865
    ],
    [
     0.4656,
-    0.4871
+    0.4875
    ],
    [
     0.4785,
-    0.4951
+    0.4946
    ],
    [
     0.4888,
-    0.4971
+    0.4967
    ],
    [
     0.5018,
-    0.5185
+    0.5183
    ],
    [
     0.5146,
-    0.5218
+    0.5216
    ],
    [
     0.5213,
-    0.5385
+    0.5408
    ],
    [
     0.5264,
-    0.5451
+    0.5454
    ],
    [
     0.5328,
-    0.5478
+    0.5488
    ],
    [
-    0.5408,
-    0.5557
+    0.5407,
+    0.5563
    ],
    [
     0.5539,
-    0.5619
+    0.5621
    ],
    [
     0.5699,
@@ -2616,23 +2628,23 @@
    ],
    [
     0.588,
-    0.6048
+    0.6045
    ],
    [
     0.5968,
-    0.6066
+    0.6074
    ],
    [
     0.6059,
-    0.6079
+    0.6088
    ],
    [
     0.6158,
-    0.6114
+    0.6131
    ],
    [
     0.6261,
-    0.6214
+    0.6215
    ],
    [
     0.6352,
@@ -2640,7 +2652,7 @@
    ],
    [
     0.6417,
-    0.6307
+    0.6302
    ],
    [
     0.6549,
@@ -2648,35 +2660,39 @@
    ],
    [
     0.6699,
-    0.6524
+    0.6523
    ],
    [
     0.6789,
-    0.6546
+    0.654
    ],
    [
     0.6818,
-    0.6557
+    0.6566
    ],
    [
     0.6909,
-    0.6788
+    0.679
    ],
    [
     0.7013,
-    0.685
+    0.6846
    ],
    [
     0.7074,
-    0.6915
+    0.6918
    ],
    [
     0.7211,
     0.6931
    ],
    [
-    0.7368,
-    0.7069
+    0.7329,
+    0.7065
+   ],
+   [
+    0.7387,
+    0.7072
    ],
    [
     0.7455,
@@ -2684,23 +2700,27 @@
    ],
    [
     0.7566,
-    0.7287
+    0.7286
    ],
    [
-    0.7704,
-    0.7391
+    0.7651,
+    0.7387
+   ],
+   [
+    0.7708,
+    0.7388
    ],
    [
     0.7769,
     0.7439
    ],
    [
-    0.7796,
-    0.7487
+    0.7797,
+    0.7478
    ],
    [
     0.7845,
-    0.7498
+    0.7496
    ],
    [
     0.788,
@@ -2712,35 +2732,39 @@
    ],
    [
     0.7914,
-    0.7584
+    0.758
    ],
    [
     0.7954,
-    0.7601
+    0.7595
    ],
    [
     0.802,
-    0.7603
+    0.7609
    ],
    [
     0.8183,
-    0.7809
+    0.7811
    ],
    [
     0.8326,
-    0.7834
+    0.7841
    ],
    [
     0.8472,
-    0.7874
+    0.7875
    ],
    [
-    0.8825,
-    0.8203
+    0.8672,
+    0.8205
+   ],
+   [
+    0.8912,
+    0.8211
    ],
    [
     0.9352,
-    0.841
+    0.8401
    ]
   ],
   "pr": [
@@ -2749,44 +2773,48 @@
     0.1765
    ],
    [
-    0.1081,
-    0.1998
+    0.1054,
+    0.1996
    ],
    [
-    0.1508,
-    0.2232
+    0.1296,
+    0.2134
+   ],
+   [
+    0.1512,
+    0.2224
    ],
    [
     0.1757,
-    0.2507
+    0.25
    ],
    [
     0.1987,
-    0.2548
+    0.2544
    ],
    [
-    0.2149,
-    0.259
+    0.215,
+    0.2585
    ],
    [
     0.2259,
-    0.2831
+    0.2827
    ],
    [
     0.2369,
-    0.2986
+    0.2984
    ],
    [
     0.2423,
-    0.2999
+    0.2995
    ],
    [
     0.254,
-    0.3016
+    0.3008
    ],
    [
     0.2666,
-    0.31
+    0.3098
    ],
    [
     0.2704,
@@ -2794,67 +2822,67 @@
    ],
    [
     0.2781,
-    0.3195
+    0.3193
    ],
    [
     0.2926,
-    0.3321
+    0.3326
    ],
    [
     0.3004,
-    0.3356
+    0.3345
    ],
    [
     0.3014,
-    0.3563
+    0.358
    ],
    [
     0.303,
-    0.363
+    0.3629
    ],
    [
     0.32,
-    0.3665
+    0.3667
    ],
    [
     0.3465,
-    0.3922
+    0.3924
    ],
    [
     0.3672,
-    0.3947
+    0.3944
    ],
    [
-    0.3799,
-    0.4008
-   ],
-   [
-    0.3841,
-    0.4019
+    0.3807,
+    0.401
    ],
    [
     0.3893,
-    0.4217
+    0.4206
    ],
    [
     0.3942,
-    0.423
+    0.4219
    ],
    [
     0.3989,
-    0.4372
+    0.4369
    ],
    [
     0.4038,
     0.4423
    ],
    [
-    0.4138,
-    0.443
+    0.405,
+    0.4424
+   ],
+   [
+    0.4141,
+    0.4433
    ],
    [
     0.4295,
-    0.459
+    0.4592
    ],
    [
     0.4362,
@@ -2862,35 +2890,35 @@
    ],
    [
     0.4514,
-    0.4796
+    0.48
    ],
    [
     0.47,
-    0.4879
+    0.4891
    ],
    [
     0.4765,
     0.4934
    ],
    [
-    0.4794,
+    0.4795,
     0.4976
    ],
    [
     0.483,
-    0.5075
+    0.5068
    ],
    [
     0.4909,
-    0.5084
+    0.5082
    ],
    [
     0.5024,
-    0.5147
+    0.5148
    ],
    [
     0.5137,
-    0.5234
+    0.5231
    ],
    [
     0.5321,
@@ -2902,47 +2930,47 @@
    ],
    [
     0.558,
-    0.5579
+    0.5586
    ],
    [
     0.572,
-    0.5669
+    0.5662
    ],
    [
     0.5761,
-    0.5707
+    0.5712
    ],
    [
     0.5834,
-    0.5936
+    0.593
    ],
    [
     0.5937,
-    0.6015
+    0.6014
    ],
    [
     0.6028,
-    0.6183
+    0.619
    ],
    [
     0.6225,
-    0.6201
+    0.6205
    ],
    [
     0.6378,
-    0.6233
+    0.6229
    ],
    [
-    0.6459,
-    0.6367
+    0.646,
+    0.6363
    ],
    [
     0.6601,
-    0.6529
+    0.6524
    ],
    [
-    0.6714,
-    0.667
+    0.6715,
+    0.6679
    ],
    [
     0.6767,
@@ -2950,15 +2978,15 @@
    ],
    [
     0.6817,
-    0.6748
+    0.6746
    ],
    [
     0.6874,
-    0.68
+    0.6781
    ],
    [
     0.6926,
-    0.6828
+    0.6841
    ],
    [
     0.7033,
@@ -2966,11 +2994,19 @@
    ],
    [
     0.715,
-    0.7016
+    0.7014
    ],
    [
-    0.728,
-    0.7115
+    0.7203,
+    0.7105
+   ],
+   [
+    0.7225,
+    0.7116
+   ],
+   [
+    0.7305,
+    0.7117
    ],
    [
     0.7433,
@@ -2978,15 +3014,15 @@
    ],
    [
     0.7601,
-    0.7331
+    0.733
    ],
    [
     0.7805,
-    0.748
+    0.7478
    ],
    [
     0.7915,
-    0.7727
+    0.7743
    ],
    [
     0.8062,
@@ -2994,27 +3030,27 @@
    ],
    [
     0.821,
-    0.7866
+    0.7875
    ],
    [
     0.8394,
-    0.7879
+    0.7881
    ],
    [
     0.8618,
-    0.7978
+    0.7953
    ],
    [
     0.8714,
-    0.8063
+    0.8071
    ],
    [
     0.8851,
-    0.8171
+    0.8177
    ],
    [
     0.9167,
-    0.8324
+    0.8331
    ]
   ],
   "pra": [
@@ -3023,24 +3059,24 @@
     0.1842
    ],
    [
-    0.0914,
-    0.1867
+    0.0915,
+    0.1859
    ],
    [
     0.136,
-    0.212
+    0.2123
    ],
    [
     0.1664,
-    0.2345
+    0.2343
    ],
    [
     0.1807,
-    0.2374
+    0.2366
    ],
    [
     0.1925,
-    0.244
+    0.2432
    ],
    [
     0.2054,
@@ -3048,11 +3084,11 @@
    ],
    [
     0.2311,
-    0.2811
+    0.2808
    ],
    [
     0.2507,
-    0.2944
+    0.2946
    ],
    [
     0.2643,
@@ -3063,48 +3099,52 @@
     0.3164
    ],
    [
-    0.2854,
+    0.2845,
     0.3316
    ],
    [
-    0.2971,
-    0.3399
+    0.2927,
+    0.3333
+   ],
+   [
+    0.2973,
+    0.3396
    ],
    [
     0.3109,
-    0.3576
+    0.3574
    ],
    [
-    0.3221,
-    0.3693
-   ],
-   [
-    0.3311,
+    0.3297,
     0.3697
    ],
    [
     0.3481,
-    0.39
+    0.3904
    ],
    [
     0.3583,
-    0.3903
+    0.3917
    ],
    [
     0.36,
-    0.3982
+    0.3956
    ],
    [
     0.371,
-    0.4043
+    0.404
    ],
    [
     0.3866,
-    0.4064
+    0.4068
    ],
    [
-    0.3954,
-    0.4135
+    0.3948,
+    0.4144
+   ],
+   [
+    0.3979,
+    0.4145
    ],
    [
     0.3992,
@@ -3112,119 +3152,115 @@
    ],
    [
     0.4007,
-    0.4369
+    0.4359
    ],
    [
     0.4055,
-    0.4465
+    0.4459
    ],
    [
-    0.4097,
-    0.4488
-   ],
-   [
-    0.418,
-    0.4504
+    0.4176,
+    0.451
    ],
    [
     0.4298,
-    0.4629
+    0.4624
    ],
    [
-    0.439,
-    0.473
+    0.4388,
+    0.4737
    ],
    [
-    0.4577,
-    0.4888
+    0.4575,
+    0.4884
    ],
    [
     0.475,
-    0.496
+    0.4965
    ],
    [
-    0.4826,
-    0.5026
+    0.481,
+    0.5021
+   ],
+   [
+    0.4847,
+    0.5027
    ],
    [
     0.4953,
-    0.5125
+    0.5122
    ],
    [
-    0.5047,
-    0.5317
-   ],
-   [
-    0.5157,
+    0.5152,
     0.5326
    ],
    [
     0.5268,
-    0.5335
+    0.5349
    ],
    [
     0.5313,
-    0.54
+    0.5398
    ],
    [
     0.5363,
-    0.545
+    0.5458
    ],
    [
-    0.5434,
-    0.5544
+    0.5444,
+    0.5542
    ],
    [
-    0.5518,
-    0.5549
-   ],
-   [
-    0.5564,
-    0.5549
+    0.5549,
+    0.5553
    ],
    [
     0.5627,
-    0.5672
+    0.5673
    ],
    [
     0.569,
-    0.5776
+    0.5783
    ],
    [
     0.5778,
-    0.5789
+    0.5794
    ],
    [
     0.591,
-    0.5888
+    0.5893
    ],
    [
     0.5983,
-    0.616
+    0.6144
    ],
    [
-    0.6129,
+    0.611,
     0.6242
    ],
    [
+    0.625,
+    0.625
+   ],
+   [
     0.6288,
-    0.6251
+    0.6265
    ],
    [
     0.6358,
-    0.6327
+    0.6329
    ],
    [
     0.6497,
-    0.642
+    0.6415
    ],
    [
     0.6599,
-    0.648
+    0.6471
    ],
    [
     0.6633,
-    0.6488
+    0.6501
    ],
    [
     0.6659,
@@ -3232,15 +3268,19 @@
    ],
    [
     0.6693,
-    0.6641
+    0.6646
    ],
    [
-    0.68,
-    0.6689
+    0.6771,
+    0.6681
+   ],
+   [
+    0.6851,
+    0.6688
    ],
    [
     0.6996,
-    0.68
+    0.6798
    ],
    [
     0.7122,
@@ -3248,51 +3288,51 @@
    ],
    [
     0.7154,
-    0.6924
+    0.6918
    ],
    [
     0.7233,
-    0.701
+    0.702
    ],
    [
     0.7296,
-    0.7042
+    0.7026
    ],
    [
     0.7385,
-    0.7107
+    0.7111
    ],
    [
     0.7483,
-    0.7224
+    0.7228
    ],
    [
     0.7514,
-    0.7297
+    0.7284
    ],
    [
     0.7579,
-    0.7389
+    0.7376
    ],
    [
     0.7648,
-    0.7407
+    0.741
    ],
    [
     0.7704,
-    0.7491
+    0.7485
    ],
    [
     0.7786,
-    0.7503
+    0.7505
    ],
    [
     0.7879,
-    0.7557
+    0.756
    ],
    [
     0.7962,
-    0.7718
+    0.7717
    ],
    [
     0.8079,
@@ -3300,233 +3340,337 @@
    ],
    [
     0.818,
-    0.7757
+    0.7754
    ],
    [
     0.8217,
-    0.7875
+    0.7872
    ],
    [
     0.8354,
-    0.798
+    0.7984
    ],
    [
     0.8495,
-    0.8084
+    0.8091
    ],
    [
     0.855,
-    0.8199
+    0.8198
    ],
    [
     0.871,
-    0.8209
+    0.8212
    ],
    [
     0.8906,
-    0.8233
+    0.8225
    ],
    [
     0.924,
-    0.8563
+    0.8569
    ]
   ],
   "pts": [
    [
-    0.02,
-    0.052
+    0.0797,
+    0.1779
    ],
    [
-    0.04,
-    0.0865
+    0.1286,
+    0.2261
    ],
    [
-    0.06,
-    0.116
+    0.1744,
+    0.2575
    ],
    [
-    0.08,
-    0.1425
+    0.2006,
+    0.267
    ],
    [
-    0.1,
-    0.1669
+    0.213,
+    0.2728
    ],
    [
-    0.12,
-    0.1898
+    0.223,
+    0.2976
    ],
    [
-    0.14,
-    0.2115
+    0.2289,
+    0.2999
    ],
    [
-    0.16,
-    0.2322
+    0.2349,
+    0.3107
    ],
    [
-    0.18,
-    0.2521
+    0.2475,
+    0.3116
    ],
    [
-    0.2,
-    0.2713
+    0.2602,
+    0.3285
    ],
    [
-    0.22,
-    0.2899
+    0.2727,
+    0.3306
    ],
    [
-    0.24,
-    0.3079
+    0.2864,
+    0.3312
    ],
    [
-    0.26,
-    0.3256
+    0.2923,
+    0.3343
    ],
    [
-    0.28,
-    0.3428
+    0.2952,
+    0.3562
    ],
    [
-    0.3,
-    0.3597
+    0.3013,
+    0.3568
    ],
    [
-    0.32,
-    0.3764
+    0.3132,
+    0.3649
    ],
    [
-    0.34,
-    0.3927
+    0.3219,
+    0.367
    ],
    [
-    0.36,
-    0.4088
+    0.325,
+    0.3733
    ],
    [
-    0.38,
-    0.4248
+    0.3333,
+    0.3778
    ],
    [
-    0.4,
-    0.4405
+    0.3437,
+    0.3785
    ],
    [
-    0.42,
-    0.4562
+    0.3507,
+    0.3892
    ],
    [
-    0.44,
-    0.4717
+    0.3584,
+    0.3912
    ],
    [
-    0.46,
-    0.4871
+    0.3644,
+    0.3935
    ],
    [
-    0.48,
-    0.5024
+    0.367,
+    0.4094
    ],
    [
-    0.5,
-    0.5177
+    0.3747,
+    0.4188
    ],
    [
-    0.52,
-    0.5329
+    0.3867,
+    0.4244
    ],
    [
-    0.54,
-    0.5482
+    0.392,
+    0.4295
    ],
    [
-    0.56,
-    0.5634
+    0.3931,
+    0.4326
    ],
    [
-    0.58,
-    0.5787
+    0.3949,
+    0.4402
    ],
    [
-    0.6,
-    0.594
+    0.4047,
+    0.4471
    ],
    [
-    0.62,
-    0.6094
+    0.4237,
+    0.4572
    ],
    [
-    0.64,
-    0.6249
+    0.4359,
+    0.4574
    ],
    [
-    0.66,
-    0.6405
+    0.4386,
+    0.4699
    ],
    [
-    0.68,
-    0.6562
+    0.445,
+    0.47
    ],
    [
-    0.7,
-    0.6722
+    0.4558,
+    0.473
    ],
    [
-    0.72,
-    0.6883
+    0.462,
+    0.4851
    ],
    [
-    0.74,
-    0.7047
+    0.4637,
+    0.4851
    ],
    [
-    0.76,
-    0.7214
+    0.4688,
+    0.4958
    ],
    [
-    0.78,
-    0.7384
+    0.4795,
+    0.5055
    ],
    [
-    0.8,
-    0.7558
+    0.4886,
+    0.5069
    ],
    [
-    0.82,
-    0.7737
+    0.4962,
+    0.5107
    ],
    [
-    0.84,
-    0.7921
+    0.5028,
+    0.5186
    ],
    [
-    0.86,
-    0.8112
+    0.5066,
+    0.5198
    ],
    [
-    0.88,
-    0.831
+    0.5096,
+    0.5271
    ],
    [
-    0.9,
-    0.8519
+    0.5135,
+    0.5276
    ],
    [
-    0.92,
-    0.874
+    0.5225,
+    0.5292
    ],
    [
-    0.94,
-    0.8978
+    0.5359,
+    0.5357
    ],
    [
-    0.96,
-    0.924
+    0.5493,
+    0.5583
    ],
    [
-    0.98,
-    0.9545
+    0.5555,
+    0.5725
+   ],
+   [
+    0.5685,
+    0.584
+   ],
+   [
+    0.5815,
+    0.5913
+   ],
+   [
+    0.5853,
+    0.5935
+   ],
+   [
+    0.6023,
+    0.6018
+   ],
+   [
+    0.6251,
+    0.6154
+   ],
+   [
+    0.645,
+    0.6315
+   ],
+   [
+    0.6579,
+    0.6612
+   ],
+   [
+    0.6697,
+    0.662
+   ],
+   [
+    0.6795,
+    0.671
+   ],
+   [
+    0.6887,
+    0.6726
+   ],
+   [
+    0.7017,
+    0.6807
+   ],
+   [
+    0.7092,
+    0.6893
+   ],
+   [
+    0.716,
+    0.6991
+   ],
+   [
+    0.7253,
+    0.7091
+   ],
+   [
+    0.7331,
+    0.7123
+   ],
+   [
+    0.7423,
+    0.7147
+   ],
+   [
+    0.7569,
+    0.7274
+   ],
+   [
+    0.7736,
+    0.7328
+   ],
+   [
+    0.7845,
+    0.7457
+   ],
+   [
+    0.788,
+    0.7484
+   ],
+   [
+    0.7962,
+    0.7572
+   ],
+   [
+    0.8131,
+    0.7613
+   ],
+   [
+    0.8289,
+    0.777
+   ],
+   [
+    0.8441,
+    0.7788
+   ],
+   [
+    0.8735,
+    0.7961
+   ],
+   [
+    0.9163,
+    0.7976
    ]
   ],
   "ra": [
@@ -3536,7 +3680,7 @@
    ],
    [
     0.04,
-    0.061
+    0.0609
    ],
    [
     0.06,
@@ -3544,7 +3688,7 @@
    ],
    [
     0.08,
-    0.1097
+    0.1096
    ],
    [
     0.1,
@@ -3552,31 +3696,31 @@
    ],
    [
     0.12,
-    0.1542
+    0.1541
    ],
    [
     0.14,
-    0.1754
+    0.1753
    ],
    [
     0.16,
-    0.1961
+    0.196
    ],
    [
     0.18,
-    0.2163
+    0.2162
    ],
    [
     0.2,
-    0.2361
+    0.236
    ],
    [
     0.22,
-    0.2556
+    0.2555
    ],
    [
     0.24,
-    0.2747
+    0.2746
    ],
    [
     0.26,
@@ -3584,11 +3728,11 @@
    ],
    [
     0.28,
-    0.3123
+    0.3122
    ],
    [
     0.3,
-    0.3308
+    0.3307
    ],
    [
     0.32,
@@ -3600,15 +3744,15 @@
    ],
    [
     0.36,
-    0.3851
+    0.385
    ],
    [
     0.38,
-    0.403
+    0.4029
    ],
    [
     0.4,
-    0.4207
+    0.4206
    ],
    [
     0.42,
@@ -3616,7 +3760,7 @@
    ],
    [
     0.44,
-    0.4559
+    0.4558
    ],
    [
     0.46,
@@ -3624,7 +3768,7 @@
    ],
    [
     0.48,
-    0.4909
+    0.4908
    ],
    [
     0.5,
@@ -3676,7 +3820,7 @@
    ],
    [
     0.74,
-    0.7199
+    0.72
    ],
    [
     0.76,
@@ -3712,7 +3856,7 @@
    ],
    [
     0.92,
-    0.8966
+    0.8967
    ],
    [
     0.94,
@@ -3720,7 +3864,7 @@
    ],
    [
     0.96,
-    0.9427
+    0.9428
    ],
    [
     0.98,
@@ -3738,7 +3882,7 @@
    ],
    [
     0.06,
-    0.0781
+    0.078
    ],
    [
     0.08,
@@ -3762,7 +3906,7 @@
    ],
    [
     0.18,
-    0.2044
+    0.2043
    ],
    [
     0.2,
@@ -3786,7 +3930,7 @@
    ],
    [
     0.3,
-    0.3191
+    0.319
    ],
    [
     0.32,
@@ -3802,7 +3946,7 @@
    ],
    [
     0.38,
-    0.3926
+    0.3925
    ],
    [
     0.4,
@@ -3810,19 +3954,19 @@
    ],
    [
     0.42,
-    0.4288
+    0.4287
    ],
    [
     0.44,
-    0.4469
+    0.4468
    ],
    [
     0.46,
-    0.4649
+    0.4648
    ],
    [
     0.48,
-    0.4829
+    0.4828
    ],
    [
     0.5,
@@ -3830,23 +3974,23 @@
    ],
    [
     0.52,
-    0.5188
+    0.5187
    ],
    [
     0.54,
-    0.5368
+    0.5367
    ],
    [
     0.56,
-    0.5548
+    0.5547
    ],
    [
     0.58,
-    0.5728
+    0.5727
    ],
    [
     0.6,
-    0.5909
+    0.5908
    ],
    [
     0.62,
@@ -3858,19 +4002,19 @@
    ],
    [
     0.66,
-    0.6455
+    0.6454
    ],
    [
     0.68,
-    0.6639
+    0.6638
    ],
    [
     0.7,
-    0.6824
+    0.6823
    ],
    [
     0.72,
-    0.701
+    0.7009
    ],
    [
     0.74,
@@ -3878,11 +4022,11 @@
    ],
    [
     0.76,
-    0.7387
+    0.7386
    ],
    [
     0.78,
-    0.7578
+    0.7577
    ],
    [
     0.8,
@@ -3894,15 +4038,15 @@
    ],
    [
     0.84,
-    0.8166
+    0.8165
    ],
    [
     0.86,
-    0.8368
+    0.8367
    ],
    [
     0.88,
-    0.8574
+    0.8573
    ],
    [
     0.9,
@@ -3910,7 +4054,7 @@
    ],
    [
     0.92,
-    0.9001
+    0.9
    ],
    [
     0.94,
@@ -3936,15 +4080,15 @@
    ],
    [
     0.06,
-    0.0692
+    0.0691
    ],
    [
     0.08,
-    0.0904
+    0.0903
    ],
    [
     0.1,
-    0.1112
+    0.1111
    ],
    [
     0.12,
@@ -3952,23 +4096,23 @@
    ],
    [
     0.14,
-    0.1518
+    0.1517
    ],
    [
     0.16,
-    0.1718
+    0.1717
    ],
    [
     0.18,
-    0.1916
+    0.1915
    ],
    [
     0.2,
-    0.2112
+    0.2111
    ],
    [
     0.22,
-    0.2307
+    0.2306
    ],
    [
     0.24,
@@ -3976,7 +4120,7 @@
    ],
    [
     0.26,
-    0.2693
+    0.2692
    ],
    [
     0.28,
@@ -3992,11 +4136,11 @@
    ],
    [
     0.34,
-    0.3455
+    0.3454
    ],
    [
     0.36,
-    0.3644
+    0.3643
    ],
    [
     0.38,
@@ -4004,7 +4148,7 @@
    ],
    [
     0.4,
-    0.4021
+    0.402
    ],
    [
     0.42,
@@ -4016,11 +4160,11 @@
    ],
    [
     0.46,
-    0.4584
+    0.4583
    ],
    [
     0.48,
-    0.4772
+    0.4771
    ],
    [
     0.5,
@@ -4048,11 +4192,11 @@
    ],
    [
     0.62,
-    0.6091
+    0.609
    ],
    [
     0.64,
-    0.6281
+    0.628
    ],
    [
     0.66,
@@ -4088,11 +4232,11 @@
    ],
    [
     0.82,
-    0.8033
+    0.8034
    ],
    [
     0.84,
-    0.8235
+    0.8236
    ],
    [
     0.86,
@@ -4134,167 +4278,167 @@
    ],
    [
     0.06,
-    0.0687
+    0.0686
    ],
    [
     0.08,
-    0.0902
+    0.0901
    ],
    [
     0.1,
-    0.1114
+    0.1112
    ],
    [
     0.12,
-    0.1323
+    0.1322
    ],
    [
     0.14,
-    0.153
+    0.1529
    ],
    [
     0.16,
-    0.1735
+    0.1734
    ],
    [
     0.18,
-    0.1939
+    0.1937
    ],
    [
     0.2,
-    0.2141
+    0.2139
    ],
    [
     0.22,
-    0.2342
+    0.234
    ],
    [
     0.24,
-    0.2541
+    0.2539
    ],
    [
     0.26,
-    0.274
+    0.2737
    ],
    [
     0.28,
-    0.2937
+    0.2935
    ],
    [
     0.3,
-    0.3134
+    0.3131
    ],
    [
     0.32,
-    0.333
+    0.3327
    ],
    [
     0.34,
-    0.3525
+    0.3522
    ],
    [
     0.36,
-    0.3719
+    0.3717
    ],
    [
     0.38,
-    0.3913
+    0.391
    ],
    [
     0.4,
-    0.4106
+    0.4104
    ],
    [
     0.42,
-    0.4299
+    0.4297
    ],
    [
     0.44,
-    0.4492
+    0.4489
    ],
    [
     0.46,
-    0.4684
+    0.4681
    ],
    [
     0.48,
-    0.4876
+    0.4873
    ],
    [
     0.5,
-    0.5067
+    0.5065
    ],
    [
     0.52,
-    0.5259
+    0.5256
    ],
    [
     0.54,
-    0.545
+    0.5447
    ],
    [
     0.56,
-    0.5641
+    0.5638
    ],
    [
     0.58,
-    0.5832
+    0.5829
    ],
    [
     0.6,
-    0.6023
+    0.6021
    ],
    [
     0.62,
-    0.6214
+    0.6212
    ],
    [
     0.64,
-    0.6405
+    0.6403
    ],
    [
     0.66,
-    0.6597
+    0.6595
    ],
    [
     0.68,
-    0.6789
+    0.6787
    ],
    [
     0.7,
-    0.6981
+    0.6979
    ],
    [
     0.72,
-    0.7173
+    0.7171
    ],
    [
     0.74,
-    0.7366
+    0.7364
    ],
    [
     0.76,
-    0.7559
+    0.7558
    ],
    [
     0.78,
-    0.7753
+    0.7752
    ],
    [
     0.8,
-    0.7948
+    0.7947
    ],
    [
     0.82,
-    0.8144
+    0.8142
    ],
    [
     0.84,
-    0.834
+    0.8339
    ],
    [
     0.86,
-    0.8538
+    0.8537
    ],
    [
     0.88,
@@ -4332,51 +4476,51 @@
    ],
    [
     0.06,
-    0.0728
+    0.0727
    ],
    [
     0.08,
-    0.0946
+    0.0944
    ],
    [
     0.1,
-    0.1157
+    0.1156
    ],
    [
     0.12,
-    0.1365
+    0.1364
    ],
    [
     0.14,
-    0.1569
+    0.1568
    ],
    [
     0.16,
-    0.177
+    0.1769
    ],
    [
     0.18,
-    0.1969
+    0.1968
    ],
    [
     0.2,
-    0.2165
+    0.2164
    ],
    [
     0.22,
-    0.236
+    0.2359
    ],
    [
     0.24,
-    0.2553
+    0.2552
    ],
    [
     0.26,
-    0.2744
+    0.2743
    ],
    [
     0.28,
-    0.2934
+    0.2933
    ],
    [
     0.3,
@@ -4412,11 +4556,11 @@
    ],
    [
     0.46,
-    0.461
+    0.4611
    ],
    [
     0.48,
-    0.4794
+    0.4795
    ],
    [
     0.5,
@@ -4424,164 +4568,164 @@
    ],
    [
     0.52,
-    0.5163
+    0.5164
    ],
    [
     0.54,
-    0.5348
+    0.5349
    ],
    [
     0.56,
-    0.5532
+    0.5533
    ],
    [
     0.58,
-    0.5717
+    0.5719
    ],
    [
     0.6,
-    0.5903
+    0.5904
    ],
    [
     0.62,
-    0.6089
+    0.609
    ],
    [
     0.64,
-    0.6275
+    0.6277
    ],
    [
     0.66,
-    0.6463
+    0.6465
    ],
    [
     0.68,
-    0.6651
+    0.6653
    ],
    [
     0.7,
-    0.684
+    0.6842
    ],
    [
     0.72,
-    0.703
+    0.7032
    ],
    [
     0.74,
-    0.7222
+    0.7224
    ],
    [
     0.76,
-    0.7415
+    0.7417
    ],
    [
     0.78,
-    0.7609
+    0.7611
    ],
    [
     0.8,
-    0.7806
+    0.7808
    ],
    [
     0.82,
-    0.8004
+    0.8006
    ],
    [
     0.84,
-    0.8205
+    0.8207
    ],
    [
     0.86,
-    0.8408
+    0.841
    ],
    [
     0.88,
-    0.8615
+    0.8617
    ],
    [
     0.9,
-    0.8825
+    0.8827
    ],
    [
     0.92,
-    0.904
+    0.9041
    ],
    [
     0.94,
-    0.926
+    0.9262
    ],
    [
     0.96,
-    0.9488
+    0.949
    ],
    [
     0.98,
-    0.9728
+    0.9729
    ]
   ]
  },
  "kupony_test": {
   "niezalezne": {
-   "n": 8416,
+   "n": 8448,
    "sr_szansa": 0.1899,
-   "trafienia": 0.1846,
-   "brier": 0.1483,
-   "logloss": 0.47018
+   "trafienia": 0.1842,
+   "brier": 0.14801,
+   "logloss": 0.46947
   },
   "z_korelacja": {
-   "n": 8416,
+   "n": 8448,
    "sr_szansa": 0.1929,
-   "trafienia": 0.1846,
-   "brier": 0.14817,
-   "logloss": 0.46965
+   "trafienia": 0.1842,
+   "brier": 0.14787,
+   "logloss": 0.46893
   },
   "wg_kategorii": {
-   "T": {
-    "niezalezne": {
-     "n": 3721,
-     "sr_szansa": 0.1902,
-     "trafienia": 0.172,
-     "brier": 0.1393,
-     "logloss": 0.44726
-    },
-    "z_korelacja": {
-     "n": 3721,
-     "sr_szansa": 0.1917,
-     "trafienia": 0.172,
-     "brier": 0.13931,
-     "logloss": 0.44724
-    }
-   },
    "O": {
     "niezalezne": {
-     "n": 4297,
+     "n": 4319,
      "sr_szansa": 0.1896,
-     "trafienia": 0.1908,
-     "brier": 0.15321,
-     "logloss": 0.48298
+     "trafienia": 0.1899,
+     "brier": 0.15273,
+     "logloss": 0.48189
     },
     "z_korelacja": {
-     "n": 4297,
-     "sr_szansa": 0.1901,
-     "trafienia": 0.1908,
-     "brier": 0.1532,
-     "logloss": 0.48292
+     "n": 4319,
+     "sr_szansa": 0.1902,
+     "trafienia": 0.1899,
+     "brier": 0.15272,
+     "logloss": 0.48183
+    }
+   },
+   "T": {
+    "niezalezne": {
+     "n": 3728,
+     "sr_szansa": 0.19,
+     "trafienia": 0.1717,
+     "brier": 0.13902,
+     "logloss": 0.44657
+    },
+    "z_korelacja": {
+     "n": 3728,
+     "sr_szansa": 0.1916,
+     "trafienia": 0.1717,
+     "brier": 0.13904,
+     "logloss": 0.44655
     }
    },
    "P": {
     "niezalezne": {
-     "n": 398,
-     "sr_szansa": 0.1915,
-     "trafienia": 0.2362,
-     "brier": 0.17953,
-     "logloss": 0.54626
+     "n": 401,
+     "sr_szansa": 0.1917,
+     "trafienia": 0.2394,
+     "brier": 0.18072,
+     "logloss": 0.54864
     },
     "z_korelacja": {
-     "n": 398,
-     "sr_szansa": 0.2342,
-     "trafienia": 0.2362,
-     "brier": 0.1767,
-     "logloss": 0.53594
+     "n": 401,
+     "sr_szansa": 0.2343,
+     "trafienia": 0.2394,
+     "brier": 0.17771,
+     "logloss": 0.53796
     }
    }
   }
@@ -4589,40 +4733,40 @@
  "strategie_test": [
   {
    "nazwa": "Pojedyncze typy z szansą ≥ 55%",
-   "n": 77400,
-   "sr_szansa": 0.6676,
-   "trafienia": 0.6555,
+   "n": 77575,
+   "sr_szansa": 0.6675,
+   "trafienia": 0.656,
    "roi_przy_kursie": 1.87,
-   "roi": 0.0787
+   "roi": 0.0794
   },
   {
    "nazwa": "Pojedyncze typy z szansą ≥ 60%",
-   "n": 59807,
-   "sr_szansa": 0.6947,
-   "trafienia": 0.6828,
+   "n": 59942,
+   "sr_szansa": 0.6945,
+   "trafienia": 0.6833,
    "roi_przy_kursie": 1.87,
-   "roi": 0.1237
+   "roi": 0.1245
   },
   {
    "nazwa": "Pojedyncze typy z szansą ≥ 65%",
-   "n": 42470,
-   "sr_szansa": 0.7235,
-   "trafienia": 0.7126,
+   "n": 42523,
+   "sr_szansa": 0.7234,
+   "trafienia": 0.713,
    "roi_przy_kursie": 1.87,
-   "roi": 0.1726
+   "roi": 0.1733
   },
   {
    "nazwa": "Kupony 2 typy z jednego meczu, oba ≥ 55%",
-   "n": 212,
-   "sr_szansa": 0.3814,
-   "trafienia": 0.316,
+   "n": 213,
+   "sr_szansa": 0.3817,
+   "trafienia": 0.3192,
    "roi_przy_kursie": 3.5,
-   "roi": -0.0275
+   "roi": -0.0176
   },
   {
    "nazwa": "Kupony 2 typy z jednego meczu, oba ≥ 60%",
    "n": 57,
-   "sr_szansa": 0.4258,
+   "sr_szansa": 0.4254,
    "trafienia": 0.3509,
    "roi_przy_kursie": 3.5,
    "roi": 0.0797
@@ -4640,139 +4784,139 @@
   {
    "od": 0.05,
    "do": 0.1,
-   "n": 1142,
-   "trafienia": 145,
-   "skutecznosc": 0.127,
-   "sr_szansa": 0.0871
+   "n": 1029,
+   "trafienia": 126,
+   "skutecznosc": 0.1224,
+   "sr_szansa": 0.0858
   },
   {
    "od": 0.1,
    "do": 0.15,
-   "n": 1239,
-   "trafienia": 205,
-   "skutecznosc": 0.1655,
-   "sr_szansa": 0.1412
+   "n": 1345,
+   "trafienia": 219,
+   "skutecznosc": 0.1628,
+   "sr_szansa": 0.1382
   },
   {
    "od": 0.15,
    "do": 0.2,
-   "n": 8185,
-   "trafienia": 1499,
-   "skutecznosc": 0.1831,
-   "sr_szansa": 0.1825
+   "n": 8349,
+   "trafienia": 1518,
+   "skutecznosc": 0.1818,
+   "sr_szansa": 0.184
   },
   {
    "od": 0.2,
    "do": 0.25,
-   "n": 21012,
-   "trafienia": 4811,
-   "skutecznosc": 0.229,
+   "n": 20890,
+   "trafienia": 4786,
+   "skutecznosc": 0.2291,
    "sr_szansa": 0.223
   },
   {
    "od": 0.25,
    "do": 0.3,
-   "n": 27265,
-   "trafienia": 7547,
-   "skutecznosc": 0.2768,
-   "sr_szansa": 0.2731
+   "n": 26809,
+   "trafienia": 7385,
+   "skutecznosc": 0.2755,
+   "sr_szansa": 0.2726
   },
   {
    "od": 0.3,
    "do": 0.35,
-   "n": 45529,
-   "trafienia": 14704,
-   "skutecznosc": 0.323,
-   "sr_szansa": 0.3253
+   "n": 46310,
+   "trafienia": 14938,
+   "skutecznosc": 0.3226,
+   "sr_szansa": 0.325
   },
   {
    "od": 0.35,
    "do": 0.4,
-   "n": 49973,
-   "trafienia": 18706,
-   "skutecznosc": 0.3743,
+   "n": 50967,
+   "trafienia": 19089,
+   "skutecznosc": 0.3745,
    "sr_szansa": 0.3793
   },
   {
    "od": 0.4,
    "do": 0.45,
-   "n": 40054,
-   "trafienia": 17029,
-   "skutecznosc": 0.4252,
+   "n": 38711,
+   "trafienia": 16495,
+   "skutecznosc": 0.4261,
    "sr_szansa": 0.4319
   },
   {
    "od": 0.45,
    "do": 0.5,
-   "n": 51166,
-   "trafienia": 24189,
-   "skutecznosc": 0.4728,
-   "sr_szansa": 0.4776
+   "n": 51767,
+   "trafienia": 24444,
+   "skutecznosc": 0.4722,
+   "sr_szansa": 0.4771
   },
   {
    "od": 0.5,
    "do": 0.55,
-   "n": 47038,
-   "trafienia": 24582,
-   "skutecznosc": 0.5226,
-   "sr_szansa": 0.5251
+   "n": 47478,
+   "trafienia": 24808,
+   "skutecznosc": 0.5225,
+   "sr_szansa": 0.5254
   },
   {
    "od": 0.55,
    "do": 0.6,
-   "n": 47701,
-   "trafienia": 26984,
-   "skutecznosc": 0.5657,
+   "n": 47745,
+   "trafienia": 27020,
+   "skutecznosc": 0.5659,
    "sr_szansa": 0.5753
   },
   {
    "od": 0.6,
    "do": 0.65,
-   "n": 46679,
-   "trafienia": 28680,
-   "skutecznosc": 0.6144,
+   "n": 46907,
+   "trafienia": 28859,
+   "skutecznosc": 0.6152,
    "sr_szansa": 0.6241
   },
   {
    "od": 0.65,
    "do": 0.7,
-   "n": 47253,
-   "trafienia": 31411,
-   "skutecznosc": 0.6647,
-   "sr_szansa": 0.6755
+   "n": 46907,
+   "trafienia": 31191,
+   "skutecznosc": 0.665,
+   "sr_szansa": 0.6749
   },
   {
    "od": 0.7,
    "do": 0.75,
-   "n": 30869,
-   "trafienia": 21956,
-   "skutecznosc": 0.7113,
-   "sr_szansa": 0.7253
+   "n": 30314,
+   "trafienia": 21522,
+   "skutecznosc": 0.71,
+   "sr_szansa": 0.7243
   },
   {
    "od": 0.75,
    "do": 0.8,
-   "n": 39288,
-   "trafienia": 30104,
-   "skutecznosc": 0.7662,
-   "sr_szansa": 0.7755
+   "n": 40535,
+   "trafienia": 31086,
+   "skutecznosc": 0.7669,
+   "sr_szansa": 0.7746
   },
   {
    "od": 0.8,
    "do": 0.85,
-   "n": 13129,
-   "trafienia": 10792,
-   "skutecznosc": 0.822,
-   "sr_szansa": 0.8187
+   "n": 13113,
+   "trafienia": 10795,
+   "skutecznosc": 0.8232,
+   "sr_szansa": 0.8202
   },
   {
    "od": 0.85,
    "do": 0.9,
-   "n": 977,
-   "trafienia": 802,
-   "skutecznosc": 0.8209,
-   "sr_szansa": 0.8584
+   "n": 863,
+   "trafienia": 705,
+   "skutecznosc": 0.8169,
+   "sr_szansa": 0.8589
   }
  ],
- "czas_s": 392.1
+ "czas_s": 547.1
 }
